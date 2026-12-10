@@ -1,4 +1,4 @@
-# Azure App Configuration with Spring Boot
+# Azure App Configuration on Azure — Spring Boot demo
 
 A small Spring Boot application that reads the same configuration keys from two different
 places, depending on the active profile:
