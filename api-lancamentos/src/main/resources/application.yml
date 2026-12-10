@@ -1,117 +1,56 @@
+# ---------------------------------------------------------------------------------------------
+# Base configuration, shared by every profile that does not override it.
+# ---------------------------------------------------------------------------------------------
 spring:
   application:
     name: poc-carrefour
 
+  # Running without arguments starts the "local" profile: no Azure App Configuration,
+  # no credentials, values read from application-local.yml.
+  profiles:
+    default: local
+
+  # Load the project's .env file (if present) as a property file, so the Azure endpoint and the
+  # per-environment connection strings reach the app without exporting them by hand. It is
+  # optional: without the file, real environment variables are used as usual. Imported values
+  # sit below the profile documents, so application-dev.yml (etc.) still wins. The file is parsed
+  # as properties, so values must be plain: no surrounding quotes.
+  config:
+    import: optional:file:.env[.properties]
+
+  cloud:
+    azure:
+      appconfiguration:
+        stores:
+          - # Read only by the dev/hml/prd profiles; "local" never imports Azure.
+            # Set AZURE_APPCONFIG_ENDPOINT, or use a connection string instead (see README).
+            # Both are placeholders resolved inside this file, so the store list keeps
+            # its selects/trim-key-prefix settings. Leave one of the two variables
+            # empty: the provider rejects endpoint and connection string together.
+            endpoint: ${AZURE_APPCONFIG_ENDPOINT:}
+            connection-string: ${AZURE_APPCONFIG_CONNECTION_STRING:}
+            selects:
+              - # Only the keys owned by this application. The provider appends "*"
+                # to this value, so it must not end in one: "myapp/*" would be
+                # queried as "myapp/**", which App Configuration rejects (HTTP 400).
+                key-filter: myapp
+                # dev / hml / prd are labels in the same store, and the active profile
+                # selects one. This is also the provider's default.
+                label-filter: ${spring.profiles.active}
+            # "myapp/demo/greeting" -> "demo.greeting", so the keys bind to the same
+            # property names used in application-local.yml.
+            trim-key-prefix: myapp
+
 server:
   port: 8080
 
-# Base configuration, shared by every profile that does not override it.
-#
+# ---------------------------------------------------------------------------------------------
 # Export the application's MDC entries (correlationId, plus the trace_id/span_id added by the
 # OTel instrumentation) as custom dimensions on AppTraces. Without this the Logback appender
 # only exports LoggerName/LoggingLevel/SourceType.
+# ---------------------------------------------------------------------------------------------
 otel:
   instrumentation:
     logback-appender:
       experimental:
         capture-mdc-attributes: "*"
-
-# ---------------------------------------------------------------------------------------------
-# local - developer workstation, OpenTelemetry deliberately OFF, JSON logs only.
-#
-# No OTel SDK, no Logback appender, no exporter: the JSON log lines still carry the service
-# name, level, MDC correlationId, logger and thread, but no trace_id/span_id, and
-# /api/orders/{id} returns zeroed trace/span ids. Activate with:
-#
-#   SPRING_PROFILES_ACTIVE=local ./gradlew bootRun
-# ---------------------------------------------------------------------------------------------
----
-spring:
-  config:
-    activate:
-      on-profile: local
-
-otel:
-  sdk:
-    disabled: true
-  instrumentation:
-    logback-appender:
-      enabled: false
-
-applicationinsights:
-  connection:
-    string: ""
-
-logging:
-  level:
-    com.gec.otel: DEBUG
-
-# ---------------------------------------------------------------------------------------------
-# dev / hml / prd - one isolated Application Insights resource (and Log Analytics workspace)
-# per environment, so retention, access and cost are per environment.
-#
-# Each environment reads its own connection string first and falls back to the generic one:
-#   dev -> APPLICATIONINSIGHTS_CONNECTION_STRING_DEV
-#   hml -> APPLICATIONINSIGHTS_CONNECTION_STRING_HML
-#   prd -> APPLICATIONINSIGHTS_CONNECTION_STRING_PRD
-#
-# Isolation lives in the resources, not in the app: the profile only decides which resource
-# receives the telemetry, tags it with deployment.environment.name, and sets log verbosity.
-# Retention is a resource-side setting; see scripts/create-azure-resources.sh and the README.
-# ---------------------------------------------------------------------------------------------
----
-spring:
-  config:
-    activate:
-      on-profile: dev
-
-applicationinsights:
-  connection:
-    string: ${APPLICATIONINSIGHTS_CONNECTION_STRING_DEV:${APPLICATIONINSIGHTS_CONNECTION_STRING:}}
-
-otel:
-  resource:
-    attributes:
-      deployment.environment.name: dev
-
-logging:
-  level:
-    com.gec.otel: DEBUG
-
----
-spring:
-  config:
-    activate:
-      on-profile: hml
-
-applicationinsights:
-  connection:
-    string: ${APPLICATIONINSIGHTS_CONNECTION_STRING_HML:${APPLICATIONINSIGHTS_CONNECTION_STRING:}}
-
-otel:
-  resource:
-    attributes:
-      deployment.environment.name: hml
-
-logging:
-  level:
-    com.gec.otel: INFO
-
----
-spring:
-  config:
-    activate:
-      on-profile: prd
-
-applicationinsights:
-  connection:
-    string: ${APPLICATIONINSIGHTS_CONNECTION_STRING_PRD:${APPLICATIONINSIGHTS_CONNECTION_STRING:}}
-
-otel:
-  resource:
-    attributes:
-      deployment.environment.name: prd
-
-logging:
-  level:
-    com.gec.otel: INFO

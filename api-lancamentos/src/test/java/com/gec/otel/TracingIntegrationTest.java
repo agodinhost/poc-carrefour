@@ -18,7 +18,14 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+/**
+ * The default profile is {@code local}, which deliberately disables the OpenTelemetry SDK. These
+ * tests need the real tracer and the W3C propagator, so they switch the SDK back on. With no
+ * connection string the starter keeps the instrumentation and disables the exporter, which is
+ * exactly the "traces, no export" behaviour these tests assert.
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "otel.sdk.disabled=false")
 class TracingIntegrationTest {
 
     private static final String HEX_TRACE_ID = "[0-9a-f]{32}";

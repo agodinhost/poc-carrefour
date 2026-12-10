@@ -20,7 +20,10 @@ repositories {
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
 
-    // Azure Monitor OpenTelemetry Distro, auto-configured for Spring Boot.
+    // appconfig - Loads configuration from Azure App Configuration as a Spring ConfigData import.
+    implementation 'com.azure.spring:spring-cloud-azure-starter-appconfiguration-config'
+
+    // otel - Azure Monitor OpenTelemetry Distro, auto-configured for Spring Boot.
     implementation 'com.azure.spring:spring-cloud-azure-starter-monitor'
 
     // Structured JSON logs.

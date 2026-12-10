@@ -1,0 +1,35 @@
+Azure CLI OK.
+Logged in into Azure OK.
+Resource group 'poc-carrefour-rg-dev' already exists.
+Resource group 'poc-carrefour-rg-dev' OK.
+Creating App Configuration store 'poc-carrefour-appconfig-dev'...
+App Configuration store 'poc-carrefour-appconfig-dev' OK.
+App Configuration endpoint: https://poc-carrefour-appconfig-dev.azconfig.io
+App Configuration store ID: /subscriptions/0f0090bd-bbe2-44a6-b273-20ca853e839b/resourceGroups/poc-carrefour-rg-dev/providers/Microsoft.AppConfiguration/configurationStores/poc-carrefour-appconfig-dev
+Signed-in user ID: dfce41da-c43a-4442-9d76-8312e743cb29
+Granting 'App Configuration Data Reader' to the signed-in user...
+App Configuration data-plane access OK.
+Seeding label 'dev' into store 'poc-carrefour-appconfig-dev'...
+  [dev] myapp/demo/greeting = Hello from Azure App Configuration (dev)
+  [dev] myapp/demo/retry-count = 2
+  [dev] myapp/demo/feature/new-ui = true
+  [dev] myapp/demo/feature/banner-text = Banner from dev
+Seeding label 'hml' into store 'poc-carrefour-appconfig-dev'...
+  [hml] myapp/demo/greeting = Hello from Azure App Configuration (hml)
+  [hml] myapp/demo/retry-count = 4
+  [hml] myapp/demo/feature/new-ui = false
+  [hml] myapp/demo/feature/banner-text = Banner from hml
+Seeding label 'prd' into store 'poc-carrefour-appconfig-dev'...
+  [prd] myapp/demo/greeting = Hello from Azure App Configuration (prd)
+  [prd] myapp/demo/retry-count = 6
+  [prd] myapp/demo/feature/new-ui = false
+  [prd] myapp/demo/feature/banner-text = Banner from prd
+
+Done. Start the app against this store with:
+
+  export AZURE_APPCONFIG_ENDPOINT=https://poc-carrefour-appconfig-dev.azconfig.io
+  ./gradlew bootRun --args='--spring.profiles.active=dev'
+
+Verify the keys with:
+  az appconfig kv list --name poc-carrefour-appconfig-dev --all \
+    --query "[].{key:key,label:label,value:value}" --output table

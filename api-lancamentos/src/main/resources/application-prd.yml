@@ -1,0 +1,34 @@
+# ---------------------------------------------------------------------------------------------
+# prd profile: configuration comes from Azure App Configuration, label "prd".
+# The store endpoint (AZURE_APPCONFIG_ENDPOINT) and the key/label selectors are defined
+# once in application.yml.
+# ---------------------------------------------------------------------------------------------
+# dev / hml / prd - one isolated Application Insights resource (and Log Analytics workspace)
+# per environment, so retention, access and cost are per environment.
+#
+# Each environment reads its own connection string first and falls back to the generic one:
+#   dev -> APPLICATIONINSIGHTS_CONNECTION_STRING_DEV
+#   hml -> APPLICATIONINSIGHTS_CONNECTION_STRING_HML
+#   prd -> APPLICATIONINSIGHTS_CONNECTION_STRING_PRD
+#
+# Isolation lives in the resources, not in the app: the profile only decides which resource
+# receives the telemetry, tags it with deployment.environment.name, and sets log verbosity.
+# Retention is a resource-side setting; see scripts/create-azure-resources.sh and the README.
+# ---------------------------------------------------------------------------------------------
+spring:
+  config:
+    import: azureAppConfiguration
+
+otel:
+  resource:
+    attributes:
+      deployment.environment.name: prd
+
+applicationinsights:
+  connection:
+    string: ${APPLICATIONINSIGHTS_CONNECTION_STRING_PRD:${APPLICATIONINSIGHTS_CONNECTION_STRING:}}
+
+logging:
+  level:
+    com.gec.appconfig: INFO
+    com.gec.otel: INFO

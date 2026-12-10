@@ -1,0 +1,46 @@
+# ---------------------------------------------------------------------------------------------
+# Local profile: plain Spring Boot configuration, no Azure App Configuration involved.
+# The property names are exactly the ones the dev/hml/prd profiles bind from Azure
+# App Configuration (keys "myapp/demo/*" in the store), so switching profiles does not
+# change a single line of Java code.
+# ---------------------------------------------------------------------------------------------
+# local - developer workstation, OpenTelemetry deliberately OFF, JSON logs only.
+#
+# No OTel SDK, no Logback appender, no exporter: the JSON log lines still carry the service
+# name, level, MDC correlationId, logger and thread, but no trace_id/span_id, and
+# /api/orders/{id} returns zeroed trace/span ids. Activate with:
+#
+#   SPRING_PROFILES_ACTIVE=local ./gradlew bootRun
+# ---------------------------------------------------------------------------------------------
+spring:
+  cloud:
+    azure:
+      appconfiguration:
+        # No Azure App Configuration in this profile: keep the provider from
+        # validating the (empty) store definition inherited from application.yml.
+        enabled: false
+
+otel:
+  sdk:
+    disabled: true
+  instrumentation:
+    logback-appender:
+      enabled: false
+
+applicationinsights:
+  connection:
+    string: ""
+
+logging:
+  level:
+    com.azure: DEBUG
+    com.azure.identity: TRACE
+    com.gec.appconfig: DEBUG
+    com.gec.otel: DEBUG
+
+demo:
+  greeting: "Hello from application-local.yml"
+  retry-count: 3
+  feature:
+    new-ui: false
+    banner-text: "Local banner"

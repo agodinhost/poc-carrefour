@@ -58,9 +58,19 @@
     - planilha de estimativa simplificada por vendor? vale a pena?
         as 3 clouds fornecem ferramentas online - talvez algo unificado para simplificar e incluir no processo.
 
-9. fechar um scaffold completo desse modelo de traballho.
+9. playbooks, runbooks, templates e modelos
 
-10. revisar runbook do togaf, template do arc42 e os templates dos times (ARQUITETURA, DESENVOLVIMENTO e OPERACOES)
+    - os diagramas não aparecem nativamente navegando no github - o github não trata os blocos PlantUML.
+        - gerar imagens SVG de todos os diagramas (manter o arquivo .puml e .svg com os mesmos nomes)
+
+    - fechar um scaffold completo desse modelo de traballho.
+
+    - revisar runbook do togaf, template do arc42 e os templates dos times (ARQUITETURA, DESENVOLVIMENTO e OPERACOES)
+
+10. documentação
+
+    - swagger
+    - swagger hub = interfaces-public
 
 ## Histórico de Alterações
 
