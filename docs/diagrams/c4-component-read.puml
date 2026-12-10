@@ -1,0 +1,28 @@
+@startuml proposta-c4-component-read
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+LAYOUT_WITH_LEGEND()
+
+title Diagrama de Componentes (Nível 3) — Worker de Consolidação Assíncrona (worker-consolidacao)
+
+Container_Boundary(workerConsolidacao, "Worker de Consolidação Assíncrona (Background Service)") {
+    Component(eventListener, "ServiceBusEventListener", "AMQP Listener", "Escuta a Subscription do Azure Service Bus e gerencia checkpoints de mensagens.")
+    Component(deduplicationFilter, "DeduplicationFilter", "Application Service", "Evita reprocessamento de eventos duplicados através do tracking de lancamentoId.")
+    Component(eventHandler, "AcumularSaldoEventHandler", "CQRS Event Handler", "Orquestra a leitura da projeção atual e cálculo do novo saldo acumulado.")
+    Component(saldoAggregate, "SaldoDiarioConsolidadoAggregate", "DDD Aggregate Root", "Calcula totais acumulados (TotalCreditos, TotalDebitos, SaldoFinal).")
+    Component(readRepository, "SaldoCosmosRepository", "Infrastructure Adapter", "Executa Point Read e Upsert do saldo no container SaldosDiarios (< 10ms).")
+    Component(dlqHandler, "DeadLetterQueueHandler", "ErrorHandler / Reconciliador", "Encaminha mensagens com falha persistente para a DLQ e gera alertas de observabilidade (UC05).")
+}
+
+ContainerQueue(serviceBusTopic, "Azure Service Bus", "Topic / Subscription", "Fonte dos eventos LancamentoRealizadoEvent.")
+ContainerDb(cosmosReadDB, "Cosmos DB: SaldosDiarios", "Azure Cosmos DB (NoSQL)", "Container de leitura de saldos consolidado. Criptografia AES-256 em repouso. Retenção TTL = 730 dias.")
+
+Rel(eventListener, serviceBusTopic, "Consome mensagens via Subscription")
+Rel(eventListener, deduplicationFilter, "Valida evento duplicado")
+Rel(deduplicationFilter, eventHandler, "Repassa evento válido")
+Rel(eventHandler, readRepository, "Realiza Point Read do saldo do dia")
+Rel(eventHandler, saldoAggregate, "Aplica incremento de crédito/débito")
+Rel(eventHandler, readRepository, "Realiza Upsert da projeção atualizada")
+Rel(readRepository, cosmosReadDB, "Grava JSON em SaldosDiarios (< 10ms)")
+Rel(eventListener, dlqHandler, "Em caso de falha persistente (MaxDeliveryCount)")
+@enduml

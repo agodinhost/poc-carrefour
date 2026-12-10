@@ -1,0 +1,45 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.16'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.gec'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // Azure Monitor OpenTelemetry Distro, auto-configured for Spring Boot.
+    implementation 'com.azure.spring:spring-cloud-azure-starter-monitor'
+
+    // Structured JSON logs.
+    implementation 'net.logstash.logback:logstash-logback-encoder:8.1'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+dependencyManagement {
+    imports {
+        // Spring Boot 3.5 manages OpenTelemetry at 1.49, but the OTel Spring Boot starter 2.24 in
+        // spring-cloud-azure-starter-monitor 6.6.0 requires the 1.58 SDK line (the starter itself
+        // redeclares 1.58.0). Without this, Boot's managed 1.49 wins and startup fails.
+        mavenBom "io.opentelemetry:opentelemetry-bom:1.58.0"
+        mavenBom "com.azure.spring:spring-cloud-azure-dependencies:6.6.0"
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

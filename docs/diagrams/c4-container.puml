@@ -1,0 +1,48 @@
+@startuml proposta-c4-container
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+SHOW_PERSON_OUTLINE()
+LAYOUT_WITH_LEGEND()
+
+title Diagrama de Contêineres (Nível 2) — CQRS + EDA + Data Lifecycle Management (DLM) na Azure
+
+Person(comerciante, "Comerciante / PDV", "Usuário final interagindo via Dashboard Web, App ou PDV.")
+
+System_Boundary(azure, "Microsoft Azure Cloud Environment (VNet)") {
+    Container(apim, "API Gateway & WAF", "Azure API Management (Layer 7)", "Ponto de entrada único L7. Aplica Rate Limiting, mTLS, validação RFC 7807 e autenticação JWT.")
+    
+    Container(apiLancamentos, "API de Fluxo de Caixa (api-lancamentos)", "Java / Spring Boot (Azure Container Apps)", "Microsserviço unificado de API. Exposição das rotas REST de escrita, extratos operacionais, saldos consolidados e consultas históricas (CQRS Lógico).")
+    
+    ContainerDb(cosmosWrite, "Cosmos DB: Lancamentos", "Azure Cosmos DB (NoSQL)", "Documentos imutáveis (partitionKey = comercianteId). TTL = 365 dias. Criptografia AES-256 em repouso.")
+    
+    Container(changeFeedTrigger, "CDC Processor", "Azure Function (FaaS Trigger)", "Escuta o Cosmos DB Change Feed nativamente (CDC) e publica o evento LancamentoRealizadoEvent.")
+    
+    ContainerQueue(serviceBus, "Barramento de Eventos", "Azure Service Bus (Topic)", "Tópico assíncrono (lancamentos-realizados) com Subscription worker-consolidacao e Dead Letter Queue (DLQ).")
+    
+    Container(workerConsolidacao, "Worker de Consolidação (worker-consolidacao)", "Worker Service (Azure Container Apps)", "Consome eventos assincronamente do Service Bus, acumula totais diários e faz Upsert no container SaldosDiarios.")
+    
+    ContainerDb(cosmosRead, "Cosmos DB: SaldosDiarios", "Azure Cosmos DB (NoSQL)", "Projeção pré-calculada por (comercianteId, dataConsolidacao). TTL = 730 dias. Point Read < 10ms (1 RU) para 50 req/s sem Redis. Criptografia AES-256 em repouso.")
+    
+    ContainerDb(adlsGen2, "Data Lake Storage (ADLS Gen2)", "Azure Storage (Cold Tier)", "Cold Storage de longo prazo (5-10 anos). Armazena lançamentos e saldos antigos em Apache Parquet.")
+    
+    Container(synapseSql, "Synapse Serverless SQL", "Azure Synapse Analytics", "Executa queries OPENROWSET sobre Parquet em ADLS Gen2 para consultas históricas longas (> 1/2 anos).")
+    
+    Container(keyVault, "Cofre de Segredos", "Azure Key Vault", "Armazena certificados mTLS e chaves de criptografia. Acesso via Managed Identities (Zero Hardcoding).")
+}
+
+Rel(comerciante, apim, "Chamadas REST HTTPS", "JSON / TLS 1.3")
+Rel(apim, apiLancamentos, "Encaminha requisições REST autenticadas (POST/GET)", "HTTP / Private Endpoint")
+Rel(apiLancamentos, cosmosWrite, "Point Write imutável no POST e Point Read no GET (/v1/lancamentos)", "SDK Cosmos DB NoSQL (< 10ms)")
+Rel(cosmosWrite, changeFeedTrigger, "Dispara CDC em ordem de partição", "Cosmos DB Change Feed")
+Rel(changeFeedTrigger, serviceBus, "Publica LancamentoRealizadoEvent", "AMQP / TLS 1.3")
+Rel(serviceBus, workerConsolidacao, "Consumo assíncrono via Subscription", "AMQP / TLS 1.3")
+Rel(workerConsolidacao, cosmosRead, "Upsert de saldo consolidado", "SDK Cosmos DB NoSQL")
+Rel(apiLancamentos, cosmosRead, "Point Read no GET /v1/saldos/consolidado", "SDK Cosmos DB NoSQL (< 10ms, 1 RU - 50 req/s)")
+
+Rel(cosmosWrite, adlsGen2, "Exporta contínuo via Synapse Link / CDC Offload", "Parquet / Zero RU")
+Rel(cosmosRead, adlsGen2, "Exporta consolidados para Cold Storage", "Parquet / Zero RU")
+Rel(apiLancamentos, synapseSql, "Roteia consultas históricas GET /v1/*/historico (> TTL)", "HTTPS / T-SQL")
+Rel(synapseSql, adlsGen2, "Query Serverless OPENROWSET sobre Parquet", "ABFSS Driver")
+Rel(apiLancamentos, keyVault, "Obtém segredos via Managed Identity", "HTTPS")
+Rel(workerConsolidacao, keyVault, "Obtém segredos via Managed Identity", "HTTPS")
+@enduml

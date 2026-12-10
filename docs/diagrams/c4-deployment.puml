@@ -1,0 +1,74 @@
+@startuml proposta-c4-deployment
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
+
+LAYOUT_WITH_LEGEND()
+
+title Diagrama de Implantação (Nível 4) — Paridade Azure Cloud (DLM) vs. Docker Compose Local
+
+Deployment_Node(cloud, "Microsoft Azure (Target Cloud Environment)", "Region: Brazil South / East US") {
+    Deployment_Node(vnet, "Azure Virtual Network (VNet)", "Isolation 10.0.0.0/16") {
+        Deployment_Node(apim_node, "Azure API Management", "PaaS Gateway") {
+            Container(apim_instance, "API Gateway / WAF", "Azure APIM", "HTTPS / mTLS / WAF Entrypoint / Layer 7")
+        }
+        
+        Deployment_Node(aca_node, "Azure Container Apps Environment", "Serverless Container Cluster") {
+            Container(api_app, "api-lancamentos", "Java / Spring Boot", "API Unificada de Fluxo de Caixa (Auto-scaling KEDA)")
+            Container(worker_app, "worker-consolidacao", "Worker Service", "Background Worker de Consolidação (Auto-scaling KEDA)")
+        }
+        
+        Deployment_Node(fn_node, "Azure Function App", "Serverless FaaS") {
+            Container(cdc_fn, "cdc-function-trigger", "Azure Function", "Cosmos DB Change Feed Trigger")
+        }
+        
+        Deployment_Node(cosmos_node, "Azure Cosmos DB Account", "NoSQL Database PaaS") {
+            ContainerDb(cosmos_db, "Cosmos DB (Lancamentos & SaldosDiarios)", "NoSQL Engine (TTL 365d/730d)", "AES-256 Criptografia em repouso (TDE)")
+        }
+        
+        Deployment_Node(adls_node, "Azure Data Lake Storage Gen2", "Storage Account PaaS") {
+            ContainerDb(adls_db, "ADLS Gen2 Container (cold-storage)", "Blob / Parquet Store", "Cold Tier (5-10 anos)")
+        }
+        
+        Deployment_Node(synapse_node, "Azure Synapse Analytics", "Analytics Workspace") {
+            Container(synapse_sql, "Synapse Serverless SQL Pool", "T-SQL Engine", "OPENROWSET over Parquet")
+        }
+        
+        Deployment_Node(kv_node, "Azure Key Vault Namespace", "Security PaaS") {
+            Container(key_vault, "Azure Key Vault", "Cofre de Segredos", "Certificados mTLS & Chaves AES-256 via Managed Identity")
+        }
+        
+        Deployment_Node(sb_node, "Azure Service Bus Namespace", "Messaging PaaS") {
+            ContainerQueue(sb_topic, "Service Bus Topic & Subscriptions", "AMQP Broker", "Tópico: lancamentos-realizados + DLQ")
+        }
+    }
+}
+
+Deployment_Node(local, "Ambiente de Desenvolvimento / Demo Local", "Docker Engine / Docker Compose") {
+    Deployment_Node(compose, "Docker Compose Network Bridge", "Local Container Network") {
+        Container(local_api, "poc-api-lancamentos", "Docker Container", "Port 8080 (API Java - api-lancamentos)")
+        Container(local_cdc, "poc-cdc-trigger", "Docker Container", "Change Feed Listener Local")
+        Container(local_worker, "poc-worker-consolidacao", "Docker Container", "Worker Service Local (worker-consolidacao)")
+        ContainerDb(local_cosmos, "azure-cosmos-emulator", "Microsoft Docker Image", "Cosmos DB & Change Feed (Port 8081)")
+        ContainerQueue(local_sb, "servicebus-emulator", "Microsoft Docker Image", "Service Bus AMQP (Port 5672)")
+        ContainerDb(local_storage, "local-cold-storage", "Docker Volume / MinIO", "Emula ADLS Gen2 / Parquet Local")
+    }
+}
+
+Rel(apim_instance, api_app, "HTTPS / Private Endpoint", "VNet Privada")
+Rel(api_app, cosmos_db, "Point Write imutável (< 10ms)", "SDK Cosmos DB NoSQL")
+Rel(cosmos_db, cdc_fn, "CDC Change Feed Event", "Trigger Nativo")
+Rel(cdc_fn, sb_topic, "AMQP / TLS 1.3", "VNet Privada")
+Rel(sb_topic, worker_app, "AMQP / TLS 1.3", "VNet Privada")
+Rel(worker_app, cosmos_db, "Point Read & Upsert (< 10ms)", "SDK Cosmos DB NoSQL")
+Rel(apim_instance, cosmos_db, "Point Read (50 req/s)", "SDK Cosmos DB NoSQL")
+Rel(cosmos_db, adls_db, "Synapse Link / CDC Offload", "Parquet Export")
+Rel(apim_instance, synapse_sql, "HTTPS / Query Histórica (> TTL)", "T-SQL / OPENROWSET")
+Rel(synapse_sql, adls_db, "Lê arquivos Parquet", "ABFSS Driver")
+Rel(api_app, key_vault, "Obtém certificados mTLS e segredos", "Managed Identity")
+
+Rel(local_api, local_cosmos, "HTTP / SDK (Port 8081)", "Docker Network")
+Rel(local_cosmos, local_cdc, "CDC Event Local", "Docker Network")
+Rel(local_cdc, local_sb, "AMQP (Port 5672)", "Docker Network")
+Rel(local_sb, local_worker, "AMQP (Port 5672)", "Docker Network")
+Rel(local_worker, local_cosmos, "HTTP / SDK (Port 8081)", "Docker Network")
+Rel(local_cosmos, local_storage, "Export Local Parquet", "Docker Volume")
+@enduml

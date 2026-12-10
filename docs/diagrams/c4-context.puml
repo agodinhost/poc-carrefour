@@ -1,0 +1,21 @@
+@startuml proposta-c4-context
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+SHOW_PERSON_OUTLINE()
+LAYOUT_WITH_LEGEND()
+
+title Diagrama de Contexto (Nível 1) — Fluxo de Caixa Banco Carrefour
+
+Person(comerciante, "Comerciante / PDV", "Ator do sistema que registra movimentações financeiras diárias (crédito/débito) e consulta o saldo consolidado (operacional e histórico).")
+Person(admin, "Administrador / Backoffice", "Operador responsável pelo monitoramento de observabilidade, reconciliação (UC05), auditoria e retenção fiscal.")
+
+System(sistemaCarrefour, "Sistema de Fluxo de Caixa (POC)", "Gerencia lançamentos imutáveis através da api-lancamentos, apura o saldo consolidado diário em tempo real (< 10ms) e executa a retenção de dados (DLM) em Data Lake.")
+
+System_Ext(idp, "Azure Entra ID (IdP)", "Provedor de Identidade para autenticação OAuth 2.0 / OpenID Connect, validação de tokens JWT e certificados mTLS.")
+System_Ext(erp, "ERP / Automação Comercial", "Sistemas externos de terceiros (PDVs, ERPs) integrados via REST API para envio automatizado de transações.")
+
+Rel(comerciante, sistemaCarrefour, "Registra lançamentos e consulta saldo consolidado via api-lancamentos", "HTTPS / REST API")
+Rel(admin, sistemaCarrefour, "Monitora métricas, DLQ, executa reconciliação e auditoria", "HTTPS / Dashboard")
+Rel(erp, sistemaCarrefour, "Envia transações financeiras em tempo real", "HTTPS / mTLS / REST API")
+Rel(sistemaCarrefour, idp, "Valida autenticação, escopos JWT (write:lancamentos, read:saldos, read:historico) e mTLS", "HTTPS / OpenID Connect")
+@enduml

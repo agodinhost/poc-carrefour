@@ -1,0 +1,27 @@
+Oi Woody! Tudo bem?
+
+Conforme combinamos durante a entrevista, segue em anexo o desafio técnico da próxima etapa do processo seletivo para a oportunidade de Solutions Architect.
+
+A proposta do desafio é compreender como você estrutura uma solução a partir de uma necessidade de negócio, avaliando sua capacidade de análise, tomada de decisão arquitetural, definição de domínios e capacidades, desenho de soluções e consideração de requisitos funcionais e não funcionais.
+
+O desafio deverá abordar os tópicos descritos no material encaminhado, contemplando o desenho da solução proposta e as justificativas para as principais decisões arquiteturais.
+
+Orientações:
+- O desafio deverá ser desenvolvido e disponibilizado em um repositório público no GitHub;
+- Toda a documentação do projeto deverá estar disponível no repositório, incluindo as orientações necessárias para execução da solução;
+- Ao finalizar, responda a este e-mail encaminhando o link do seu repositório no GitHub.
+
+O desafio também contempla requisitos relacionados a escalabilidade, resiliência, segurança, integração, observabilidade e requisitos não funcionais, que deverão ser considerados na construção da solução, conforme aplicável.
+
+Peço, por gentileza, que encaminhe o material até quinta-feira 10/12, respondendo a este e-mail com o link do repositório.
+
+Caso tenha qualquer dúvida durante a elaboração, fique à vontade para me acionar.
+
+Desejo um excelente desenvolvimento do desafio e fico no aguardo do seu retorno!
+
+Atenciosamente,
+
+Tais Rodrigues _
+Tech Recruiter
+
+@ tais.rodrigues@verity.com.br

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <springProperty scope="context" name="appName" source="spring.application.name" defaultValue="otel-demo"/>
+    <!-- Active Spring profile, so a log line says which environment produced it. -->
+    <springProperty scope="context" name="env" source="spring.profiles.active" defaultValue="default"/>
+
+    <!--
+      One JSON object per line. The OpenTelemetry Logback instrumentation puts the active span's
+      trace_id / span_id / trace_flags into the MDC, and CorrelationIdFilter adds correlationId,
+      so includeMdc=true is what makes every log line traceable.
+    -->
+    <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <customFields>{"service":"${appName}","env":"${env}"}</customFields>
+            <includeMdc>true</includeMdc>
+            <includeContext>false</includeContext>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="JSON"/>
+    </root>
+</configuration>

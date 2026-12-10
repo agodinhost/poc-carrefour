@@ -1,0 +1,92 @@
+==> Environment: dev (retention 7 days)
+
+==> Resource group: poc-carrefour-rg-dev (brazilsouth)
+
+==> Log Analytics workspace: poc-carrefour-log-dev
+
+==> Application Insights (workspace-based): poc-carrefour-appi-dev
+
+==> Workspace retention: 7 days
+(InvalidParameter) 'RetentionInDays' property doesn't match the SKU limits please refer to https://docs.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits#log-analytics-workspaces. Operation Id: 'd57ba5cd81303a7c957bcb948cf5fe3f'
+Code: InvalidParameter
+Message: 'RetentionInDays' property doesn't match the SKU limits please refer to https://docs.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits#log-analytics-workspaces. Operation Id: 'd57ba5cd81303a7c957bcb948cf5fe3f'
+
+WARNING: Could not set the workspace retention to 7 days. Set it manually under
+
+WARNING: Log Analytics workspace > Usage and estimated costs > Data Retention.
+
+==> Application Insights table retention: 7 days
+    AppCenterError -> 7 days
+    AppServiceAuditLogs -> 7 days
+    AppServiceFileAuditLogs -> 7 days
+    AppServiceAppLogs -> 7 days
+    AppServiceIPSecAuditLogs -> 7 days
+    AppServiceAntivirusScanAuditLogs -> 7 days
+    AppPlatformLogsforSpring -> 7 days
+    AppPlatformIngressLogs -> 7 days
+    AppPlatformBuildLogs -> 7 days
+    AppServiceHTTPLogs -> 7 days
+    AppPlatformSystemLogs -> 7 days
+    AppPlatformContainerEventLogs -> 7 days
+    AppServicePlatformLogs -> 7 days
+    AppServiceServerlessSecurityPluginData -> 7 days
+    AppServiceAuthenticationLogs -> 7 days
+    AppEnvSpringAppConsoleLogs -> 7 days
+    AppEnvSessionConsoleLogs -> 7 days
+    AppEnvSessionPoolEventLogs -> 7 days
+    AppEnvSessionLifecycleLogs -> 7 days
+    AppAvailabilityResults -> 7 days
+    AppBrowserTimings -> 7 days
+    AppDependencies -> 7 days
+    AppEvents -> 7 days
+    AppExceptions -> 7 days
+    AppMetrics -> 7 days
+    AppPageViews -> 7 days
+    AppPerformanceCounters -> 7 days
+    AppRequests -> 7 days
+    AppSystemEvents -> 7 days
+    AppTraces -> 7 days
+    AppServiceConsoleLogs -> 7 days
+    AppServiceEnvironmentPlatformLogs -> 7 days
+    AppGenAIContent -> 7 days
+
+Resources are ready.
+
+  Environment             : dev
+  Resource group          : poc-carrefour-rg-dev
+  Log Analytics workspace : poc-carrefour-log-dev
+  Application Insights    : poc-carrefour-appi-dev (workspace-based)
+  Retention               : 7 days (workspace + App* tables)
+
+Export the connection string, with the variable for this environment, then start the app
+with the matching Spring profile:
+
+  export APPLICATIONINSIGHTS_CONNECTION_STRING_DEV='InstrumentationKey=4614526e-1f05-4151-9000-2834af135191;IngestionEndpoint=https://brazilsouth-1.in.applicationinsights.azure.com/;LiveEndpoint=https://brazilsouth.livediagnostics.monitor.azure.com/;ApplicationId=e9977c5c-46bb-4825-80c3-f1c12713de65'
+  SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun
+
+Or put it in .env (see .env.example).
+
+Once requests have been sent (see README), open Application Insights > Logs and run:
+
+  // Request + dependency spans for one trace
+  union AppRequests, AppDependencies
+  | where OperationId == "<32-hex trace id>"
+  | project TimeGenerated, ItemType, Name, Target, DurationMs, Success, OperationId, Id
+
+  // Correlation id is a custom dimension on every telemetry item
+  // (workspace-based tables expose custom dimensions as the dynamic Properties column)
+  AppTraces
+  | where tostring(Properties.correlationId) == "checkout-2026-0001"
+  | project TimeGenerated, Message, OperationId, Properties
+
+  // Business span attributes set explicitly in OrderService
+  AppDependencies
+  | where Name == "order.process"
+  | project TimeGenerated, OperationId, Properties["app.order_id"], Properties["app.correlation_id"]
+
+Check the retention that is actually applied:
+
+  az monitor log-analytics workspace show -g poc-carrefour-rg-dev -n poc-carrefour-log-dev \
+    --query retentionInDays --output tsv
+  az monitor log-analytics workspace table list -g poc-carrefour-rg-dev -n poc-carrefour-log-dev \
+    --query "[?starts_with(name, 'App')].[name, retentionInDays]" --output table
