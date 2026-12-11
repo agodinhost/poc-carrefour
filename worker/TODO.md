@@ -1,0 +1,3 @@
+- trigger
+- trata os eventos do change-feed
+- cada event recebido deve reprocessar a atualização do saldo diário.

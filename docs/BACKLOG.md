@@ -30,6 +30,10 @@
 
 5. build
 
+    - shared lib para tipos comuns, isso pede multi-module gradle build e não vai dar tempo.
+    - vou usar um pacote específico para isso, commons, e vou copiá-lo entre os projetos.
+        feio mas funciona
+
     - baixar libs do artifactory como proxy, jfrog.
     - ArchUnit específico para microsserviços.
     - Dependabot na pipe (para listar CVEs), OWASP
