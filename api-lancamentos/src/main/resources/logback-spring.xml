@@ -5,19 +5,37 @@
     <springProperty scope="context" name="env" source="spring.profiles.active" defaultValue="default"/>
 
     <!--
-      One JSON object per line. The OpenTelemetry Logback instrumentation puts the active span's
-      trace_id / span_id / trace_flags into the MDC, and CorrelationIdFilter adds correlationId,
-      so includeMdc=true is what makes every log line traceable.
+      Local profile: plain text on the console, one line per event.
+      No JSON and no OTel log export here.
     -->
-    <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
-        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
-            <customFields>{"service":"${appName}","env":"${env}"}</customFields>
-            <includeMdc>true</includeMdc>
-            <includeContext>false</includeContext>
-        </encoder>
-    </appender>
+    <springProfile name="local">
+        <appender name="TEXT" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} [correlationId=%X{correlationId}] - %msg%n</pattern>
+            </encoder>
+        </appender>
 
-    <root level="INFO">
-        <appender-ref ref="JSON"/>
-    </root>
+        <root level="INFO">
+            <appender-ref ref="TEXT"/>
+        </root>
+    </springProfile>
+
+    <!--
+      dev, hml and prd: one JSON object per line. The OpenTelemetry Logback instrumentation puts
+      the active span's trace_id / span_id / trace_flags into the MDC, and CorrelationIdFilter
+      adds correlationId, so includeMdc=true is what makes every log line traceable.
+    -->
+    <springProfile name="!local">
+        <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <customFields>{"service":"${appName}","env":"${env}"}</customFields>
+                <includeMdc>true</includeMdc>
+                <includeContext>false</includeContext>
+            </encoder>
+        </appender>
+
+        <root level="INFO">
+            <appender-ref ref="JSON"/>
+        </root>
+    </springProfile>
 </configuration>
