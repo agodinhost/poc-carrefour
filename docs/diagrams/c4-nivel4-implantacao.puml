@@ -1,5 +1,6 @@
-@startuml proposta-c4-deployment
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
+@startuml c4-nivel4-implantacao
+!include <C4/C4_Deployment.puml>
+'!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
 
 LAYOUT_WITH_LEGEND()
 
@@ -12,7 +13,7 @@ Deployment_Node(cloud, "Microsoft Azure (Target Cloud Environment)", "Region: Br
         }
         
         Deployment_Node(aca_node, "Azure Container Apps Environment", "Serverless Container Cluster") {
-            Container(api_app, "api-lancamentos", "Java / Spring Boot", "API Unificada de Fluxo de Caixa (Auto-scaling KEDA)")
+            Container(api_app, "api-lancamentos", "Java / Spring Boot", "API de Lançamentos (Auto-scaling KEDA)")
             Container(worker_app, "worker-consolidacao", "Worker Service", "Background Worker de Consolidação (Auto-scaling KEDA)")
         }
         

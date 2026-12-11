@@ -1,0 +1,42 @@
+@startuml UC06-sequencia-dlm-descarregar-dados
+hide footbox
+autonumber
+<style>
+participant {
+  Padding 10
+}
+box {
+  Padding 10
+}
+</style>
+
+box "Camada NoSQL (Hot Tier)" #LightYellow
+participant "Cosmos DB Engine\n(Lancamentos & Saldos)" as Cosmos
+end box
+box "Pipeline de Ingestão CDC Assíncrona" #LightSeaGreen
+participant "Synapse Link / CDC Offload\n(Azure Pipeline)" as SynapseLink
+end box
+box "Camada Cold Storage (Data Lake)" #LightBlue
+participant "Azure Data Lake Gen2\n(ADLS - Parquet)" as ADLS
+end box
+
+loop Fluxo Contínuo de Descarregamento (Near Real-Time)
+    Cosmos -> SynapseLink: Espelhamento Analítico CDC (Zero RU)
+    activate SynapseLink
+    SynapseLink -> ADLS: Grava Micro-batches em Formato Apache Parquet\n(partição: year/month/day)
+    activate ADLS
+    ADLS --> SynapseLink: ACK Escrita Parquet
+    deactivate ADLS
+    deactivate SynapseLink
+end
+
+note over Cosmos: Decurso de Tempo (TTL Experimento)
+
+group Expurgos Automáticos por TTL (Background Engine)
+    Cosmos -> Cosmos: Documento Lancamentos atinge 365 dias (ttl = 31536000)\n(Purga Automática do Disco NoSQL sem Consumo de RUs)
+    Cosmos -> Cosmos: Documento SaldosDiarios atinge 730 dias (ttl = 63072000)\n(Purga Automática do Disco NoSQL sem Consumo de RUs)
+end
+
+note over ADLS: Guarda Histórica no Cold Storage por 10 anos (Custo ~$0,02/GB/mês)
+
+@enduml

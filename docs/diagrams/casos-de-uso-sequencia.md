@@ -14,65 +14,11 @@ Este documento especifica os **Diagramas de Sequência (PlantUML)** detalhados p
 
 ## 1. UC01 — Registrar Lançamento Financeiro
 
-### 1.1 Diagrama de Sequência (PlantUML)
+### 1.1 Diagrama de Sequência
 
-```plantuml
-@startuml uc01-registrar-lancamento
-hide footbox
-autonumber
-<style>
-participant {
-  Padding 10
-}
-box {
-  Padding 10
-}
-</style>
+![UC01](./UC01-sequencia-registrar-lancamento.svg)
 
-actor "Comerciante / PDV" as Cliente
-box "Camada de Borda & Segurança" #LightBlue
-participant "Azure APIM / WAF" as APIM
-end box
-box "Camada de Aplicação & Compute" #LightSeaGreen
-participant "api-lancamentos\n(Spring Boot)" as API
-end box
-box "Camada de Persistência & Mensageria" #LightYellow
-participant "Cosmos DB\n(Lancamentos)" as Cosmos
-participant "Change Feed CDC\n(Azure Function)" as CDC
-participant "Azure Service Bus\n(Topic: lancamentos-realizados)" as Bus
-end box
-
-Cliente -> APIM: POST /v1/lancamentos\nHeader: Idempotency-Key, Bearer JWT
-activate APIM
-APIM -> APIM: Valida mTLS L7, WAF Rules e\nEscopo JWT ('write:lancamentos')
-APIM -> API: Encaminha Requisição (JSON)
-activate API
-
-API -> API: Valida DTO (@NotNull, Enum TipoLancamento, Valor BigDecimal > 0)
-API -> Cosmos: Point Write imutável\n(id=Idempotency-Key, partitionKey=comercianteId, TTL=365d)
-activate Cosmos
-Cosmos --> API: 201 Created (Latência < 10ms)
-deactivate Cosmos
-
-par Processamento Reativo Assíncrono (CDC)
-    Cosmos -> CDC: Dispara Change Feed Event (Zero RU)
-    activate CDC
-    CDC -> Bus: Publica LancamentoRealizadoEvent (AMQP / TLS 1.3)
-    activate Bus
-    Bus --> CDC: ACK Publicação
-    deactivate Bus
-    deactivate CDC
-end
-
-API --> APIM: 201 Created (Payload JSON + Header Location)
-deactivate API
-APIM --> Cliente: 201 Created (Tempo Total < 10ms)
-deactivate APIM
-
-@enduml
-```
-
-### 1.2 Leitura e Explicação dos Passos (UC01)
+### 1.2 Leitura e Explicação dos Passos
 
 | Passo | Componente Origem ➔ Destino | Operação / Ação | Detalhamento Técnico & Justificativa |
 | :---: | :--- | :--- | :--- |
@@ -88,54 +34,11 @@ deactivate APIM
 
 ## 2. UC02 — Consultar Extrato de Lançamentos Operacional
 
-### 2.1 Diagrama de Sequência (PlantUML)
+### 2.1 Diagrama de Sequência
 
-```plantuml
-@startuml uc02-consultar-extrato
-hide footbox
-autonumber
-<style>
-participant {
-  Padding 10
-}
-box {
-  Padding 10
-}
-</style>
+![UC02](./UC02-sequencia-consultar-extrato.svg)
 
-actor "Comerciante / App" as Cliente
-box "Camada de Borda & Segurança" #LightBlue
-participant "Azure APIM / WAF" as APIM
-end box
-box "Camada de Aplicação & Compute" #LightSeaGreen
-participant "api-lancamentos\n(Spring Boot)" as API
-end box
-box "Camada de Persistência (Hot Tier)" #LightYellow
-participant "Cosmos DB\n(Lancamentos)" as Cosmos
-end box
-
-Cliente -> APIM: GET /v1/lancamentos?comercianteId=X&pagina=1\nHeader: Bearer JWT
-activate APIM
-APIM -> APIM: Valida WAF e Escopo JWT ('read:lancamentos')
-APIM -> API: Encaminha Consulta Paginada
-activate API
-
-API -> API: Valida Período Solicitado (<= 365 dias)
-API -> Cosmos: Query Paginada NoSQL\n(partitionKey = comercianteId, ORDER BY timestamp DESC)
-activate Cosmos
-Cosmos --> API: Retorna Documentos JSON (Página Recente)
-deactivate Cosmos
-
-API -> API: Mapeia para ExtratoResponse DTO
-API --> APIM: 200 OK (Payload JSON Paginado)
-deactivate API
-APIM --> Cliente: 200 OK (Extrato Operacional Recente)
-deactivate APIM
-
-@enduml
-```
-
-### 2.2 Leitura e Explicação dos Passos (UC02)
+### 2.2 Leitura e Explicação dos Passos
 
 | Passo | Componente Origem ➔ Destino | Operação / Ação | Detalhamento Técnico & Justificativa |
 | :---: | :--- | :--- | :--- |
@@ -149,55 +52,11 @@ deactivate APIM
 
 ## 3. UC03 — Acumular Saldo Consolidado Assíncrono
 
-### 3.1 Diagrama de Sequência (PlantUML)
+### 3.1 Diagrama de Sequência
 
-```plantuml
-@startuml uc03-acumular-saldo-assincrono
-hide footbox
-autonumber
-<style>
-participant {
-  Padding 10
-}
-box {
-  Padding 10
-}
-</style>
+![UC03](./UC03-sequencia-acumular-saldo-assincrono.svg)
 
-box "Camada de Mensageria" #LightYellow
-participant "Service Bus Subscription\n(sub-consolidacao)" as Sub
-end box
-box "Worker Process" #LightSeaGreen
-participant "worker-consolidacao\n(Background Service)" as Worker
-end box
-box "Camada de Persistência (Hot Tier)" #LightYellow
-participant "Cosmos DB\n(SaldosDiarios)" as Cosmos
-end box
-
-Sub -> Worker: Mensagem AMQP: LancamentoRealizadoEvent (X-Correlation-Id)
-activate Worker
-
-Worker -> Worker: Extrai comercianteId, valor (BigDecimal), tipoLancamento e dataConsolidacao
-
-Worker -> Cosmos: Point Read Saldo Atual\n(id = comercianteId:data, partitionKey = comercianteId)
-activate Cosmos
-Cosmos --> Worker: Documento SaldoDiario Existente (ou Null)
-deactivate Cosmos
-
-Worker -> Worker: Recalcula Saldo de Forma Atômica\n(CREDITO: TotalCreditos += valor | DEBITO: TotalDebitos += valor)
-
-Worker -> Cosmos: Upsert SaldoDiarioConsolidado\n(id = comercianteId:data, TTL = 730d)
-activate Cosmos
-Cosmos --> Worker: ACK Upsert Sucesso (< 10ms)
-deactivate Cosmos
-
-Worker -> Sub: ACK Mensagem (Complete Message)
-deactivate Worker
-
-@enduml
-```
-
-### 3.2 Leitura e Explicação dos Passos (UC03)
+### 3.2 Leitura e Explicação dos Passos
 
 | Passo | Componente Origem ➔ Destino | Operação / Ação | Detalhamento Técnico & Justificativa |
 | :---: | :--- | :--- | :--- |
@@ -210,53 +69,11 @@ deactivate Worker
 
 ## 4. UC04 — Consultar Saldo Consolidado Diário
 
-### 4.1 Diagrama de Sequência (PlantUML)
+### 4.1 Diagrama de Sequência
 
-```plantuml
-@startuml uc04-consultar-saldo-consolidado
-hide footbox
-autonumber
-<style>
-participant {
-  Padding 10
-}
-box {
-  Padding 10
-}
-</style>
+![UC04](./UC04-sequencia-consultar-saldo-consolidado.svg)
 
-actor "Comerciante / App" as Cliente
-box "Camada de Borda & Segurança" #LightBlue
-participant "Azure APIM / WAF" as APIM
-end box
-box "Camada de Aplicação & Compute" #LightSeaGreen
-participant "api-lancamentos\n(Spring Boot)" as API
-end box
-box "Camada de Persistência (Hot Tier)" #LightYellow
-participant "Cosmos DB\n(SaldosDiarios)" as Cosmos
-end box
-
-Cliente -> APIM: GET /v1/saldos/consolidado?comercianteId=X&data=YYYY-MM-DD\nHeader: Bearer JWT
-activate APIM
-APIM -> APIM: Valida WAF e Escopo JWT ('read:saldos')
-APIM -> API: Encaminha Requisição (50 req/s)
-activate API
-
-API -> Cosmos: Point Read Direto\n(id = comercianteId:data, partitionKey = comercianteId)
-activate Cosmos
-Cosmos --> API: Documento SaldoDiario (Latência < 10ms, Custo = 1 RU)
-deactivate Cosmos
-
-API -> API: Mapeia para SaldoConsolidadoResponse DTO
-API --> APIM: 200 OK (JSON: SaldoFinal, TotalCreditos, TotalDebitos)
-deactivate API
-APIM --> Cliente: 200 OK (Latência Total < 10ms)
-deactivate APIM
-
-@enduml
-```
-
-### 4.2 Leitura e Explicação dos Passos (UC04)
+### 4.2 Leitura e Explicação dos Passos
 
 | Passo | Componente Origem ➔ Destino | Operação / Ação | Detalhamento Técnico & Justificativa |
 | :---: | :--- | :--- | :--- |
@@ -269,72 +86,11 @@ deactivate APIM
 
 ## 5. UC05 — Reconciliar Pendências e Reprocessar DLQ
 
-### 5.1 Diagrama de Sequência (PlantUML)
+### 5.1 Diagrama de Sequência
 
-```plantuml
-@startuml uc05-reconciliar-dlq
-hide footbox
-autonumber
-<style>
-participant {
-  Padding 10
-}
-box {
-  Padding 10
-}
-</style>
+![UC05](./UC05-sequencia-reconciliar-dlq.svg)
 
-actor "Auditor / Job SRE" as Operator
-box "Módulo de Auditoria & Reconciliação" #LightSeaGreen
-participant "Reconciliation Service\n(Job Batch)" as Rec
-end box
-box "Camada de Mensageria" #LightYellow
-participant "Service Bus DLQ\n(Dead Letter Queue)" as DLQ
-end box
-box "Camada de Persistência (Hot Tier)" #LightYellow
-participant "Cosmos DB\n(Lancamentos)" as CosmosWrite
-participant "Cosmos DB\n(SaldosDiarios)" as CosmosRead
-end box
-
-Operator -> Rec: Aciona Job de Batimento / Reprocessamento
-activate Rec
-
-Rec -> DLQ: Consome Mensagens Retidas da DLQ
-activate DLQ
-DLQ --> Rec: Lista de Eventos com Falha (Payload + X-Correlation-Id)
-deactivate DLQ
-
-loop Para cada mensagem retida
-    Rec -> CosmosWrite: Consulta Lançamento de Origem (Truth)\n(partitionKey = comercianteId, id = chaveIdempotencia)
-    activate CosmosWrite
-    CosmosWrite --> Rec: Documento Lancamento Gravado
-    deactivate CosmosWrite
-
-    Rec -> CosmosRead: Consulta Saldo Atual no Read Side
-    activate CosmosRead
-    CosmosRead --> Rec: Saldo Projetado Atual
-    deactivate CosmosRead
-
-    Rec -> Rec: Recalcular Batimento Contábil (Divergência)
-
-    Rec -> CosmosRead: Upsert Saldo Corrigido no Read Side
-    activate CosmosRead
-    CosmosRead --> Rec: ACK Saldo Atualizado
-    deactivate CosmosRead
-
-    Rec -> DLQ: Expurgar Mensagem Reprocessada (Complete DLQ)
-    activate DLQ
-    DLQ --> Rec: ACK Remoção DLQ
-    deactivate DLQ
-end
-
-Rec --> Operator: Relatório de Reconciliação Concluído (0% Divergência)
-deactivate Rec
-
-@enduml
-```
-
-### 5.2 Leitura e Explicação dos Passos (UC05)
+### 5.2 Leitura e Explicação dos Passos
 
 | Passo | Componente Origem ➔ Destino | Operação / Ação | Detalhamento Técnico & Justificativa |
 | :---: | :--- | :--- | :--- |
@@ -348,54 +104,11 @@ deactivate Rec
 
 ## 6. UC06 — Descarregar Dados e Aplicar Retenção (DLM)
 
-### 6.1 Diagrama de Sequência (PlantUML)
+### 6.1 Diagrama de Sequência
 
-```plantuml
-@startuml uc06-dlm-descarregar-dados
-hide footbox
-autonumber
-<style>
-participant {
-  Padding 10
-}
-box {
-  Padding 10
-}
-</style>
+![UC06](./UC06-sequencia-dlm-descarregar-dados.svg)
 
-box "Camada NoSQL (Hot Tier)" #LightYellow
-participant "Cosmos DB Engine\n(Lancamentos & Saldos)" as Cosmos
-end box
-box "Pipeline de Ingestão CDC Assíncrona" #LightSeaGreen
-participant "Synapse Link / CDC Offload\n(Azure Pipeline)" as SynapseLink
-end box
-box "Camada Cold Storage (Data Lake)" #LightBlue
-participant "Azure Data Lake Gen2\n(ADLS - Parquet)" as ADLS
-end box
-
-loop Fluxo Contínuo de Descarregamento (Near Real-Time)
-    Cosmos -> SynapseLink: Espelhamento Analítico CDC (Zero RU)
-    activate SynapseLink
-    SynapseLink -> ADLS: Grava Micro-batches em Formato Apache Parquet\n(partição: year/month/day)
-    activate ADLS
-    ADLS --> SynapseLink: ACK Escrita Parquet
-    deactivate ADLS
-    deactivate SynapseLink
-end
-
-note over Cosmos: Decurso de Tempo (TTL Experimento)
-
-group Expurgos Automáticos por TTL (Background Engine)
-    Cosmos -> Cosmos: Documento Lancamentos atinge 365 dias (ttl = 31536000)\n(Purga Automática do Disco NoSQL sem Consumo de RUs)
-    Cosmos -> Cosmos: Documento SaldosDiarios atinge 730 dias (ttl = 63072000)\n(Purga Automática do Disco NoSQL sem Consumo de RUs)
-end
-
-note over ADLS: Guarda Histórica no Cold Storage por 10 anos (Custo ~$0,02/GB/mês)
-
-@enduml
-```
-
-### 6.2 Leitura e Explicação dos Passos (UC06)
+### 6.2 Leitura e Explicação dos Passos
 
 | Passo | Componente Origem ➔ Destino | Operação / Ação | Detalhamento Técnico & Justificativa |
 | :---: | :--- | :--- | :--- |
@@ -407,62 +120,11 @@ note over ADLS: Guarda Histórica no Cold Storage por 10 anos (Custo ~$0,02/GB/m
 
 ## 7. UC07 — Consultar Histórico Longo (Cold Storage Query)
 
-### 7.1 Diagrama de Sequência (PlantUML)
+### 7.1 Diagrama de Sequência
 
-```plantuml
-@startuml uc07-consultar-historico-longo
-hide footbox
-autonumber
-<style>
-participant {
-  Padding 10
-}
-box {
-  Padding 10
-}
-</style>
+![UC07](./UC07-sequencia-consultar-historico-longo.svg)
 
-actor "Comerciante / Auditoria" as Cliente
-box "Camada de Borda & Segurança" #LightBlue
-participant "Azure APIM / WAF" as APIM
-end box
-box "Camada de Aplicação & Compute" #LightSeaGreen
-participant "api-lancamentos\n(Spring Boot)" as API
-end box
-box "Motor de Consulta Serverless & Data Lake" #LightYellow
-participant "Azure Synapse SQL\n(Serverless Pool)" as Synapse
-participant "ADLS Gen2\n(Cold Parquet)" as ADLS
-end box
-
-Cliente -> APIM: GET /v1/lancamentos/historico?comercianteId=X&ano=2023\nHeader: Bearer JWT
-activate APIM
-APIM -> APIM: Valida WAF e Escopo JWT ('read:historico')
-APIM -> API: Encaminha Consulta Histórica
-activate API
-
-API -> API: Detecta Período Anterior ao TTL (> 365 dias)
-API -> Synapse: Executa Query T-SQL OPENROWSET\n(SELECT * FROM OPENROWSET(BULK '.../*.parquet'))
-activate Synapse
-
-Synapse -> ADLS: Leitura de Arquivos Compactados Parquet
-activate ADLS
-ADLS --> Synapse: Retorna Dados Brutos Parquet
-deactivate ADLS
-
-Synapse -> Synapse: Processa Agregação e Filtro em Memória
-Synapse --> API: Retorna Resultset T-SQL
-deactivate Synapse
-
-API -> API: Mapeia para RelatorioHistoricoResponse DTO
-API --> APIM: 200 OK (Payload JSON Histórico)
-deactivate API
-APIM --> Cliente: 200 OK (Relatório Histórico de Longo Prazo)
-deactivate APIM
-
-@enduml
-```
-
-### 7.2 Leitura e Explicação dos Passos (UC07)
+### 7.2 Leitura e Explicação dos Passos
 
 | Passo | Componente Origem ➔ Destino | Operação / Ação | Detalhamento Técnico & Justificativa |
 | :---: | :--- | :--- | :--- |

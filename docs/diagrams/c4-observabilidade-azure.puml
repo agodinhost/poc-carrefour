@@ -1,0 +1,50 @@
+@startuml c4-observabilidade-azure
+!include <C4/C4_Component.puml>
+'!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+SHOW_PERSON_OUTLINE()
+LAYOUT_WITH_LEGEND()
+
+title Diagrama C4 — Arquitetura de Observabilidade & Tracing Distribuído (OpenTelemetry / Azure Stack)
+
+Container_Boundary(compute_boundary, "Camada de Computação (Azure Container Apps & Azure Functions)") {
+    Component(apiLancamentos, "API de Fluxo de Caixa\n(api-lancamentos)", "Java 17 / Spring Boot 3.x", "Microsserviço REST (Porta 8080).\nInstrumentado com Application Insights OpenTelemetry Java Agent 3.x.\nCaptura auto-instrumentada de HTTP, Cosmos DB, JVM e Logs Logback.\nPropaga W3C Trace Context (traceparent) e X-Correlation-Id.")
+    
+    Component(cdcTrigger, "CDC Processor\n(change-feed-trigger)", "Azure Function (Java/Node)", "Trigger reativo escutando o Cosmos DB Change Feed (CDC).\nInstrumentado com OpenTelemetry Azure Functions Extension.\nPreserva traceparent no payload e propriedades AMQP do Service Bus.")
+    
+    Component(workerConsolidacao, "Worker de Consolidação\n(worker-consolidacao)", "Java 17 / Worker Service", "Consumidor assíncrono do Azure Service Bus.\nInstrumentado com Application Insights OpenTelemetry Java Agent 3.x.\nProcessa saldos, faz Upsert no Cosmos DB e finaliza o Span distribuído E2E.")
+}
+
+Container_Boundary(observability_boundary, "Ecossistema de Observabilidade Azure (Microsoft Recommended Stack)") {
+    Component(appInsights, "Azure Application Insights", "APM & Distributed Tracing Engine", "Coletor APM nativo compatível com OTLP/gRPC.\nFornece Application Map (Mapa de Dependências), Live Metrics (QuickPulse),\nTransaction Search E2E e Profiler.")
+    
+    Component(logAnalytics, "Log Analytics Workspace", "Centralized Data Lake for Observability", "Repositório central de logs estruturados JSON (AppTraces, AppRequests, AppDependencies).\nSuporta consultas analíticas de alta velocidade via KQL (Kusto Query Language).")
+    
+    Component(azureMonitor, "Azure Monitor Metrics & Alerts", "Unified Engine & Rules Processor", "Agregador de métricas de infraestrutura (CPU, RAM, Cosmos DB RUs, Service Bus DLQ Queue Length).\nProcessador central de regras de alerta (Severidades P1, P2, P3).")
+    
+    Component(actionGroups, "Azure Action Groups", "Notification & Escalation Router", "Roteador automatizado de incidentes.\nEncaminha P1 para PagerDuty (On-Call SRE), P2 para Microsoft Teams (#alerts-ops) e Webhooks.")
+    
+    Component(grafanaWorkbooks, "Azure Workbooks & Managed Grafana", "Visualization & Dashboards Layer", "Camada de visualização em tempo real.\nDashboards NOC Executivo, SRE Deep-Dive e Monitoramento da Fila DLQ (Reconciliação UC05).")
+    
+    Component(keyVault, "Azure Key Vault", "Secrets & Config Store", "Cofre seguro para armazenamento da Connection String / Instrumentation Key do Application Insights.\nAcesso via Azure Managed Identity (Zero Hardcoding).")
+}
+
+Rel(apiLancamentos, keyVault, "Obtém Connection String do App Insights", "HTTPS / Managed Identity")
+Rel(cdcTrigger, keyVault, "Obtém Connection String do App Insights", "HTTPS / Managed Identity")
+Rel(workerConsolidacao, keyVault, "Obtém Connection String do App Insights", "HTTPS / Managed Identity")
+
+Rel(apiLancamentos, appInsights, "Envia Traces, Métricas JVM & Logs JSON (OTLP)", "gRPC / OTLP / TLS 1.3")
+Rel(cdcTrigger, appInsights, "Envia Traces de Execução & Latência CDC", "HTTPS / Telemetry SDK")
+Rel(workerConsolidacao, appInsights, "Envia Traces, Consumo AMQP & Logs JSON (OTLP)", "gRPC / OTLP / TLS 1.3")
+
+Rel(apiLancamentos, cdcTrigger, "Propaga Trace Context em gravação NoSQL", "W3C traceparent / X-Correlation-Id")
+Rel(cdcTrigger, workerConsolidacao, "Propaga Trace Context via Service Bus Header", "AMQP ApplicationProperties")
+
+Rel(appInsights, logAnalytics, "Persiste telemetria em tabelas KQL", "Azure Ingestion Pipeline")
+Rel(azureMonitor, logAnalytics, "Avalia métricas e limites de alerta", "KQL Engine")
+
+Rel(azureMonitor, actionGroups, "Dispara notificações de incidentes", "Webhook / PagerDuty / Teams")
+Rel(grafanaWorkbooks, logAnalytics, "Consulta dados para renderização de gráficos", "KQL / Azure Monitor API")
+Rel(grafanaWorkbooks, appInsights, "Renderiza Application Map & Live Metrics", "REST API")
+
+@enduml

@@ -1,0 +1,53 @@
+@startuml UC01-sequencia-registrar-lancamento
+hide footbox
+autonumber
+<style>
+participant {
+  Padding 10
+}
+box {
+  Padding 10
+}
+</style>
+
+actor "Comerciante / PDV" as Cliente
+box "Camada de Borda & Segurança" #LightBlue
+participant "Azure APIM / WAF" as APIM
+end box
+box "Camada de Aplicação & Compute" #LightSeaGreen
+participant "api-lancamentos\n(Spring Boot)" as API
+end box
+box "Camada de Persistência & Mensageria" #LightYellow
+participant "Cosmos DB\n(Lancamentos)" as Cosmos
+participant "Change Feed CDC\n(Azure Function)" as CDC
+participant "Azure Service Bus\n(Topic: lancamentos-realizados)" as Bus
+end box
+
+Cliente -> APIM: POST /v1/lancamentos\nHeader: Idempotency-Key, Bearer JWT
+activate APIM
+APIM -> APIM: Valida mTLS L7, WAF Rules e\nEscopo JWT ('write:lancamentos')
+APIM -> API: Encaminha Requisição (JSON)
+activate API
+
+API -> API: Valida DTO (@NotNull, Enum TipoLancamento, Valor BigDecimal > 0)
+API -> Cosmos: Point Write imutável\n(id=Idempotency-Key, partitionKey=comercianteId, TTL=365d)
+activate Cosmos
+Cosmos --> API: 201 Created (Latência < 10ms)
+deactivate Cosmos
+
+par Processamento Reativo Assíncrono (CDC)
+    Cosmos -> CDC: Dispara Change Feed Event (Zero RU)
+    activate CDC
+    CDC -> Bus: Publica LancamentoRealizadoEvent (AMQP / TLS 1.3)
+    activate Bus
+    Bus --> CDC: ACK Publicação
+    deactivate Bus
+    deactivate CDC
+end
+
+API --> APIM: 201 Created (Payload JSON + Header Location)
+deactivate API
+APIM --> Cliente: 201 Created (Tempo Total < 10ms)
+deactivate APIM
+
+@enduml

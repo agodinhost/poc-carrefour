@@ -1,5 +1,6 @@
-@startuml proposta-c4-component-read
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+@startuml c4-nivel3-componente-leitura
+!include <C4/C4_Component.puml>
+'!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
 
 LAYOUT_WITH_LEGEND()
 

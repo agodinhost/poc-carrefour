@@ -1,0 +1,36 @@
+@startuml c4-readme-arquitetura
+!include <C4/C4_Container.puml>
+'!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+SHOW_PERSON_OUTLINE()
+LAYOUT_WITH_LEGEND()
+
+title Arquitetura Alvo Azure & Pipeline de Retencao (DLM) — POC Banco Carrefour
+
+Person(cliente, "Cliente / REST API", "Comerciantes, PDVs e sistemas externos integrados.")
+
+System_Boundary(azure, "Microsoft Azure Environment") {
+    Container(apiLancamentos, "Servico de Lancamentos", "Azure Container Apps", "POST /v1/lancamentos (< 10ms)")
+    ContainerDb(cosmosWrite, "Cosmos DB: Lancamentos", "Azure Cosmos DB (NoSQL)", "PartitionKey=comercianteId, id=chaveIdempotencia. TTL = 365 dias")
+    Container(cdcTrigger, "Change Feed Trigger", "Azure Function", "CDC Nativo - Zero perda")
+    ContainerQueue(serviceBus, "Azure Service Bus", "Topic / Subscription", "Topico de Eventos + DLQ")
+    Container(worker, "Worker de Consolidacao", "Azure Container Apps", "Upsert Incremental de Saldo")
+    ContainerDb(cosmosRead, "Cosmos DB: SaldosDiarios", "Azure Cosmos DB (NoSQL)", "Point Read (< 10ms) para 50 req/s. TTL = 730 dias")
+    ContainerDb(adlsGen2, "Data Lake Storage", "ADLS Gen2", "Cold Storage (Parquet / 5-10 anos)")
+    Container(synapseSql, "Synapse Serverless SQL", "Azure Synapse", "Queries OPENROWSET em historicos > 1/2 anos")
+}
+
+Rel(cliente, apiLancamentos, "POST /v1/lancamentos", "HTTPS / TLS 1.3")
+Rel(apiLancamentos, cosmosWrite, "1. Point Write imutavel (< 10ms)", "SDK Cosmos DB NoSQL")
+Rel(cosmosWrite, cdcTrigger, "3. Change Feed CDC", "Event Trigger Nativo")
+Rel(cdcTrigger, serviceBus, "4. Publica LancamentoRealizadoEvent", "AMQP / TLS 1.3")
+Rel(serviceBus, worker, "5. Consumo assincrono via Subscription", "AMQP / TLS 1.3")
+Rel(worker, cosmosRead, "6. Upsert Incremental de Saldo", "SDK Cosmos DB NoSQL")
+Rel(cliente, cosmosRead, "8. GET /v1/saldos/consolidado (Point Read < 10ms)", "HTTPS / TLS 1.3")
+
+Rel(cosmosWrite, adlsGen2, "2. Synapse Link / CDC Offload (Parquet)", "Replicacao assincrona / Zero RU")
+Rel(cosmosRead, adlsGen2, "Offload de Saldos antigos", "Replicacao assincrona / Zero RU")
+Rel(cliente, synapseSql, "7. Query Historica (> TTL)", "HTTPS / T-SQL")
+Rel(synapseSql, adlsGen2, "OPENROWSET over Parquet", "ABFSS Driver")
+
+@enduml

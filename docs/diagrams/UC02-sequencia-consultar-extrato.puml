@@ -1,0 +1,42 @@
+@startuml UC02-sequencia-consultar-extrato
+hide footbox
+autonumber
+<style>
+participant {
+  Padding 10
+}
+box {
+  Padding 10
+}
+</style>
+
+actor "Comerciante / App" as Cliente
+box "Camada de Borda & Segurança" #LightBlue
+participant "Azure APIM / WAF" as APIM
+end box
+box "Camada de Aplicação & Compute" #LightSeaGreen
+participant "api-lancamentos\n(Spring Boot)" as API
+end box
+box "Camada de Persistência (Hot Tier)" #LightYellow
+participant "Cosmos DB\n(Lancamentos)" as Cosmos
+end box
+
+Cliente -> APIM: GET /v1/lancamentos?comercianteId=X&pagina=1\nHeader: Bearer JWT
+activate APIM
+APIM -> APIM: Valida WAF e Escopo JWT ('read:lancamentos')
+APIM -> API: Encaminha Consulta Paginada
+activate API
+
+API -> API: Valida Período Solicitado (<= 365 dias)
+API -> Cosmos: Query Paginada NoSQL\n(partitionKey = comercianteId, ORDER BY timestamp DESC)
+activate Cosmos
+Cosmos --> API: Retorna Documentos JSON (Página Recente)
+deactivate Cosmos
+
+API -> API: Mapeia para ExtratoResponse DTO
+API --> APIM: 200 OK (Payload JSON Paginado)
+deactivate API
+APIM --> Cliente: 200 OK (Extrato Operacional Recente)
+deactivate APIM
+
+@enduml

@@ -1,0 +1,60 @@
+@startuml UC05-sequencia-reconciliar-dlq
+hide footbox
+autonumber
+<style>
+participant {
+  Padding 10
+}
+box {
+  Padding 10
+}
+</style>
+
+actor "Auditor / Job SRE" as Operator
+box "Módulo de Auditoria & Reconciliação" #LightSeaGreen
+participant "Reconciliation Service\n(Job Batch)" as Rec
+end box
+box "Camada de Mensageria" #LightYellow
+participant "Service Bus DLQ\n(Dead Letter Queue)" as DLQ
+end box
+box "Camada de Persistência (Hot Tier)" #LightYellow
+participant "Cosmos DB\n(Lancamentos)" as CosmosWrite
+participant "Cosmos DB\n(SaldosDiarios)" as CosmosRead
+end box
+
+Operator -> Rec: Aciona Job de Batimento / Reprocessamento
+activate Rec
+
+Rec -> DLQ: Consome Mensagens Retidas da DLQ
+activate DLQ
+DLQ --> Rec: Lista de Eventos com Falha (Payload + X-Correlation-Id)
+deactivate DLQ
+
+loop Para cada mensagem retida
+    Rec -> CosmosWrite: Consulta Lançamento de Origem (Truth)\n(partitionKey = comercianteId, id = chaveIdempotencia)
+    activate CosmosWrite
+    CosmosWrite --> Rec: Documento Lancamento Gravado
+    deactivate CosmosWrite
+
+    Rec -> CosmosRead: Consulta Saldo Atual no Read Side
+    activate CosmosRead
+    CosmosRead --> Rec: Saldo Projetado Atual
+    deactivate CosmosRead
+
+    Rec -> Rec: Recalcular Batimento Contábil (Divergência)
+
+    Rec -> CosmosRead: Upsert Saldo Corrigido no Read Side
+    activate CosmosRead
+    CosmosRead --> Rec: ACK Saldo Atualizado
+    deactivate CosmosRead
+
+    Rec -> DLQ: Expurgar Mensagem Reprocessada (Complete DLQ)
+    activate DLQ
+    DLQ --> Rec: ACK Remoção DLQ
+    deactivate DLQ
+end
+
+Rec --> Operator: Relatório de Reconciliação Concluído (0% Divergência)
+deactivate Rec
+
+@enduml

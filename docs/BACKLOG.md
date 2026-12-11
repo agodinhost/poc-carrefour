@@ -20,6 +20,7 @@
     - apenas quando DOCUMENTOS forem alterados:
         - rodar o script de verificação dos documentos.
         - publicar os documentos no confluence da corporação.
+    - tags de finops nos scripts de provisionamento.
 
 4. Observabilidade
 

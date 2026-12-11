@@ -1,0 +1,41 @@
+@startuml UC04-sequencia-consultar-saldo-consolidado
+hide footbox
+autonumber
+<style>
+participant {
+  Padding 10
+}
+box {
+  Padding 10
+}
+</style>
+
+actor "Comerciante / App" as Cliente
+box "Camada de Borda & Segurança" #LightBlue
+participant "Azure APIM / WAF" as APIM
+end box
+box "Camada de Aplicação & Compute" #LightSeaGreen
+participant "api-lancamentos\n(Spring Boot)" as API
+end box
+box "Camada de Persistência (Hot Tier)" #LightYellow
+participant "Cosmos DB\n(SaldosDiarios)" as Cosmos
+end box
+
+Cliente -> APIM: GET /v1/saldos/consolidado?comercianteId=X&data=YYYY-MM-DD\nHeader: Bearer JWT
+activate APIM
+APIM -> APIM: Valida WAF e Escopo JWT ('read:saldos')
+APIM -> API: Encaminha Requisição (50 req/s)
+activate API
+
+API -> Cosmos: Point Read Direto\n(id = comercianteId:data, partitionKey = comercianteId)
+activate Cosmos
+Cosmos --> API: Documento SaldoDiario (Latência < 10ms, Custo = 1 RU)
+deactivate Cosmos
+
+API -> API: Mapeia para SaldoConsolidadoResponse DTO
+API --> APIM: 200 OK (JSON: SaldoFinal, TotalCreditos, TotalDebitos)
+deactivate API
+APIM --> Cliente: 200 OK (Latência Total < 10ms)
+deactivate APIM
+
+@enduml

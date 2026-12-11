@@ -1,17 +1,18 @@
-@startuml proposta-c4-component-write
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+@startuml c4-nivel3-componente-escrita
+!include <C4/C4_Component.puml>
+'!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
 
 LAYOUT_WITH_LEGEND()
 
-title Diagrama de Componentes (Nível 3) — Microsserviço de API (api-lancamentos)
+title Diagrama de Componentes (Nível 3) — Microsserviço, API de Lançamentos)
 
-Container_Boundary(apiLancamentos, "API de Fluxo de Caixa (api-lancamentos / Spring Boot)") {
+Container_Boundary(apiLancamentos, "API de Lançamentos (Spring Boot)") {
     Component(controllerWrite, "LancamentosController", "REST Controller", "Expõe POST /v1/lancamentos e GET /v1/lancamentos, validando o payload conforme RFC 7807.")
     Component(controllerRead, "SaldosQueryController", "REST Controller", "Expõe GET /v1/saldos/consolidado e rotas históricas GET /v1/*/historico.")
     Component(authFilter, "Auth & Scope Filter", "Spring Security Middleware", "Valida a assinatura do token JWT (escopos write:lancamentos, read:saldos, read:historico) e mTLS.")
     Component(idempotencyValidator, "ChaveIdempotenciaValidator", "Domain Service", "Verifica no repositório se a chaveIdempotencia (id) já foi processada.")
     Component(commandHandler, "RegistrarLancamentoCommandHandler", "CQRS Command Handler", "Orquestra a regra de negócio de criação do lançamento imutável.")
-    Component(domainAggregate, "FluxoDeCaixaAggregate", "DDD Aggregate Root", "Garante invariantes de domínio (valor > 0, moeda BRL, imutabilidade financeira).")
+    Component(domainAggregate, "LancamentoAggregate", "DDD Aggregate Root", "Garante invariantes de domínio (valor > 0, moeda BRL, imutabilidade financeira).")
     Component(writeRepository, "LancamentoCosmosRepository", "Infrastructure Adapter", "Persiste e consulta lançamentos no Azure Cosmos DB via SDK NoSQL.")
     Component(readRepository, "SaldoCosmosRepository", "Infrastructure Adapter", "Executa Point Reads diretos no container SaldosDiarios (< 10ms, 1 RU - 50 req/s).")
     Component(synapseAdapter, "SynapseHistoricoAdapter", "Infrastructure Adapter", "Consulta arquivos Parquet no Data Lake via Synapse Serverless SQL (> TTL).")

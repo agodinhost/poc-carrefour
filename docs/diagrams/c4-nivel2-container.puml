@@ -1,5 +1,6 @@
-@startuml proposta-c4-container
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+@startuml c4-nivel2-container
+!include <C4/C4_Container.puml>
+'!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 
 SHOW_PERSON_OUTLINE()
 LAYOUT_WITH_LEGEND()
@@ -11,7 +12,7 @@ Person(comerciante, "Comerciante / PDV", "Usuário final interagindo via Dashboa
 System_Boundary(azure, "Microsoft Azure Cloud Environment (VNet)") {
     Container(apim, "API Gateway & WAF", "Azure API Management (Layer 7)", "Ponto de entrada único L7. Aplica Rate Limiting, mTLS, validação RFC 7807 e autenticação JWT.")
     
-    Container(apiLancamentos, "API de Fluxo de Caixa (api-lancamentos)", "Java / Spring Boot (Azure Container Apps)", "Microsserviço unificado de API. Exposição das rotas REST de escrita, extratos operacionais, saldos consolidados e consultas históricas (CQRS Lógico).")
+    Container(apiLancamentos, "API de Lançamentos", "Java / Spring Boot (Azure Container Apps)", "Microsserviço unificado. Exposição das rotas REST de escrita, extratos operacionais, saldos consolidados e consultas históricas (CQRS Lógico).")
     
     ContainerDb(cosmosWrite, "Cosmos DB: Lancamentos", "Azure Cosmos DB (NoSQL)", "Documentos imutáveis (partitionKey = comercianteId). TTL = 365 dias. Criptografia AES-256 em repouso.")
     

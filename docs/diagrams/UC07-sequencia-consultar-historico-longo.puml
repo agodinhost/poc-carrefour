@@ -1,0 +1,50 @@
+@startuml UC07-sequencia-consultar-historico-longo
+hide footbox
+autonumber
+<style>
+participant {
+  Padding 10
+}
+box {
+  Padding 10
+}
+</style>
+
+actor "Comerciante / Auditoria" as Cliente
+box "Camada de Borda & Segurança" #LightBlue
+participant "Azure APIM / WAF" as APIM
+end box
+box "Camada de Aplicação & Compute" #LightSeaGreen
+participant "api-lancamentos\n(Spring Boot)" as API
+end box
+box "Motor de Consulta Serverless & Data Lake" #LightYellow
+participant "Azure Synapse SQL\n(Serverless Pool)" as Synapse
+participant "ADLS Gen2\n(Cold Parquet)" as ADLS
+end box
+
+Cliente -> APIM: GET /v1/lancamentos/historico?comercianteId=X&ano=2023\nHeader: Bearer JWT
+activate APIM
+APIM -> APIM: Valida WAF e Escopo JWT ('read:historico')
+APIM -> API: Encaminha Consulta Histórica
+activate API
+
+API -> API: Detecta Período Anterior ao TTL (> 365 dias)
+API -> Synapse: Executa Query T-SQL OPENROWSET\n(SELECT * FROM OPENROWSET(BULK '.../*.parquet'))
+activate Synapse
+
+Synapse -> ADLS: Leitura de Arquivos Compactados Parquet
+activate ADLS
+ADLS --> Synapse: Retorna Dados Brutos Parquet
+deactivate ADLS
+
+Synapse -> Synapse: Processa Agregação e Filtro em Memória
+Synapse --> API: Retorna Resultset T-SQL
+deactivate Synapse
+
+API -> API: Mapeia para RelatorioHistoricoResponse DTO
+API --> APIM: 200 OK (Payload JSON Histórico)
+deactivate API
+APIM --> Cliente: 200 OK (Relatório Histórico de Longo Prazo)
+deactivate APIM
+
+@enduml
