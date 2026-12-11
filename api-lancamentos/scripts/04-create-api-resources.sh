@@ -55,7 +55,7 @@ SNET_PE_NAME="snet-pe"                             # Subrede de Private Endpoint
 SNET_PE_PREFIX="10.0.2.0/24"                       # Faixa de IP da Subrede PE.
 
 COSMOSDB_ACCOUNT="${COSMOSDB_ACCOUNT:-$APP_NAME-cosmosdb-$ENVIRONMENT}"    # Nome da Conta Cosmos DB (NoSQL).
-COSMOSDB_NAME="Lancamentos"                                                # Nome da Base NoSQL.
+COSMOSDB_NAME="API-Lancamentos"                                                # Nome da Base NoSQL.
 
 SERVICEBUS_NAME="${SERVICEBUS_NAME:-$APP_NAME-servicebus-$ENVIRONMENT}"    # Configurações do Service Bus.
 SERVICEBUS_TOPIC="topic-lancamentos"                                       # Tópico AMQP.
