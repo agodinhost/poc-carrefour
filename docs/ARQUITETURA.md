@@ -101,11 +101,11 @@ A API de Lançamentos da **POC do Banco Carrefour** foi projetada para permitir 
 ## 5. Visão de Blocos de Construção (Building Block View)
 *(Mapeamento TOGAF ADM: **Fase C — Arquitetura de SI / Aplicações**)*
 
-### 5.1 Nível 1: Diagrama de Contêineres (C4 Model Nível 2)
+### 5.1 Diagrama de Contêineres (C4 Model Nível 2)
 
 ![c4 2 container](./diagrams/c4-nivel2-container.svg)
 
-### 5.2 Nível 2: Diagrama de Componentes (C4 Model Nível 3)
+### 5.2 Diagrama de Componentes (C4 Model Nível 3)
 
 #### Componentes do Microsserviço de API (`api-lancamentos`)
 
