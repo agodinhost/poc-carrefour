@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
-    <springProperty scope="context" name="appName" source="spring.application.name" defaultValue="otel-demo"/>
+    <springProperty scope="context" name="appName" source="spring.application.name" defaultValue="poc-carrefour"/>
     <!-- Active Spring profile, so a log line says which environment produced it. -->
     <springProperty scope="context" name="env" source="spring.profiles.active" defaultValue="default"/>
 

@@ -2,7 +2,6 @@
 # ==============================================================================
 # Script de Provisionamento de Infraestrutura - POC Banco Carrefour
 # Compatível com Azure CLI no Windows (Git Bash / WSL / Terminal)
-# see main.bicep
 # ==============================================================================
 set -euo pipefail
 
@@ -47,7 +46,6 @@ echo "Resource group '$RESOURCE_GROUP' OK."
 # 1. Definição de Variáveis do Ambiente
 # ------------------------------------------------------------------------------
 VNET_NAME="${VNET_NAME:-$APP_NAME-vnet-$ENVIRONMENT}"
-
 ADDRESS_PREFIX="10.0.0.0/16"                       # Faixa de IP da VNet.
 SNET_APP_NAME="snet-app"                           # Subrede das Aplicações.
 SNET_APP_PREFIX="10.0.1.0/24"                      # Faixa de IP da Subrede App.
