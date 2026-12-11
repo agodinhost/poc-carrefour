@@ -5,64 +5,64 @@
 **Tecnologia:** Azure Cosmos DB | Change Feed CDC | Azure Service Bus | ADLS Gen2  
 **Local:** Docker Compose | Azure Emulators  
 
-Esta Prova de Conceito (POC) apresenta a solução de arquitetura de software para a API de Lançamentos da **POC do Banco Carrefour**, desenvolvida para atender aos requisitos de alta disponibilidade, resiliencia, alta volumetria de consultas e **Gestao do Ciclo de Vida de Dados (Data Lifecycle Management - DLM)**.
+Esta Prova de Conceito (POC) apresenta a solução de arquitetura de software para a API de Lançamentos da **POC do Banco Carrefour**, desenvolvida para atender aos requisitos de alta disponibilidade, resiliência, alta volumetria de consultas e Gestão do Ciclo de Vida de Dados (Data Lifecycle Management - DLM).
 
 ## 1. Visão Geral e Requisitos de Negócio
 
-O sistema permite que comerciantes registrem suas movimentações financeiras diárias (crédito e débito) e consultem o relatorio consolidado de saldo por data civil.
+O sistema permite que comerciantes registrem suas movimentações financeiras diárias (crédito e débito) e consultem o relatório consolidado de saldo por data civil.
 
 ### Requisitos Não-Funcionais (RNFs) Críticos:
-* **Isolamento e Resiliência (Write Side):** O API de Lançamentos **não pode ficar indisponível** em caso de indisponibilidade ou lentidao no sistema de consolidado diário ou barramento de mensagens.
-* **Desempenho e Volumetria (Read Side):** O Serviço de Consolidado Diário foi projetado para suportar picos de **50 requisições por segundo**, com latencia inferior a **10ms** e taxa maxima de perda de **5%**.
-* **Imutabilidade Financeira:** Registros transacionais nao podem ser alterados ou excluidos (correcoes ocorrem exclusivamente por lancamentos compensatorios).
+* **Isolamento e Resiliência (Write Side):** A API de Lançamentos **não pode ficar indisponível** em caso de indisponibilidade ou lentidão no sistema de consolidado diário ou barramento de mensagens.
+* **Desempenho e Volumetria (Read Side):** O Serviço de Consolidado Diário foi projetado para suportar picos de **50 requisições por segundo**, com latência inferior a **10ms** e taxa máxima de perda de **5%**.
+* **Imutabilidade Financeira:** Registros transacionais não podem ser alterados ou excluídos (correções ocorrem exclusivamente por lançamentos compensatórios).
 * **Idempotência:** Garantia de descarte imediato de requisições duplicadas via `Idempotency-Key`.
-* **Gestao de Custos e Retencao de Dados (DLM):** Expurgo automatico de dados antigos do Cosmos DB via TTL e exportacao para Cold Storage em Data Lake.
+* **Gestão de Custos e Retenção de Dados (DLM):** Expurgo automático de dados antigos do Cosmos DB via TTL e exportação para Cold Storage em Data Lake.
 
-## 2. Arquitetura e Padroes Adotados
+## 2. Arquitetura e Padrões Adotados
 
 ### 2.1 Domain-Driven Design (DDD) e CQRS
-A solucao e dividida em dois **Bounded Contexts** autonomos seguindo o padrao **CQRS (Command Query Responsibility Segregation)**:
-* **Contexto de Controle de Lancamentos (Write Side):** Focado em gravacao imutavel de alta velocidade no Azure Cosmos DB.
-* **Contexto de Consolidado Diario (Read Side):** Focado em leitura agregada e projecoes performaticas alimentadas via **Cosmos DB Change Feed (CDC Nativo)** e **Azure Service Bus**.
+A solução é dividida em dois **Bounded Contexts** autônomos seguindo o padrão **CQRS (Command Query Responsibility Segregation)**:
+* **Contexto de Controle de Lançamentos (Write Side):** Focado em gravação imutável de alta velocidade no Azure Cosmos DB.
+* **Contexto de Consolidado Diário (Read Side):** Focado em leitura agregada e projeções performáticas alimentadas via **Cosmos DB Change Feed (CDC Nativo)** e **Azure Service Bus**.
 
 ### 2.2 Alinhamento com o BIAN (Banking Industry Architecture Network)
-Alinhado aos padroes globais da industria bancaria:
-* **Position Keeping:** Controle e registro imutavel do diário de lançamentos (*Control Record: Position Keeping Transaction*).
-* **Financial Accounting:** Apuracao e consulta de saldos diarios acumulados (*Control Record: Account Balance / Position Summary*).
-* **Historical Archiving:** Descarregamento e guarda historica de longo prazo (*Control Record: Archived Financial Record*).
+Alinhado aos padrões globais da indústria bancária:
+* **Position Keeping:** Controle e registro imutável do diário de lançamentos (*Control Record: Position Keeping Transaction*).
+* **Financial Accounting:** Apuração e consulta de saldos diários acumulados (*Control Record: Account Balance / Position Summary*).
+* **Historical Archiving:** Descarregamento e guarda histórica de longo prazo (*Control Record: Archived Financial Record*).
 
-## 3. Desenho da Arquitetura Alvo (Azure), DLM e Execucao Local (Docker)
+## 3. Desenho da Arquitetura Alvo (Azure), DLM e Execução Local (Docker)
 
-### Arquitetura Alvo e Pipeline de Retencao de Dados (DLM em PlantUML)
+### Arquitetura Alvo e Pipeline de Retenção de Dados
 
 ![c4 1 contexto](./docs/diagrams/c4-readme-arquitetura.svg)
 
-### Politica de Retencao de Dados (Data Lifecycle Management - DLM)
-1. **Container `Lancamentos` (Hot Tier):** Retencao de **365 dias (1 ano)** via TTL (`ttl = 31536000`). Purga automatica em segundo plano sem consumo de RUs.
-2. **Container `SaldosDiarios` (Hot Tier):** Retencao de **730 dias (2 anos)** via TTL (`ttl = 63072000`).
-3. **Cold Storage (ADLS Gen2):** Replica continua via Synapse Link em arquivos compactados **Apache Parquet** para auditoria de longo prazo (5 a 10 anos) a um custo reduzido.
-4. **Consultas Historicas Longas:** Executadas via **Azure Synapse Serverless SQL Pool** (`OPENROWSET`) sobre os arquivos Parquet no Data Lake.
+### Política de Retenção de Dados (Data Lifecycle Management - DLM)
+1. **Container `Lancamentos` (Hot Tier):** Retenção de **365 dias (1 ano)** via TTL (`ttl = 31536000`). Purga automática em segundo plano sem consumo de RUs.
+2. **Container `SaldosDiarios` (Hot Tier):** Retenção de **730 dias (2 anos)** via TTL (`ttl = 63072000`).
+3. **Cold Storage (ADLS Gen2):** Réplica contínua via Synapse Link em arquivos compactados **Apache Parquet** para auditoria de longo prazo (5 a 10 anos) a um custo reduzido.
+4. **Consultas Históricas Longas:** Executadas via **Azure Synapse Serverless SQL Pool** (`OPENROWSET`) sobre os arquivos Parquet no Data Lake.
 
 ## 4. Casos de Uso e Matriz de Rastreabilidade
 
-| ID | Caso de Uso | Bounded Context | BIAN Service Domain | Descricao |
+| ID | Caso de Uso | Bounded Context | BIAN Service Domain | Descrição |
 | :--- | :--- | :--- | :--- | :--- |
-| **UC01** | Registrar Lancamento | Controle de Lancamentos | Position Keeping | Registro imutavel no Cosmos DB (< 10ms) com idempotencia. |
-| **UC02** | Consultar Extrato Operacional | Controle de Lancamentos | Position Keeping | Historico recente (ate 365 dias). |
-| **UC03** | Acumular Saldo Assincrono | Consolidado Diario | Financial Accounting | Worker Event-Driven acionado via Change Feed CDC + Service Bus. |
-| **UC04** | Consultar Saldo Consolidado | Consolidado Diario | Financial Accounting | Point Read no Cosmos DB (< 10ms) atendendo **50 req/s** sem Redis. |
-| **UC05** | Reconciliar Pendencias | Resiliencia e Suporte | Management & Recovery | Batimento contabil e reprocessamento via Dead Letter Queue (DLQ). |
-| **UC06** | Descarregar Dados e Aplicar TTL | Arquitetura de Dados / DLM | Historical Archiving | Controle de custos NoSQL, purge automatico via TTL e exportacao Parquet. |
-| **UC07** | Consultar Historico Longo | Relatorios e Compliance | Historical Archiving | Consultas em Cold Storage (> 1 ou 2 anos) via Synapse Serverless SQL. |
+| **UC01** | Registrar Lançamento | Controle de Lançamentos | Position Keeping | Registro imutável no Cosmos DB (< 10ms) com idempotência. |
+| **UC02** | Consultar Extrato Operacional | Controle de Lançamentos | Position Keeping | Histórico recente (até 365 dias). |
+| **UC03** | Acumular Saldo Assíncrono | Consolidado Diário | Financial Accounting | Worker Event-Driven acionado via Change Feed CDC + Service Bus. |
+| **UC04** | Consultar Saldo Consolidado | Consolidado Diário | Financial Accounting | Point Read no Cosmos DB (< 10ms) atendendo **50 req/s** sem Redis. |
+| **UC05** | Reconciliar Pendências | Resiliência e Suporte | Management & Recovery | Batimento contábil e reprocessamento via Dead Letter Queue (DLQ). |
+| **UC06** | Descarregar Dados e Aplicar TTL | Arquitetura de Dados / DLM | Historical Archiving | Controle de custos NoSQL, purge automático via TTL e exportação Parquet. |
+| **UC07** | Consultar Histórico Longo | Relatórios e Compliance | Historical Archiving | Consultas em Cold Storage (> 1 ou 2 anos) via Synapse Serverless SQL. |
 
-## 5. Contratos de API e Seguranca (Zero Trust)
+## 5. Contratos de API e Segurança (Zero Trust)
 
-### Seguranca (Zero Trust e Defesa em Profundidade):
-* **Autenticacao e Autorizacao:** OAuth 2.0 / OpenID Connect com JWT e escopos granulares (`write:lancamentos`, `read:saldos`, `read:historico`).
-* **Protecao B2B:** mTLS (Mutual TLS) para integracao entre parceiros/comerciantes e o API Gateway.
-* **Seguranca de Borda:** Azure API Management com WAF (Web Application Firewall) e politicas de Rate Limiting.
-* **Zero Hardcoding:** Credenciais no Azure Key Vault e uso de **Managed Identities** em producao.
-* **Criptografia em Repouso:** Containers do Cosmos DB criptografados com credenciais no Azure Vault key para casos de extravio de disco (improvável mas tem norma para applicações financeiras)
+### Segurança (Zero Trust e Defesa em Profundidade):
+* **Autenticação e Autorização:** OAuth 2.0 / OpenID Connect com JWT e escopos granulares (`write:lancamentos`, `read:saldos`, `read:historico`).
+* **Proteção B2B:** mTLS (Mutual TLS) para integração entre parceiros/comerciantes e o API Gateway.
+* **Segurança de Borda:** Azure API Management com WAF (Web Application Firewall) e políticas de Rate Limiting.
+* **Zero Hardcoding:** Credenciais no Azure Key Vault e uso de **Managed Identities** em produção.
+* **Criptografia em Repouso:** Containers do Cosmos DB criptografados com credenciais no Azure Vault key para casos de extravio de disco (improvável, mas há norma para aplicações financeiras).
 * **Tratamento de Erros:** Respostas padronizadas via **RFC 7807 (Problem Details)**.
 
 ## 6. Como Executar o Projeto Localmente
@@ -76,18 +76,18 @@ docker compose ps
 
 * **Cosmos DB Explorer Local:** `https://localhost:8081/_explorer/index.html`
 
-## 7. Estrategia de Testes e Observabilidade
+## 7. Estratégia de Testes e Observabilidade
 
-* **Testes Unitarios:** Cobertura de regras de dominio e calculadora de saldo.
-* **Testes de Integracao:** TODO - Testes com Testcontainers rodando os emuladores Azure.
-* **Testes de Carga:** Script **k6** (`script-teste-carga-k6.js`) simulando **50 req/s** sustentadas com latencia p(95) < 50ms.
-* **Observabilidade:** Tracing distribuido via `X-Correlation-Id` e exportacao de metricas OpenTelemetry / Application Insights.
+* **Testes Unitários:** Cobertura de regras de domínio e calculadora de saldo.
+* **Testes de Integração:** TODO - Testes com Testcontainers rodando os emuladores Azure.
+* **Testes de Carga:** Script **k6** (`script-teste-carga-k6.js`) simulando **50 req/s** sustentadas com latência p(95) < 50ms.
+* **Observabilidade:** Tracing distribuído via `X-Correlation-Id` e exportação de métricas OpenTelemetry / Application Insights.
 
-## 8. Arquitetura de Transicao e Evolucoes Futuras
+## 8. Arquitetura de Transição e Evoluções Futuras
 
-1. **Plato 1 (Desacoplamento da Leitura):** CDC no legado replicando para o Read Model NoSQL no Cosmos DB.
-2. **Plato 2 (Migracao Gradual da Escrita):** Canary Release / Feature Toggle por `comercianteId` na nova API de Lançamentos.
-3. **Plato 3 (Target e Decommissioning):** Ativacao de DLM (TTL + ADLS Gen2) e desligamento do legado.
+1. **Platô 1 (Desacoplamento da Leitura):** CDC no legado replicando para o Read Model NoSQL no Cosmos DB.
+2. **Platô 2 (Migração Gradual da Escrita):** Canary Release / Feature Toggle por `comercianteId` na nova API de Lançamentos.
+3. **Platô 3 (Target e Decommissioning):** Ativação de DLM (TTL + ADLS Gen2) e desligamento do legado.
 
 ## 9. Documentação
 
@@ -100,7 +100,7 @@ docker compose ps
 | | [diagrams/c4-observabilidade.md](./docs/diagrams/c4-observabilidade.md) |
 | Diagramas de Sequencia | [diagrams/casos-de-uso-sequencia.md](./docs/diagrams/casos-de-uso-sequencia.md) |
 | Contratos da API de Lançamentos (REST / OpenAPI 3.0) |  [contratos-api.md](./docs/contratos-api.md) |
-| Disater Recover Plan | [DRP-todo.md](./docs/DRP-todo.md) |
+| Disaster Recovery Plan | [DRP-todo.md](./docs/DRP-todo.md) |
 | TOGAF | [togaf-visao-e-principios.md](./docs/togaf-visao-e-principios.md) |
 | | [togaf-arquitetura-negocio-e-casos-uso.md](./docs/togaf-arquitetura-negocio-e-casos-uso.md) |
 | | [togaf-governanca-mudancas-e-requisitos.md](./docs/togaf-governanca-mudancas-e-requisitos.md) |

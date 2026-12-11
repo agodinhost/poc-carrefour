@@ -4,7 +4,7 @@
 
 LAYOUT_WITH_LEGEND()
 
-title Diagrama de Componentes (Nível 3) — Microsserviço, API de Lançamentos)
+title Diagrama de Componentes (Nível 3) — Microsserviço de API de Lançamentos
 
 Container_Boundary(apiLancamentos, "API de Lançamentos (Spring Boot)") {
     Component(controllerWrite, "LancamentosController", "REST Controller", "Expõe POST /v1/lancamentos e GET /v1/lancamentos, validando o payload conforme RFC 7807.")
@@ -19,7 +19,7 @@ Container_Boundary(apiLancamentos, "API de Lançamentos (Spring Boot)") {
     Component(managedIdentity, "ManagedIdentitySecurityConfig", "Spring Cloud Azure Security", "Autentica o serviço no Cosmos DB e Synapse sem hardcoding de senhas.")
 }
 
-ContainerDb(cosmosWriteDB, "Cosmos DB: Lancamentos", "Azure Cosmos DB (NoSQL)", "Container de escrita imutável. Criptografia AES-256 (TDE). TTL = 365 dias.")
+ContainerDb(cosmosWriteDB, "Cosmos DB: Lançamentos", "Azure Cosmos DB (NoSQL)", "Container de escrita imutável. Criptografia AES-256 (TDE). TTL = 365 dias.")
 ContainerDb(cosmosReadDB, "Cosmos DB: SaldosDiarios", "Azure Cosmos DB (NoSQL)", "Container de leitura de saldos. Criptografia AES-256 (TDE). TTL = 730 dias.")
 ContainerDb(adlsGen2Storage, "ADLS Gen2 Data Lake", "Azure Storage (Cold Tier)", "Arquivos Parquet históricos de saldos e lançamentos (> TTL).")
 

@@ -1,6 +1,6 @@
 # ADR-POC-006 — Arquitetura de Segurança Zero Trust & Identity-Based Security
 
-* **Projeto**: POC Banco Carrefour — API de Lancamentos
+* **Projeto**: POC Banco Carrefour — API de Lançamentos
 * **Status:** Approved / Accepted
 * **Data:** 09/12/2026
 * **Autores:** Arquiteto de Soluções — Anaximandro
@@ -13,7 +13,7 @@ Como uma plataforma de serviços financeiros bancários, a API de Lançamentos d
 
 Requisitos de Segurança Exigidos:
 1. **Zero Hardcoding de Credenciais:** Nenhuma senha, connection string ou chave API pode estar presente no código-fonte ou em variáveis de ambiente.
-2. **Autenticação & Autorização Granular:** Garantia de que requisições HTTP contenham tokens criptograficamente válidos com escopos específicos (TODO, preencher com o nome da classe, terminar a API).
+2. **Autenticação & Autorização Granular:** Garantia de que as requisições HTTP contenham tokens criptograficamente válidos, com escopos específicos por operação.
 3. **Proteção de Borda e Trânsito:** Criptografia ponta a ponta (TLS 1.3), inspeção WAF L7 e autenticação mTLS no consumo B2B.
 
 ## 2. Decisão de Arquitetura
@@ -28,17 +28,17 @@ Decidimos adotar o modelo **Zero Trust Architecture (NIST SP 800-207)** estrutur
 ## 3. Racional de Defesa Técnica
 
 ### 3.1 Eliminação Completa de Credenciais com Managed Identity
-Ao invés de passar a  ou  nos arquivos de configuração, o SDK Java utiliza a classe . O Azure Container Apps autentica-se diretamente no plano de controle do Azure Entra ID, obtendo tokens de curta duração automaticamente.
+Em vez de informar chaves ou *connection strings* nos arquivos de configuração, o SDK Java utiliza a classe `DefaultAzureCredential`. O Azure Container Apps autentica-se diretamente no plano de controle do Azure Entra ID, obtendo tokens de curta duração automaticamente.
 
 ### 3.2 Isolamento de Perímetros e Escopos OAuth2
 A API Spring Boot valida a assinatura das chaves públicas (JWKS) do Entra ID e intercepta os escopos no Spring Security:
-*  ➔ Exige escopo (TODO, preencher com o nome da classe, terminar API)
+* Cada endpoint exige o escopo OAuth2 correspondente (`write:lancamentos`, `read:saldos`, `read:historico`).
 
 ## 4. Comparativo de Alternativas Avaliadas
 
 | Critério | Zero Trust & Managed Identity (Escolha) | Connection Strings / Secrets em Vars |
 | :--- | :--- | :--- |
 | **Gestão de Segredos** | **Zero Segredos Estáticos** | Segredos armazenados em repositório/env |
-| **Risco de Vazamento** | **Eliminado (Tokens efémeros de 1h)** | Alto (Rotatividade manual cara) |
+| **Risco de Vazamento** | **Eliminado (Tokens efêmeros de 1h)** | Alto (Rotatividade manual cara) |
 | **Conformidade Bancária** | **Total (NIST SP 800-207 / Bacen)** | Incompatível |
 | **Auditoria de Acessos** | **Nativa no Azure Entra ID Logs** | Difícil rastreabilidade |

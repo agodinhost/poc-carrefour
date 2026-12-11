@@ -14,7 +14,7 @@ System_Boundary(azure, "Microsoft Azure Cloud Environment (VNet)") {
     
     Container(apiLancamentos, "API de Lançamentos", "Java / Spring Boot (Azure Container Apps)", "Microsserviço unificado. Exposição das rotas REST de escrita, extratos operacionais, saldos consolidados e consultas históricas (CQRS Lógico).")
     
-    ContainerDb(cosmosWrite, "Cosmos DB: Lancamentos", "Azure Cosmos DB (NoSQL)", "Documentos imutáveis (partitionKey = comercianteId). TTL = 365 dias. Criptografia AES-256 em repouso.")
+    ContainerDb(cosmosWrite, "Cosmos DB: Lançamentos", "Azure Cosmos DB (NoSQL)", "Documentos imutáveis (partitionKey = comercianteId). TTL = 365 dias. Criptografia AES-256 em repouso.")
     
     Container(changeFeedTrigger, "CDC Processor", "Azure Function (FaaS Trigger)", "Escuta o Cosmos DB Change Feed nativamente (CDC) e publica o evento LancamentoRealizadoEvent.")
     

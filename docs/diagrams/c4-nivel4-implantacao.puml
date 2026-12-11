@@ -22,7 +22,7 @@ Deployment_Node(cloud, "Microsoft Azure (Target Cloud Environment)", "Region: Br
         }
         
         Deployment_Node(cosmos_node, "Azure Cosmos DB Account", "NoSQL Database PaaS") {
-            ContainerDb(cosmos_db, "Cosmos DB (Lancamentos & SaldosDiarios)", "NoSQL Engine (TTL 365d/730d)", "AES-256 Criptografia em repouso (TDE)")
+            ContainerDb(cosmos_db, "Cosmos DB (Lançamentos & SaldosDiarios)", "NoSQL Engine (TTL 365d/730d)", "AES-256 Criptografia em repouso (TDE)")
         }
         
         Deployment_Node(adls_node, "Azure Data Lake Storage Gen2", "Storage Account PaaS") {

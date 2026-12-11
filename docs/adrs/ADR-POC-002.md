@@ -1,6 +1,6 @@
 # ADR-POC-002 — Adoção do Padrão Transactional Outbox via Cosmos DB Change Feed
 
-* **Projeto**: POC Banco Carrefour — API de Lancamentos
+* **Projeto**: POC Banco Carrefour — API de Lançamentos
 * **Status:** Approved / Accepted
 * **Data:** 09/12/2026
 * **Autores:** Arquiteto de Soluções — Anaximandro
@@ -9,7 +9,7 @@
 
 ## 1. Contexto e Declaração do Problema
 
-No desenho da solução da API de Lancamentos da **POC do Banco Carrefour**, adotou-se o padrão **CQRS (Command Query Responsibility Segregation)** e **EDA (Event-Driven Architecture)** para separar o microsserviço de escrita (`api-lancamentos`) do processador de consolidação de saldo (`worker-consolidacao`).
+No desenho da solução da API de Lançamentos da **POC do Banco Carrefour**, adotou-se o padrão **CQRS (Command Query Responsibility Segregation)** e **EDA (Event-Driven Architecture)** para separar o microsserviço de escrita (`api-lancamentos`) do processador de consolidação de saldo (`worker-consolidacao`).
 
 Quando o cliente efetua uma requisição de escrita (`POST /v1/lancamentos`), o sistema precisa realizar duas ações fundamentais:
 1. Persistir o lançamento de forma imutável no banco de dados operacional.

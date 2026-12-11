@@ -112,8 +112,8 @@ Adotamos estritamente o modelo de fluxo de ramificação **GitFlow**.
    ```
 2. Desenvolva e execute os testes locais (`./gradlew test`).
 3. Commit seguindo a convenção **Conventional Commits**:
-   * `feat: adiciona validacao de idempotencia no endpoint de lancamentos`
-   * `fix: corrige calculo de saldo negativo em BigDecimal`
+   * `feat: adiciona validação de idempotência no endpoint de lançamentos`
+   * `fix: corrige cálculo de saldo negativo em BigDecimal`
    * `test: adiciona teste de arquitetura ArchUnit para agregados`
 4. Abra um **Pull Request (PR)** apontando para a branch `develop`.
 5. O PR aciona o GitHub Actions que roda `./gradlew check` + `k6 load test`.

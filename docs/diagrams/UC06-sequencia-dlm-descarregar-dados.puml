@@ -11,7 +11,7 @@ box {
 </style>
 
 box "Camada NoSQL (Hot Tier)" #LightYellow
-participant "Cosmos DB Engine\n(Lancamentos & Saldos)" as Cosmos
+participant "Cosmos DB Engine\n(Lançamentos & Saldos)" as Cosmos
 end box
 box "Pipeline de Ingestão CDC Assíncrona" #LightSeaGreen
 participant "Synapse Link / CDC Offload\n(Azure Pipeline)" as SynapseLink
@@ -30,10 +30,10 @@ loop Fluxo Contínuo de Descarregamento (Near Real-Time)
     deactivate SynapseLink
 end
 
-note over Cosmos: Decurso de Tempo (TTL Experimento)
+note over Cosmos: Decurso de Tempo (Expiração do TTL)
 
 group Expurgos Automáticos por TTL (Background Engine)
-    Cosmos -> Cosmos: Documento Lancamentos atinge 365 dias (ttl = 31536000)\n(Purga Automática do Disco NoSQL sem Consumo de RUs)
+    Cosmos -> Cosmos: Documento de Lançamentos atinge 365 dias (ttl = 31536000)\n(Purga Automática do Disco NoSQL sem Consumo de RUs)
     Cosmos -> Cosmos: Documento SaldosDiarios atinge 730 dias (ttl = 63072000)\n(Purga Automática do Disco NoSQL sem Consumo de RUs)
 end
 

@@ -27,7 +27,7 @@ Este documento especifica os **Diagramas de Sequência (PlantUML)** detalhados p
 | **3** | APIM ➔ `api-lancamentos` | Encaminhamento HTTP | O gateway repassa a requisição limpa para o microsserviço de escrita rodando no Azure Container Apps. |
 | **4** | `api-lancamentos` (Interno) | Validação de Domínio (DDD) | Valida o DTO em Java, convertendo o tipo para o Enum `TipoLancamento` e garantindo `BigDecimal` estritamente maior que zero. |
 | **5** | `api-lancamentos` ➔ Cosmos DB | Point Write Imutável | Gravação direta no container `Lancamentos` NoSQL com `id = Idempotency-Key` (garantindo deduplicação nativa 409) e `TTL = 365 dias`. |
-| **6** | Cosmos DB ➔ `api-lancamentos` | Confirmação de Gravacao | O banco NoSQL responde em menos de 10ms confirmando a gravação física do documento imutável. |
+| **6** | Cosmos DB ➔ `api-lancamentos` | Confirmação de Gravação | O banco NoSQL responde em menos de 10ms confirmando a gravação física do documento imutável. |
 | **7** | Cosmos DB ➔ Change Feed CDC | Gatilho Reativo Assíncrono | O mecanismo de Change Feed do Cosmos DB captura a gravação em tempo real sem consumir RUs de leitura ou afetar a API. |
 | **8** | CDC ➔ Azure Service Bus | Publicação de Evento | A Azure Function publica o `LancamentoRealizadoEvent` no tópico AMQP para consumo do worker de consolidação. |
 | **9-10**| `api-lancamentos` ➔ Cliente | Retorno `HTTP 201 Created` | A resposta de sucesso retorna ao cliente em < 10ms. A operação de escrita está concluída sem depender da consolidação. |
@@ -138,7 +138,7 @@ Este documento especifica os **Diagramas de Sequência (PlantUML)** detalhados p
 
 ## 8. Resumo de Integração com o DAS (`ARQUITETURA.md`)
 
-Esses 7 diagramas de sequência garantem rastreabilidade total entre as requisitos não-funcionais da POC, o modelo **arc42 v3** e as fases do **TOGAF ADM**:
+Esses 7 diagramas de sequência garantem rastreabilidade total entre os requisitos não-funcionais da POC, o modelo **arc42 v3** e as fases do **TOGAF ADM**:
 
 * **Imutabilidade e Latência < 10ms**: Cobertos pelo **UC01**.
 * **CQRS & Consistência Eventual**: Cobertos pelo **UC03** e **UC04**.

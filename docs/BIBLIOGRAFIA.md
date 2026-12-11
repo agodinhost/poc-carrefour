@@ -77,7 +77,7 @@ Este documento reúne as **referências bibliográficas clássicas, consolidadas
 * **RFC 7807.** (2016). *Problem Details for HTTP APIs*. IETF.
   * **Aplicação no Projeto:** Padronização do payload de erro HTTP (`application/problem+json`).
 * **RFC 8259.** (2017). *The JavaScript Object Notation (JSON) Data Interchange Format*. IETF.
-  * **Aplicação no Projeto:** Regra estrita de representação de números numéricos com ponto decimal.
+  * **Aplicação no Projeto:** Regra estrita de representação de valores numéricos com ponto decimal.
 
 ## 6. Engenharia de Confiabilidade (SRE), Observabilidade & Processos
 

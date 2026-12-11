@@ -1,13 +1,13 @@
 # ADR-POC-001 — Seleção do Azure Cosmos DB como Banco de Dados NoSQL Transacional e Read Model
 
-* **Projeto**: POC Banco Carrefour — API de Lancamentos
+* **Projeto**: POC Banco Carrefour — API de Lançamentos
 * **Status:** Approved / Accepted
 * **Data:** 09/12/2026
 * **Autores:** Arquiteto de Soluções — Anaximandro
 
 ## 1. Contexto e Declaração do Problema
 
-A API de Lancamentos da **POC do Banco Carrefour** necessita de uma solução de persistência capaz de suportar alta volumetria de movimentações financeiras no PDV com isolamento total de falhas, baixa latência de gravação e consulta performática de saldos consolidados.
+A API de Lançamentos da **POC do Banco Carrefour** necessita de uma solução de persistência capaz de suportar alta volumetria de movimentações financeiras no PDV com isolamento total de falhas, baixa latência de gravação e consulta performática de saldos consolidados.
 
 ### Requisitos Não-Funcionais (RNFs) Impulsionadores:
 1. **Resiliência e Isolamento de Escrita (Write Side)**: A gravação de lançamentos (`POST /v1/lancamentos`) deve responder em menos de **10ms** e **nunca pode ficar indisponível** em caso de queda ou lentidão no barramento de mensageria ou no worker de consolidação.
@@ -81,7 +81,7 @@ O recurso de **TTL (Time to Live)** expurga os documentos antigos do disco NoSQL
 ### Consequências Positivas:
 1. **Atendimento aos RNFs**: Gravação em < 10ms, 50 req/s em saldo consolidado e resiliência total contra falhas na mensageria.
 2. **Eficiência Financeira (FinOps)**: Eliminação do custo fixo do Redis e expurgo por TTL sem consumo de RUs.
-3. **Arquitetura Severless Cloud-Native**: Escala automática de 0 a milhares de RUs via Azure Container Apps e Cosmos DB Serverless.
+3. **Arquitetura Serverless Cloud-Native**: Escala automática de 0 a milhares de RUs via Azure Container Apps e Cosmos DB Serverless.
 
 ### Consequências Negativas / Riscos Mitigados:
 1. **Lock-in de Fornecedor (Azure)**: A dependência das APIs do Cosmos DB é mitigada em ambiente de desenvolvimento local via uso do **`azure-cosmos-emulator`** em contêineres **Podman** e abstração por interfaces no código Java (DDD).

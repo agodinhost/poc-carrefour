@@ -55,7 +55,7 @@ System_Ext(bacen, "Bacen / Sistema de Pagamentos", "Sistema de liquidação e co
 System_Ext(crm_legado, "Core Bancário Legado", "Sistema mainframe de registros contábeis da instituição")
 
 Rel(cliente, payflex, "Realiza cadastro e transações", "HTTPS / REST / Mobile")
-Rel(operador, payflex, "Gere exceções e limites", "HTTPS / Dashboard Web")
+Rel(operador, payflex, "Gerencia exceções e limites", "HTTPS / Dashboard Web")
 
 Rel(payflex, biometria, "Envia imagem de CNH e Selfie para validação", "REST / JSON")
 Rel(payflex, bacen, "Consulta CPF e registra chaves de pagamento", "mTLS / API")

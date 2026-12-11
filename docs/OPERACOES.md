@@ -9,7 +9,7 @@
 > - Configurar a aplicação corretamente via variáveis de ambiente e Key Vault;
 > - Executar processos de deploy (GitHub Actions + k6 Quality Gate) e Canary Rollback;
 > - Monitorar a saúde do sistema através de dashboards no Azure Monitor / Application Insights;
-> - Consultar métricas, logs KQL e distribuídos via OpenTelemetry (`X-Correlation-Id`);
+> - Consultar métricas, logs KQL e tracing distribuído via OpenTelemetry (`X-Correlation-Id`);
 > - Diagnosticar incidentes comuns (Cosmos DB RUs, Service Bus DLQ, KEDA Autoscaling);
 > - Identificar dependências (Entra ID, Cosmos DB, Service Bus, ADLS Gen2, Synapse SQL) e impactos operacionais;
 > - Acionar os responsáveis adequados e executar rotinas de reconciliação contábil (UC05).
@@ -26,7 +26,7 @@
 > - Desenvolvedores e Tech Leads do projeto.
 >
 > ## Princípios
-> - Nenhuma credencial, segredo ou token deve ser mantido neste arquivo (gestão via Azure Key Vault + Managed Identity).
+> - Credenciais, segredos e tokens não devem ser mantidos neste arquivo (gestão via Azure Key Vault + Managed Identity).
 > - Toda alteração na topologia, limites de alerta ou procedimentos operacionais deve resultar na atualização deste runbook.
 
 ## 1. Visão Geral da Aplicação
@@ -83,7 +83,7 @@
 | **Latência P95 (Consulta Saldo)**   | **<= 50 ms**       | Alta        | Point Read < 10ms em 50 req/s | Sim (k6 / App Insights) |
 | **Latência P95 (Consulta Histórica)**| **<= 2.000 ms**   | Média       | Synapse SQL over ADLS Parquet | Sim (Log Analytics) |
 | **Taxa de Erros HTTP 5xx**          | **<= 0,10%**       | Crítica     | Erros internos do servidor | Sim (Azure Monitor) |
-| **Divergência Contábil (UC05)**     | **0,00%** (D+0)    | Crítica     | Reconciliação DLQ vs Lancamentos | Sim (Batch Reconciliador) |
+| **Divergência Contábil (UC05)**     | **0,00%** (D+0)    | Crítica     | Reconciliação DLQ vs. Lançamentos | Sim (Batch Reconciliador) |
 
 ### Error Budget Mensal
 | Indicador / SLO                    | Error Budget Mensal Permitido |
@@ -230,7 +230,7 @@ AppTraces
 | **P2 (Alta)**    | Latência POST /v1/lancamentos p(95) > 50ms | Lentidão na resposta ao comerciante | Verificar consumo de RUs NoSQL e réplicas KEDA | SRE Team |
 | **P2 (Alta)**    | Consumo CPU/Memória > 85% por 5 min | Riscos de estouro de memória nos pods | Validar se KEDA atingiu `maxReplicaCount` (ajustar hpa) | DevOps / SRE |
 | **P3 (Média)**   | Latência GET /v1/saldos/consolidado > 100ms | Consulta de saldo lenta no App | Checar se consulta não é Point Read (verificar partição) | Dev / SRE |
-| **P3 (Média)**   | Falha em Synapse Serverless SQL consulta fria | Consulta de histórico antigo (> 1/2 anos) lenta | Validar estrutura de partições Parquet no ADLS Gen2 | Data Engineer |
+| **P3 (Média)**   | Falha no Synapse Serverless SQL em consulta fria | Consulta de histórico antigo (> 1/2 anos) lenta | Validar estrutura de partições Parquet no ADLS Gen2 | Data Engineer |
 
 ## 7. Runbook de Troubleshooting (Procedimentos de Diagnóstico)
 
@@ -253,7 +253,7 @@ AppTraces
 ### 7.3 Mensagens Paradas na Fila DLQ e Processo de Reconciliação (UC05)
 
 ```
-[ Ingestão Service Bus DLQ ] ──► [ Executar /v1/reconciliacao/batch ] ──► [ Batimento com Cosmos Lancamentos ] ──► [ Re-processar SaldosDiarios ]
+[ Ingestão Service Bus DLQ ] ──► [ Executar /v1/reconciliacao/batch ] ──► [ Batimento com Cosmos DB Lançamentos ] ──► [ Re-processar SaldosDiarios ]
 ```
 
 1. **Acessar a Subscription `worker-consolidacao`** no Azure Service Bus via Azure Portal ou Service Bus Explorer.
@@ -290,9 +290,9 @@ AppTraces
 | **Worker Process** | `worker-consolidacao` (Java 17 / Worker) | Consolidação assíncrona de saldos via mensagens do Service Bus. |
 | **CDC Processor** | Azure Function App (Trigger) | Listener reativo do Cosmos DB Change Feed (Zero perda). |
 | **Hot Storage NoSQL**| Azure Cosmos DB (`Lancamentos` / `SaldosDiarios`) | Banco transacional NoSQL (`TTL = 365d / 730d`, Criptografia AES-256). |
-| **Barramento Eventos**| Azure Service Bus (Topic / Subscriptions) | Mensageria assíncrona AMQP com Fila DLQ. |
+| **Barramento de Eventos**| Azure Service Bus (Topic / Subscriptions) | Mensageria assíncrona AMQP com Fila DLQ. |
 | **Cold Storage (DLM)**| Azure Data Lake Storage Gen2 (ADLS Gen2) | Repositório de arquivos compactados Apache Parquet (~$0,02/GB/mês). |
-| **Engine Query Fria**| Azure Synapse Serverless SQL Pool | Consultas T-SQL `OPENROWSET` sob demanda no Data Lake. |
+| **Motor de Consulta Fria**| Azure Synapse Serverless SQL Pool | Consultas T-SQL `OPENROWSET` sob demanda no Data Lake. |
 | **Cofre de Segredos** | Azure Key Vault | Armazenamento de certificados mTLS e chaves AES-256 via Managed Identity. |
 
 ## 10. Segurança Operacional (Zero Trust)

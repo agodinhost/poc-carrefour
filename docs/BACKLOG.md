@@ -2,13 +2,13 @@
 
 ## mais tarde
 
-1. endpoints para consulta história / longa.
+1. endpoints para consulta histórica / longa.
 
     - não implementado.
 
 2. IaC
 
-    - escrevi alguns scripts de apoio para o provisionamento mas não tive tempo de fazer o kubernetes/docker.
+    - escrevi alguns scripts de apoio para o provisionamento, mas não tive tempo de fazer o kubernetes/docker.
     - TEMPLATES modulares, por tipo de projeto (scaffold)
     - não estou usando o Portal DevOps
         estou assumindo a combinação - GitHub -> GitHub Actions -> Terraform/Bicep/Templates ARM -> Azure Portal
@@ -31,9 +31,9 @@
 5. build
 
     - baixar libs do artifactory como proxy, jfrog.
-    - ArchUnit específico para micro-serviços.
-    - dependaBot na pipe (para listar CVEs), OWASP
-    - limitar libs as BOMs recomendadas para cada tipo de projeto / linguagem (micro service / java 21)
+    - ArchUnit específico para microsserviços.
+    - Dependabot na pipe (para listar CVEs), OWASP
+    - limitar libs às BOMs recomendadas para cada tipo de projeto / linguagem (micro service / java 21)
 
     - manter algumas versões das releases das imagens docker? pesado, ver direito
         isso nos permitiria uma forma rápida de rollback.
@@ -64,7 +64,7 @@
     - os diagramas não aparecem nativamente navegando no github - o github não trata os blocos PlantUML.
         - gerar imagens SVG de todos os diagramas (manter o arquivo .puml e .svg com os mesmos nomes)
 
-    - fechar um scaffold completo desse modelo de traballho.
+    - fechar um scaffold completo desse modelo de trabalho.
 
     - revisar runbook do togaf, template do arc42 e os templates dos times (ARQUITETURA, DESENVOLVIMENTO e OPERACOES)
 

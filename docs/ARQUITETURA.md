@@ -51,7 +51,7 @@ A API de Lançamentos da **POC do Banco Carrefour** foi projetada para permitir 
 * **Plataforma Nuvem Alvo**: Microsoft Azure PaaS/Serverless (Azure Container Apps, Azure Cosmos DB NoSQL, Azure Functions, Azure Service Bus, ADLS Gen2, Synapse Serverless SQL, Azure Key Vault).
 * **Linguagem & Framework**: Java 17+ / Spring Boot 3.x com representação monetária estrita via `BigDecimal`.
 * **Paridade Dev/Local**: Obrigatório suporte a execução local via Docker Compose com os emuladores oficiais da Microsoft (`azure-cosmos-emulator` e `servicebus-emulator`).
-* **Formatos de Dados Financieiros**: Padrão BIAN / ISO 20022 utilizando ponto decimal no JSON (`150.50`) e código de moeda ISO 4217 (`BRL`).
+* **Formatos de Dados Financeiros**: Padrão BIAN / ISO 20022 utilizando ponto decimal no JSON (`150.50`) e código de moeda ISO 4217 (`BRL`).
 
 ### 2.2 Restrições Organizacionais e Políticas
 * **Conformidade Regulatória**: Retenção fiscal obrigatória de dados transacionais por até 10 anos (Bacen e Receita Federal), com expurgo definitivo dos dados identificáveis após esse prazo (LGPD Art. 16).
@@ -160,7 +160,7 @@ A API de Lançamentos da **POC do Banco Carrefour** foi projetada para permitir 
 | **Banco NoSQL Hot** | Azure Cosmos DB Serverless | `azure-cosmos-emulator` (Porta 8081) | Distribuição global automática por chave de partição. |
 | **Barramento de Mensagens**| Azure Service Bus (Topic / Sub) | `servicebus-emulator` (Porta 5672) | Escalabilidade de partições e Subscriptions. |
 | **Cold Storage (DLM)** | ADLS Gen2 (Blob Storage) | Local Volume / MinIO | Capacidade Ilimitada em arquivos Apache Parquet. |
-| **Motor de Consulta Fria** | Synapse Serverless SQL Pool | DuckDB / Local Export Worker | Processing Serverless sob demanda (`OPENROWSET`). |
+| **Motor de Consulta Fria** | Synapse Serverless SQL Pool | DuckDB / Local Export Worker | Processamento Serverless sob demanda (`OPENROWSET`). |
 
 ## 8. Conceitos Transversais (Cross-cutting Concepts)
 *(Mapeamento TOGAF ADM: **Fase E — Oportunidades e Soluções**)*
@@ -192,7 +192,7 @@ A API de Lançamentos da **POC do Banco Carrefour** foi projetada para permitir 
 | **ADR-001** | CQRS Lógico no Microsserviço Unificado `api-lancamentos` | `Accepted` | 06/12/2026 | Unificação da exposição REST no microsserviço `api-lancamentos`, mantendo a segregação de comandos/consultas no código e na base NoSQL. |
 | **ADR-002** | Dispensa de Cluster Redis e Uso de Point Reads no Cosmos DB | `Accepted` | 06/12/2026 | Atendimento do RNF de 50 req/s na consulta de saldo via *Point Reads* (< 10ms, 1 RU) no Cosmos DB `SaldosDiarios`, reduzindo custos. |
 | **ADR-003** | Não Aplicação de Trava Síncrona de Saldo Mínimo em Débitos | `Accepted` | 06/12/2026 | Permissão de lançamentos de débito sem verificação síncrona de saldo, garantindo isolamento total do PDV, autonomia BIAN e gravação em < 10ms. |
-| **ADR-004** | Adocão de Data Lifecycle Management (DLM) com TTL e ADLS Gen2 | `Accepted` | 06/12/2026 | Uso de TTL no Cosmos DB (365d/730d) com exportação contínua Parquet para ADLS Gen2 e consultas históricas no Synapse Serverless SQL. |
+| **ADR-004** | Adoção de Data Lifecycle Management (DLM) com TTL e ADLS Gen2 | `Accepted` | 06/12/2026 | Uso de TTL no Cosmos DB (365d/730d) com exportação contínua Parquet para ADLS Gen2 e consultas históricas no Synapse Serverless SQL. |
 | **ADR-005** | Expurgo Definitivo de Dados Pessoais Transacionais Pós-10 Anos | `Accepted` | 08/12/2026 | Implementação de política automática de expurgo de arquivos Parquet após 10 anos de criação no Data Lake, cumprindo o fim da obrigação legal e LGPD. |
 
 ## 10. Requisitos de Qualidade (Quality Requirements)

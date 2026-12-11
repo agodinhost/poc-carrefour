@@ -3,7 +3,7 @@
 
 ## Informações Gerais do Projeto
 
-* **Projeto**: POC Banco Carrefour — API de Lancamentos
+* **Projeto**: POC Banco Carrefour — API de Lançamentos
 * **Status:** Approved / Accepted
 * **Data:** 09/12/2026
 * **Autores:** Arquiteto de Soluções — Anaximandro

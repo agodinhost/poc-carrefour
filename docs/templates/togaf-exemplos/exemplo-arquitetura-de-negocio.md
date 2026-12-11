@@ -25,8 +25,8 @@ A tabela abaixo compara o estado atual das capacidades operacionais do negócio 
        [ ESTADO BASELINE ]                    [ ANÁLISE DE GAPS ]                   [ ESTADO TARGET ]
 ┌───────────────────────────────┐     ┌───────────────────────────────────┐     ┌───────────────────────────────┐
 │ • Preenchimento Manual        │ ──> │ GAP-B01: OCR & Antifraude         │ ──> │ • Onboarding 100% Digital     │
-│ • SLA de Aprovacao: 24 Horas  │ ──> │ GAP-B02: Biometria Facial (SaaS)  │ ──> │ • Decisao em < 5 Segundos     │
-│ • Taxa de Abandono de 38%     │ ──> │ GAP-B03: Orquestracao de APIs     │ ──> │ • Taxa de Abandono < 8%       │
+│ • SLA de Aprovação: 24 Horas  │ ──> │ GAP-B02: Biometria Facial (SaaS)  │ ──> │ • Decisão em < 5 Segundos     │
+│ • Taxa de Abandono de 38%     │ ──> │ GAP-B03: Orquestração de APIs     │ ──> │ • Taxa de Abandono < 8%       │
 └───────────────────────────────┘     └───────────────────────────────────┘     └───────────────────────────────┘
 ```
 

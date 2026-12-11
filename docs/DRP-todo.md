@@ -1,12 +1,12 @@
 DRAFT, ainda não finalizei
 - principais preocupações:
-- preciseremos de uma segunda fila para contingência, essa fila ficará inativa.
+- precisaremos de uma segunda fila para contingência, essa fila ficará inativa.
         - não sei o custo disso, nenhuma mensagem estará trafegando mas ainda assim a fila está no ar - consumindo pacotes de keep alive e algumas sujeiras.
 - nessa fila de contingência irei precisar fazer deploy da trigger de CDC.
 - precisarei do worker também.
 - são duas az functions, inativas, com custo ZERO.
         - apenas cuidado com o tempo de startup na primeira execução (se não estiver no plano premium é hot spot, ativada apenas sob demanda).
-- esse approuch me parece mais barato e simples.
+- esse approach me parece mais barato e simples.
 
 
 # Estratégia de DRP para Arquitetura Event-Driven com Cosmos DB

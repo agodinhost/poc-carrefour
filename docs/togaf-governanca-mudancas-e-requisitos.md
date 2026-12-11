@@ -20,7 +20,7 @@ A governança de arquitetura é executada em dois níveis:
    * Validação de latência e vazão no Pull Request via **k6 Load Test** (exigido p(95) < 50ms em 50 req/s).
    * Verificação de parâmetros de infraestrutura via código (IaC Terraform/Bicep), garantindo que os containers Cosmos DB nasçam com TTL ativado.
 2. **Governança Manual (Architecture Review Board - ARB)**:
-   * Reuniões periódicas para auditoria de contratos de API, politicas de segurança mTLS/OAuth2 e alinhamento com os princípios corporativos.
+   * Reuniões periódicas para auditoria de contratos de API, políticas de segurança mTLS/OAuth2 e alinhamento com os princípios corporativos.
 
 ### 1.2 Registro de Avaliações de Conformidade Realizadas
 
@@ -46,7 +46,7 @@ Mudanças na arquitetura aprovada são classificadas como:
 | **CHG-02** | Regulatória / Bacen | Extensão do prazo de guarda fiscal de dados transacionais para 10 anos. | *Simplificada* | Aprovada. Ajustada a Lifecycle Management Policy do ADLS Gen2 para deletar/anonimizar arquivos Parquet após 3.650 dias. |
 | **CHG-03** | Engenharia / Simplificação | Unificação da exposição REST no microsserviço `api-lancamentos` (CQRS Lógico). | *Simplificada* | Aprovada (ADR-001). Reduz a complexidade da esteira de deploy mantendo a segregação de comandos e banco NoSQL. |
 
-## 3. Gerenciamento Continuo de Requisitos (Requirements Management)
+## 3. Gerenciamento Contínuo de Requisitos (Requirements Management)
 
 ### 3.1 Matriz Geral de Rastreabilidade de Requisitos
 

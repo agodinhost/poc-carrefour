@@ -15,7 +15,7 @@ Este Runbook adapta o ciclo **TOGAF ADM** para equipes ágeis utilizando o padr�
 
 A tabela abaixo estabelece a correspondência 1:1 entre **cada fase individual do TOGAF ADM** e **as 12 seções do arc42**:
 
-| Fase do TOGAF ADM | Objetivos Principais no Agilidade | Seção(ões) do arc42 Correspondente(s) | Artefato / Notação Recomendada |
+| Fase do TOGAF ADM | Objetivos Principais na Abordagem Ágil | Seção(ões) do arc42 Correspondente(s) | Artefato / Notação Recomendada |
 | :--- | :--- | :--- | :--- |
 | **1. Fase Preliminar** | Estabelecer governança de EA, ferramentas e convenções Docs-as-Code. | **Seção 2**: Restrições da Arquitetura<br>**Seção 12**: Glossário | Diretrizes Corporativas & Repositório Git |
 | **2. Fase A: Visão da Arquitetura** | Alinhamento executivo, escopo do sistema e guardrails de qualidade. | **Seção 1**: Requisitos e Metas<br>**Seção 3**: Escopo e Contexto do Sistema | **C4 Model - Nível 1** (System Context Diagram) |
@@ -78,7 +78,7 @@ A tabela abaixo estabelece a correspondência 1:1 entre **cada fase individual d
   - **arc42 Seção 11 (Riscos e Dívida Técnica)**: Mapeamento de débitos técnicos assumidos e plano de mitigação.
   - **Backlog de Enablers & Roadmap**: Cronograma de ondas de implantação alinhado com o PO.
 
-### 🛡️ 3.8 Fase G: Governança da Implementation (Implementation Governance) — Conformance & ADRs
+### 🛡️ 3.8 Fase G: Governança da Implementação (Implementation Governance) — Conformance & ADRs
 - **Objetivo Ágil**: Acompanhar o desenvolvimento das Sprints via *Pair Programming*, revisão de Pull Requests e verificação automatizada de conformidade.
 - **Entradas**: Código fonte em desenvolvimento, testes e entregas dos times.
 - **Saídas (no arc42)**:
