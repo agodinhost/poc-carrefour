@@ -1,4 +1,4 @@
-package com.gec.appconfig.config;
+package com.gec.appconfig;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

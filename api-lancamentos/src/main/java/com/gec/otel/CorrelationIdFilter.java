@@ -1,4 +1,4 @@
-package com.gec.otel.web;
+package com.gec.otel;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

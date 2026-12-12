@@ -2,7 +2,7 @@ package com.gec.otel.order;
 
 import com.gec.otel.inventory.InventoryClient;
 import com.gec.otel.inventory.InventoryResponse;
-import com.gec.otel.web.CorrelationIdFilter;
+import com.gec.otel.CorrelationIdFilter;
 import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanContext;

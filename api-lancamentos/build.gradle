@@ -22,12 +22,17 @@ repositories {
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    //implementation 'org.springframework.boot:spring-boot-starter-security'
 
     // appconfig - Loads configuration from Azure App Configuration as a Spring ConfigData import.
     implementation 'com.azure.spring:spring-cloud-azure-starter-appconfiguration-config'
 
     // otel - Azure Monitor OpenTelemetry Distro, auto-configured for Spring Boot.
     implementation 'com.azure.spring:spring-cloud-azure-starter-monitor'
+
+    // Cosmos DB
+    implementation 'com.azure.spring:spring-cloud-azure-starter-data-cosmos'
 
     // Structured JSON logs.
     implementation 'net.logstash.logback:logstash-logback-encoder:8.1'

@@ -1,8 +1,7 @@
-package com.gec.appconfig.web;
+package com.gec.appconfig;
 
 import java.util.List;
 
-import com.gec.appconfig.config.DemoProperties;
 import org.springframework.boot.context.properties.source.ConfigurationProperty;
 import org.springframework.boot.context.properties.source.ConfigurationPropertyName;
 import org.springframework.boot.context.properties.source.ConfigurationPropertySource;

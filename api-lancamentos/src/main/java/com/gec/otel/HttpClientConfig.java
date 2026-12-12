@@ -1,6 +1,5 @@
-package com.gec.otel.config;
+package com.gec.otel;
 
-import com.gec.otel.web.CorrelationIdFilter;
 import org.slf4j.MDC;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
