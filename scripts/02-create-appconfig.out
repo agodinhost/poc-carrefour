@@ -1,9 +1,18 @@
 Azure CLI OK.
 Logged in into Azure OK.
-Resource group 'poc-carrefour-rg-dev' already exists.
-Resource group 'poc-carrefour-rg-dev' OK.
+Creating resource group 'poc-carrefour-rg-dev' in 'brazilsouth' ...
+Resource group 'poc-carrefour-rg-dev' CREATED.
 Creating App Configuration store 'poc-carrefour-appconfig-dev'...
-App Configuration store 'poc-carrefour-appconfig-dev' OK.
+Purging soft-deleted App Configuration store 'poc-carrefour-appconfig-dev' (brazilsouth) ...
+Purge requested.
+Waiting for store name to become available...
+Creating App Configuration store 'poc-carrefour-appconfig-dev' in 'brazilsouth' (attempt 1/12) ...
+(NameUnavailable) The specified name 'poc-carrefour-appconfig-dev' is already in use.
+Code: NameUnavailable
+Message: The specified name 'poc-carrefour-appconfig-dev' is already in use.
+Store not available yet. Waiting 10s ...
+Creating App Configuration store 'poc-carrefour-appconfig-dev' in 'brazilsouth' (attempt 2/12) ...
+App Configuration store 'poc-carrefour-appconfig-dev' CREATED.
 App Configuration endpoint: https://poc-carrefour-appconfig-dev.azconfig.io
 App Configuration store ID: /subscriptions/0f0090bd-bbe2-44a6-b273-20ca853e839b/resourceGroups/poc-carrefour-rg-dev/providers/Microsoft.AppConfiguration/configurationStores/poc-carrefour-appconfig-dev
 Signed-in user ID: dfce41da-c43a-4442-9d76-8312e743cb29
@@ -31,5 +40,6 @@ Done. Start the app against this store with:
   ./gradlew bootRun --args='--spring.profiles.active=dev'
 
 Verify the keys with:
+
   az appconfig kv list --name poc-carrefour-appconfig-dev --all \
     --query "[].{key:key,label:label,value:value}" --output table

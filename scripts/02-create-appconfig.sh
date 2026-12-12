@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#
+# ---------------------------------------------------------------------------
 # TODO: esse script ainda tem erros, ele falha silenciosamente se o usuário logado não tiver permissão de criar role assignments,
 # e não cria a role assignment para o usuário logado se ele for um service principal ou managed identity. O script deve ser melhorado
 # para lidar com esses casos.
@@ -15,70 +15,32 @@
 # Usage:
 #   ./scripts/seed-appconfig.sh [store-name:appconfig-demo] [resource-group:rg-appconfig-demo] [location:brazilsouth]
 #
-# Defaults: appconfig-demo / rg-appconfig-demo / eastus
+# Prerequisites: Azure CLI (https://aka.ms/azure-cli) and `az login`.
 # Requires an authenticated Azure CLI session (az login).
-set -euo pipefail
-
-# Git Bash / MSYS rewrites arguments that look like Unix paths, which corrupts Azure
-# resource IDs such as /subscriptions/<id>/resourceGroups/<rg>/... Pass them through verbatim.
-export MSYS_NO_PATHCONV=1
-
-ENVIRONMENT="${1:-${AZURE_ENVIRONMENT:-dev}}"
-LOCATION="${AZURE_LOCATION:-brazilsouth}"
-
-# APP_NAME + resource-type + ENVIRONMENT
-APP_NAME="${APP_NAME:-poc-carrefour}"
-RESOURCE_GROUP="${RESOURCE_GROUP:-$APP_NAME-rg-$ENVIRONMENT}"
-
-STORE="${STORE:-$APP_NAME-appconfig-$ENVIRONMENT}"
-
 # ---------------------------------------------------------------------------
-# Preconditions
-# ---------------------------------------------------------------------------
-if ! command -v az >/dev/null 2>&1; then
-    echo "Error: the Azure CLI ('az') is not installed or not on PATH." >&2
-    exit 1
-fi
-echo "Azure CLI OK."
-
-if ! az account show >/dev/null 2>&1; then
-    echo "Error: not logged in. Run 'az login' first." >&2
-    exit 1
-fi
-echo "Logged in into Azure OK."
-
-# ---------------------------------------------------------------------------
-# Resource group
-# ---------------------------------------------------------------------------
-if az group show --name "$RESOURCE_GROUP" >/dev/null 2>&1; then
-    echo "Resource group '$RESOURCE_GROUP' already exists."
-else
-    echo "Creating resource group '$RESOURCE_GROUP' in '$LOCATION'..."
-    az group create --name "$RESOURCE_GROUP" --location "$LOCATION" --output none
-fi
-echo "Resource group '$RESOURCE_GROUP' OK."
+source "$(dirname "$0")/azure-commons.sh"
+az_preconditions
+rg_create
 
 # ---------------------------------------------------------------------------
 # App Configuration store
 # ---------------------------------------------------------------------------
-if az appconfig show --name "$STORE" --resource-group "$RESOURCE_GROUP" >/dev/null 2>&1; then
-    echo "App Configuration store '$STORE' already exists."
+STORE="${STORE:-${APP_NAME}-appconfig-${ENVIRONMENT}}"
+log "Checking App Configuration store: '${STORE}' ..."
+if az appconfig show --name "${STORE}" --resource-group "${RESOURCE_GROUP}" >/dev/null 2>&1; then
+    printf " ALREADY EXISTS."
+    exit 0
 else
-    echo "Creating App Configuration store '$STORE'..."
-    # --sku standard enables labels with more than a handful of keys and is the
-    # cheapest tier that fits normal use; switch to 'free' for a throwaway store.
-    az appconfig create \
-        --name "$STORE" \
-        --resource-group "$RESOURCE_GROUP" \
-        --location "$LOCATION" \
-        --sku standard \
-        --output none
+    printf " DOES NOT EXISTS!"
+    if appconfig_purge_soft_deleted; then
+        echo "Waiting for store name to become available..."
+    fi
+    appconfig_create
 fi
-echo "App Configuration store '$STORE' OK."
 
 ENDPOINT=$(az appconfig show \
-    --name "$STORE" \
-    --resource-group "$RESOURCE_GROUP" \
+    --name "${STORE}" \
+    --resource-group "${RESOURCE_GROUP}" \
     --query endpoint -o tsv)
 echo "App Configuration endpoint: $ENDPOINT"
 
@@ -86,20 +48,20 @@ echo "App Configuration endpoint: $ENDPOINT"
 # Data-plane access for the current user (passwordless authentication)
 # ---------------------------------------------------------------------------
 STORE_ID=$(az appconfig show \
-    --name "$STORE" \
-    --resource-group "$RESOURCE_GROUP" \
+    --name "${STORE}" \
+    --resource-group "${RESOURCE_GROUP}" \
     --query id -o tsv)
 echo "App Configuration store ID: $STORE_ID"
 
 USER_ID=$(az ad signed-in-user show --query id -o tsv 2>/dev/null || true)
 echo "Signed-in user ID: ${USER_ID:-(not resolved)}"
 
-if [[ -n "$USER_ID" ]]; then
+if [[ -n "${USER_ID}" ]]; then
     echo "Granting 'App Configuration Data Reader' to the signed-in user..."
     az role assignment create \
-        --assignee "$USER_ID" \
+        --assignee "${USER_ID}" \
         --role "App Configuration Data Reader" \
-        --scope "$STORE_ID" \
+        --scope "${STORE_ID}" \
         --output none 2>/dev/null || echo "  (role assignment already exists or could not be created)"
 else
     echo "Skipping role assignment: could not resolve the signed-in user"
@@ -126,21 +88,21 @@ set_key() {
     # Note: the appconfig kv commands take the store name only; they have no
     # --resource-group option (Azure CLI 2.60+).
     az appconfig kv set \
-        --name "$STORE" \
-        --key "$key" \
-        --value "$value" \
-        --label "$label" \
+        --name "${STORE}" \
+        --key "${key}" \
+        --value "${value}" \
+        --label "${label}" \
         --yes \
         --output none
     echo "  [$label] $key = $value"
 }
 
 for label in dev hml prd; do
-    echo "Seeding label '$label' into store '$STORE'..."
-    set_key "myapp/demo/greeting" "${GREETINGS[$label]}" "$label"
-    set_key "myapp/demo/retry-count" "${RETRY_COUNTS[$label]}" "$label"
-    set_key "myapp/demo/feature/new-ui" "${NEW_UI[$label]}" "$label"
-    set_key "myapp/demo/feature/banner-text" "Banner from $label" "$label"
+    echo "Seeding label '${label}' into store '${STORE}'..."
+    set_key "myapp/demo/greeting" "${GREETINGS[$label]}" "${label}"
+    set_key "myapp/demo/retry-count" "${RETRY_COUNTS[$label]}" "${label}"
+    set_key "myapp/demo/feature/new-ui" "${NEW_UI[$label]}" "${label}"
+    set_key "myapp/demo/feature/banner-text" "Banner from ${label}" "${label}"
 done
 
 # ---------------------------------------------------------------------------
@@ -149,9 +111,10 @@ done
 echo
 echo "Done. Start the app against this store with:"
 echo
-echo "  export AZURE_APPCONFIG_ENDPOINT=$ENDPOINT"
+echo "  export AZURE_APPCONFIG_ENDPOINT=${ENDPOINT}"
 echo "  ./gradlew bootRun --args='--spring.profiles.active=dev'"
 echo
 echo "Verify the keys with:"
-echo "  az appconfig kv list --name $STORE --all \\"
+echo
+echo "  az appconfig kv list --name ${STORE} --all \\"
 echo "    --query \"[].{key:key,label:label,value:value}\" --output table"
