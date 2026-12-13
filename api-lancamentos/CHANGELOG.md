@@ -1,5 +1,53 @@
 # Changelog
 
+## 2026-12-13 — Add Swagger (OpenAPI 3) documentation
+
+### Context
+
+The two controllers, `LancamentoController` and `SaldoConsolidadoController`, had no
+interactive API documentation. Clients had to read the source to learn the paths, headers
+and payloads.
+
+### Added
+
+- **springdoc dependency.** `org.springdoc:springdoc-openapi-starter-webmvc-ui:2.10.0`
+  generates the OpenAPI 3 contract and serves the Swagger UI. The 2.10.x line is built for
+  Spring Boot 3.5.x.
+
+- **OpenAPI metadata.** `OpenApiConfig` defines the API title, version and description.
+  The version defaults to `0.0.1-SNAPSHOT`.
+
+- **Controller annotations.** Each controller has a `@Tag`, and each endpoint has an
+  `@Operation` with a summary and a description. Validation rules, request headers and
+  response types are picked up from the existing code.
+
+### Endpoints
+
+| URL | Content |
+| --- | --- |
+| [/swagger-ui.html](http://localhost:8080/swagger-ui/index.html) | Swagger UI |
+| [/v3/api-docs](http://localhost:8080/v3/api-docs) | OpenAPI 3 JSON contract |
+
+### Changed files
+
+| File | Change |
+| --- | --- |
+| `build.gradle` | adds the springdoc OpenAPI starter |
+| `src/main/java/com/gec/carrefour/config/OpenApiConfig.java` | new: `OpenAPI` bean with title, version and description |
+| `src/main/java/com/gec/carrefour/controller/LancamentoController.java` | adds `@Tag` and `@Operation` |
+| `src/main/java/com/gec/carrefour/controller/SaldoConsolidadoController.java` | adds `@Tag` and `@Operation` |
+
+### Notes
+
+- No endpoint behaviour changed. The annotations are documentation only.
+- Swagger UI is enabled in every profile. To turn it off in production, set
+  `springdoc.api-docs.enabled=false` and `springdoc.swagger-ui.enabled=false`.
+
+### Verification
+
+- `./gradlew compileJava` passed with the new dependency and annotations.
+- The application was not started, so the Swagger UI and `/v3/api-docs` were not opened.
+
 ## 2026-12-13 — Fix startup in the default profile (`local`)
 
 ### Context

@@ -5,6 +5,8 @@ import com.gec.carrefour.dtos.LancamentoRequest;
 import com.gec.carrefour.dtos.LancamentoResponse;
 import com.gec.carrefour.dtos.RegistroLancamentoResult;
 import com.gec.carrefour.service.LancamentoService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -41,6 +43,7 @@ import static com.gec.commons.XLog.getInstanceId;
 @RestController
 @RequestMapping("/v1/lancamentos")
 @Validated
+@Tag(name = "Lançamentos", description = "Gravação idempotente de lançamentos e consulta de extrato recente.")
 public class LancamentoController {
 
     public final int instanceId;
@@ -69,6 +72,10 @@ public class LancamentoController {
      * @return ResponseEntity contendo o LancamentoResponse registrado. Retorna HTTP 201 Created para nova transação ou HTTP 200 OK para re-submissão.
      */
     @PostMapping
+    @Operation(
+            summary = "Registrar lançamento financeiro",
+            description = "Grava um lançamento imutável. Retorna 201 Created para uma nova transação e 200 OK para uma re-submissão idempotente."
+    )
     public ResponseEntity<LancamentoResponse> registrarLancamento(
             @RequestHeader("Idempotency-Key") @NotBlank(message = "O cabeçalho Idempotency-Key é obrigatório.") String idempotencyKey,
             @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId,
@@ -106,6 +113,10 @@ public class LancamentoController {
      * @return ResponseEntity contendo o ExtratoResponse paginado.
      */
     @GetMapping
+    @Operation(
+            summary = "Consultar extrato operacional recente",
+            description = "Retorna o histórico paginado de lançamentos do Hot Tier (últimos 365 dias)."
+    )
     public ResponseEntity<ExtratoResponse> consultarExtrato(
             @RequestParam @NotBlank(message = "O parâmetro comercianteId é obrigatório.") String comercianteId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicio,

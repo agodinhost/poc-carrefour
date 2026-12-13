@@ -2,6 +2,8 @@ package com.gec.carrefour.controller;
 
 import com.gec.carrefour.dtos.SaldoConsolidadoResponse;
 import com.gec.carrefour.service.SaldoConsolidadoService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotBlank;
 import org.slf4j.Logger;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -26,6 +28,7 @@ import static com.gec.commons.XLog.getInstanceId;
 @RestController
 @RequestMapping("/v1/saldos")
 @Validated
+@Tag(name = "Saldos", description = "Consulta do saldo diário consolidado do comerciante.")
 public class SaldoConsolidadoController {
 
     public final int instanceId;
@@ -55,6 +58,10 @@ public class SaldoConsolidadoController {
      * @return ResponseEntity contendo o SaldoConsolidadoResponse.
      */
     @GetMapping("/consolidado")
+    @Operation(
+            summary = "Consultar saldo diário consolidado",
+            description = "Retorna entradas, saídas e saldo líquido do comerciante em uma data civil."
+    )
     public ResponseEntity<SaldoConsolidadoResponse> consultarSaldoConsolidado(
             @RequestParam @NotBlank(message = "O parâmetro comercianteId é obrigatório.") String comercianteId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
