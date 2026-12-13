@@ -44,3 +44,24 @@ demo:
   feature:
     new-ui: false
     banner-text: "Local banner"
+
+cosmosdb:
+  database: "API-Lancamentos"
+  key: "lixo"
+  endpoint: "lixo"
+  # Define the maximum throughput for autoscale database (e.g., 4000 RU/s)
+  autoscaleMaxThroughput: 4000
+  createIfNotExists: false
+  containers:
+    lancamentos:
+      container: "Lancamentos"
+      partition: "/comercianteId"
+      ttl: 31536000
+      leases: "Lancamentos-leases"
+      hostname: "host-lancamentos"
+    saldosDiarios:
+      container: "SaldosDiarios"
+      partition: "/comercianteId"
+      ttl: 63072000
+      leases: "SaldosDiarios-leases"
+      hostname: "host-saldosDiarios"

@@ -21,7 +21,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param feature     nested settings, demonstrates a hierarchy
  */
 @ConfigurationProperties(prefix = "demo")
-public record DemoProperties(String greeting, int retryCount, Feature feature) {
+public record DemoConfig(String greeting, int retryCount, Feature feature) {
 
     /**
      * Nested {@code demo.feature.*} settings.

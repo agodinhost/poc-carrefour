@@ -68,5 +68,5 @@ the application.
   values from Azure App Configuration; `dev` logged no
   "Unable to find the Application Insights connection string" warning.
 - `local`: `GET /api/config` still returns the `application-local.yml` values and the
-  origin of `demo.greeting`.
+  origin of `DemoConfig`.
 - `./gradlew test`: all 5 tests pass.

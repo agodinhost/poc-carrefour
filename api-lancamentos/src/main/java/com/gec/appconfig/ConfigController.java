@@ -20,11 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api")
 public class ConfigController {
 
-    private final DemoProperties properties;
+    private final DemoConfig config;
     private final Environment environment;
 
-    public ConfigController(DemoProperties properties, Environment environment) {
-        this.properties = properties;
+    public ConfigController(DemoConfig config, Environment environment) {
+        this.config = config;
         this.environment = environment;
     }
 
@@ -32,10 +32,10 @@ public class ConfigController {
     public ConfigView config() {
         return new ConfigView(
                 profiles(),
-                properties.greeting(),
-                properties.retryCount(),
-                properties.feature().newUi(),
-                properties.feature().bannerText(),
+                config.greeting(),
+                config.retryCount(),
+                config.feature().newUi(),
+                config.feature().bannerText(),
                 valueSource("demo.greeting"));
     }
 

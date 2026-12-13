@@ -10,7 +10,7 @@ places, depending on the active profile:
 | `hml` | Azure App Configuration, label `hml` | yes |
 | `prd` | Azure App Configuration, label `prd` | yes |
 
-The Java code never changes: `DemoProperties` binds `demo.greeting`, `demo.retry-count`
+The Java code never changes: `DemoConfig` binds `DemoConfig`, `DemoConfig`
 and `demo.feature.*` in every environment.
 
 **Stack:** Java 21 · Gradle 8.14 (wrapper) · Spring Boot 3.5.16 · Spring Cloud Azure 6.6.0.
@@ -21,8 +21,8 @@ In Azure App Configuration the keys are:
 
 | Azure key | Spring property |
 |---|---|
-| `myapp/demo/greeting` | `demo.greeting` |
-| `myapp/demo/retry-count` | `demo.retry-count` |
+| `myapp/demo/greeting` | `DemoConfig` |
+| `myapp/demo/retry-count` | `DemoConfig` |
 | `myapp/demo/feature/new-ui` | `demo.feature.new-ui` |
 | `myapp/demo/feature/banner-text` | `demo.feature.banner-text` |
 
@@ -88,7 +88,7 @@ curl http://localhost:8080/api/config
 }
 ```
 
-`greetingValueSource` reports the origin of `demo.greeting`; locally it points at the YAML
+`greetingValueSource` reports the origin of `DemoConfig`; locally it points at the YAML
 document (in the cloud profiles it reports `"unknown"`, see below).
 
 ## Set up Azure App Configuration
@@ -217,7 +217,7 @@ If the script reports that the store name is already in use and you cannot find 
 ```
 
 The test starts the application with the `local` profile and verifies that the YAML values
-bind to `DemoProperties` and are served by `GET /api/config`. The Azure profiles are not
+bind to `DemoConfig` and are served by `GET /api/config`. The Azure profiles are not
 covered by tests because they need a real store and credentials.
 
 ## Project layout
