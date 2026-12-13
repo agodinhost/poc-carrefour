@@ -88,6 +88,8 @@ public class CosmosDbBootstrap {
 
     @PreDestroy
     public void onShutdown() {
+        if (!config.createIfNotExists) return;
+
         log.info("dropping cosmos db database and containers ... ");
         // ...
         log.info("cosmos db cleaned up.");

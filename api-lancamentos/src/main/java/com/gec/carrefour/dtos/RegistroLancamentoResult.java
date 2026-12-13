@@ -9,6 +9,6 @@ package com.gec.carrefour.dtos;
  */
 public record RegistroLancamentoResult(
         LancamentoResponse response,
-        boolean novaTransacao
+        boolean isNovaTransacao
 ) {
 }

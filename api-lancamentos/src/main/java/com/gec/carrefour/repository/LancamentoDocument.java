@@ -83,9 +83,15 @@ public class LancamentoDocument {
     /**
      * Construtor completo para criação do documento sem o campo TTL.
      */
-    public LancamentoDocument(String id, String comercianteId, TipoLancamento tipoLancamento,
-                              BigDecimal valor, Moeda moeda, String descricao,
-                              Instant dataHoraLancamento) {
+    public LancamentoDocument(
+            String id,
+            String comercianteId,
+            TipoLancamento tipoLancamento,
+            BigDecimal valor,
+            Moeda moeda,
+            String descricao,
+            Instant dataHoraLancamento
+    ) {
         this.id = id;
         this.comercianteId = comercianteId;
         this.tipoLancamento = tipoLancamento;

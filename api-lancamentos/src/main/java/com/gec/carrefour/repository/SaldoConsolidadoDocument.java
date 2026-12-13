@@ -90,10 +90,16 @@ public class SaldoConsolidadoDocument {
     /**
      * Construtor completo para criação do documento de saldo sem o campo TTL.
      */
-    public SaldoConsolidadoDocument(String id, String comercianteId, LocalDate dataConsolidacao,
-                                    BigDecimal totalCreditos, BigDecimal totalDebitos,
-                                    BigDecimal saldoFinal, Moeda moeda,
-                                    Instant ultimaAtualizacao) {
+    public SaldoConsolidadoDocument(
+            String id,
+            String comercianteId,
+            LocalDate dataConsolidacao,
+            BigDecimal totalCreditos,
+            BigDecimal totalDebitos,
+            BigDecimal saldoFinal,
+            Moeda moeda,
+            Instant ultimaAtualizacao
+    ) {
         this.id = id != null ? id : gerarIdDocumento(comercianteId, dataConsolidacao);
         this.comercianteId = comercianteId;
         this.dataConsolidacao = dataConsolidacao;

@@ -19,8 +19,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Manipulador Global de Exceções em conformidade com a RFC 7807 (Problem Details).
- * Utiliza a classe nativa org.springframework.http.ProblemDetail do Spring Boot 3 / Spring Framework 6.
+ * <p>Manipulador Global de Exceções em conformidade com a RFC 7807 (Problem Details).</p>
+ * <p>Utiliza a classe nativa org.springframework.http.ProblemDetail do Spring Boot 3 / Spring Framework 6.</p>
+ * </br>
+ * <p>Nota para os navegantes:</p>
+ * <p>Sobre a anotação @ResponseStatus(HttpStatus.x) - exceções tratadas no RestControllerAdvice/ExceptionHandler
+ * com ProblemDetail não devem levar essa anotação. Resumindo: ou você anota a exceção e não a trata aqui OU você a
+ * trata aqui e não inclui a anotação.</p>
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {

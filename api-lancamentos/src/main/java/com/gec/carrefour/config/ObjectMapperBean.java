@@ -3,7 +3,6 @@ package com.gec.carrefour.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.zalando.problem.jackson.ProblemModule;
 
 import static com.gec.commons.XJson.getObjectMapper;
 
@@ -24,7 +23,10 @@ public class ObjectMapperBean {
 
     public ObjectMapperBean() {
         this.om = getObjectMapper();
-        this.om.registerModule(new ProblemModule());
+        // ANTIGO org.zalando.problem.jackson.ProblemModule.
+        // this.om.registerModule(new ProblemModule());
+        // o Jackson do Spring já sabe serializar isso e usa.
+        // org.springframework.http.ProblemDetail.
     }
 
     @Bean("objectMapper")
