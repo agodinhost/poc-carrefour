@@ -1,11 +1,14 @@
 package com.gec.carrefour.config;
 
 import com.azure.cosmos.*;
+import com.azure.spring.data.cosmos.config.AbstractCosmosConfiguration;
 import org.slf4j.Logger;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 
 import static com.gec.commons.XLog.createLogger;
@@ -24,7 +27,7 @@ import static com.gec.commons.XLog.getInstanceId;
  *     <ol>aplicação cria database/container se necessário.</ol>
  */
 @Configuration(proxyBeanMethods = false)
-public class CosmosDbBeans {
+public class CosmosDbBeans extends AbstractCosmosConfiguration {
 
     public final int instanceId;
     private final Logger log;
@@ -44,6 +47,40 @@ public class CosmosDbBeans {
         //this.state = Objects.requireNonNull(cosmosDbState, "cosmosDbState cannot be null");
         log.info("#{}, cosmosDbConfig={}", instanceId, cosmosDbConfig.instanceId);
         //log.info("#{}, cosmosDbConfig={}, cosmosDbState={}", instanceId, cosmosDbConfig.instanceId, cosmosDbState.instanceId);
+    }
+
+    /**
+     * Database name used by the Spring Data Cosmos repositories.
+     */
+    @Override
+    protected String getDatabaseName() {
+        return config.database;
+    }
+
+    /**
+     * Document classes live in the repository package, so the mapping context scans it.
+     */
+    @Override
+    protected Collection<String> getMappingBasePackages() {
+        return List.of("com.gec.carrefour.repository");
+    }
+
+    /**
+     * Spring Data Cosmos builds its own async client from this builder, and that client backs the
+     * CosmosTemplate used by the repositories. Creating a client does not connect to Cosmos DB.
+     *
+     * @see #cosmosClient()
+     */
+    @Bean("cosmosClientBuilder")
+    @Lazy
+    public CosmosClientBuilder cosmosClientBuilder() {
+        log.debug("#{}, getting cosmos client builder ...", instanceId);
+        return new CosmosClientBuilder()
+                .endpoint(config.endpoint)
+                .key(config.key)
+                .gatewayMode()
+                .contentResponseOnWriteEnabled(false)
+                .consistencyLevel(ConsistencyLevel.EVENTUAL);
     }
 
     /**

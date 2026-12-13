@@ -1,5 +1,62 @@
 # Changelog
 
+## 2026-12-13 — Fix startup in the default profile (`local`)
+
+### Context
+
+The default profile is `local`. After the controllers, services, repositories and
+repositories' documents were added, the application failed during startup with:
+
+```
+Parameter 0 of constructor in com.gec.carrefour.service.LancamentoService required a bean
+of type 'com.gec.carrefour.repository.LancamentoRepository' that could not be found.
+```
+
+### Cause
+
+Spring Data Cosmos creates the repository beans only when it finds a `CosmosTemplate`
+bean. The application builds its own Cosmos DB client beans in `CosmosDbBeans` and reads
+its own `cosmosdb.*` settings, so the Spring Data Cosmos auto-configuration never
+produced a template, and neither repository was created. The services that inject the
+repositories could not be built, and the context refresh was cancelled.
+
+### Fixed
+
+- **The repositories had no `CosmosTemplate`.** `CosmosDbBeans` now extends
+  `AbstractCosmosConfiguration`, which adds the `CosmosTemplate` and mapping beans that
+  Spring Data Cosmos uses. Two methods supply the project's own settings:
+  - `getDatabaseName()` returns `cosmosdb.database`.
+  - `getMappingBasePackages()` returns `com.gec.carrefour.repository`, where the two
+    document classes live.
+
+- **Spring Data Cosmos had no client builder.** Spring Data Cosmos builds its own async
+  client from a `CosmosClientBuilder`. A new lazy `cosmosClientBuilder` bean uses the same
+  `cosmosdb.endpoint`, `cosmosdb.key`, gateway mode, Eventual consistency and write
+  settings as the existing client bean. Building a client does not open a connection, so
+  startup still reaches no Cosmos DB resource, and the existing `@Lazy` client beans keep
+their behaviour.
+
+### Changed files
+
+| File | Change |
+| --- | --- |
+| `src/main/java/com/gec/carrefour/config/CosmosDbBeans.java` | extends `AbstractCosmosConfiguration`; adds `getDatabaseName()`, `getMappingBasePackages()` and the lazy `cosmosClientBuilder` bean |
+
+### Notes
+
+- The `cosmosdb.*` settings stay the only source of Cosmos DB configuration. No
+  `spring.cloud.azure.cosmos.*` property was added.
+- No controller, service, repository or document was changed.
+
+### Verification
+
+- `./gradlew bootRun` in the default profile: `Started MainApplication in 7.651 seconds`,
+  Tomcat on port 8080, and the services and controllers with the repositories created.
+- `GET /api/config` returned the `application-local.yml` values with
+  `activeProfiles: ["local"]`; `GET /actuator/health` returned 200.
+- No request was made to Cosmos DB. A real save and read against the database was not
+  tested.
+
 ## 2026-12-10 — Fix startup with the online profiles (`dev`, `hml`, `prd`)
 
 ### Context
