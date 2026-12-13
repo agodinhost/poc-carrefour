@@ -95,7 +95,6 @@ public class LancamentoService {
             // 3. Estratégia Insert-First: Tenta gravar diretamente sem leitura prévia
             LancamentoDocument salvo = lancamentoRepository.save(document);
             log.info("Lançamento inserido com sucesso (Nova Transação). IdempotencyKey: {}", idempotencyKey);
-
             return new RegistroLancamentoResult(mapToResponse(salvo), true); // Nova Transação (HTTP 201)
 
         } catch (CosmosException e) {
@@ -104,9 +103,7 @@ public class LancamentoService {
                 log.warn("Conflito de chave de idempotência detectado no Cosmos DB (HTTP 409). Recuperando registro existente para IdempotencyKey: {}", idempotencyKey);
 
                 LancamentoDocument existente = lancamentoRepository.findByIdAndComercianteId(idempotencyKey, request.comercianteId())
-                        .orElseThrow(() -> new RecursoNaoEncontradoException(
-                                String.format("Lançamento com a chave de idempotência '%s' não foi encontrado após conflito 409.", idempotencyKey)
-                        ));
+                        .orElseThrow(() -> new RecursoNaoEncontradoException("Lançamento com a chave de idempotência '{}' não foi encontrado após conflito 409.", idempotencyKey));
 
                 return new RegistroLancamentoResult(mapToResponse(existente), false); // Re-submissão (HTTP 200)
             }

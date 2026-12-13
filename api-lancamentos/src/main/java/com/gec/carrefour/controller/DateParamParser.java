@@ -2,8 +2,8 @@ package com.gec.carrefour.controller;
 
 import com.gec.carrefour.exceptions.RegraNegocioException;
 
-import java.time.LocalDate;
 import java.time.DateTimeException;
+import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -37,8 +37,7 @@ final class DateParamParser {
      */
     static LocalDate parse(String valor, String nomeParametro) {
         if (valor == null || valor.isBlank()) {
-            throw new RegraNegocioException(
-                    String.format("O parâmetro '%s' é obrigatório e deve estar no formato dd/MM/yyyy.", nomeParametro));
+            throw new RegraNegocioException("O parâmetro '{}' é obrigatório e deve estar no formato dd/MM/yyyy.", nomeParametro);
         }
 
         Matcher matcher = PADRAO.matcher(valor);
@@ -49,16 +48,14 @@ final class DateParamParser {
             try {
                 return LocalDate.of(ano, mes, dia);
             } catch (DateTimeException e) {
-                throw new RegraNegocioException(
-                        String.format("Data inválida para o parâmetro '%s': '%s'. O formato esperado é dd/MM/yyyy.", nomeParametro, valor));
+                throw new RegraNegocioException("Data inválida para o parâmetro '{}': '{}'. O formato esperado é dd/MM/yyyy.", nomeParametro, valor);
             }
         }
 
         try {
             return LocalDate.parse(valor);
         } catch (DateTimeParseException e) {
-            throw new RegraNegocioException(
-                    String.format("Data inválida para o parâmetro '%s': '%s'. O formato esperado é dd/MM/yyyy.", nomeParametro, valor));
+            throw new RegraNegocioException("Data inválida para o parâmetro '{}': '{}'. O formato esperado é dd/MM/yyyy.", nomeParametro, valor);
         }
     }
 }
