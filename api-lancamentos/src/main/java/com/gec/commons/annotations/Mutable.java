@@ -15,7 +15,7 @@ import java.lang.annotation.Target;
  *   <li>Document that the class allows state changes after construction.</li>
  *   <li>Enable static analysis tools to enforce or validate mutability-related rules.</li>
  *   <li>Assist in code reviews and audits, especially in concurrent or security-sensitive contexts.</li>
- *   <li>Support frameworks or custom logic that treat mutable types differently.</li>
+ *   <li>Support frameworks or custom logic that treat mutable domain differently.</li>
  * </ul>
  * Note: This annotation does not enforce mutability, it does NOTHING by itself; it is intended for informational and tooling purposes.
  */

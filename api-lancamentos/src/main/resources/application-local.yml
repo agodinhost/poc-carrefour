@@ -37,6 +37,7 @@ logging:
     com.azure.identity: TRACE
     com.gec.appconfig: DEBUG
     com.gec.otel: DEBUG
+    com.gec.carrefour: DEBUG
 
 demo:
   greeting: "Hello from application-local.yml"
@@ -46,11 +47,18 @@ demo:
     banner-text: "Local banner"
 
 cosmosdb:
+  # TODO: usar Managed Identity em vez de armazenar chaves na aplicação.
+  # https://learn.microsoft.com/en-us/azure/cosmos-db/store-credentials-key-vault
+
   database: "API-Lancamentos"
-  key: "lixo"
-  endpoint: "lixo"
+  # az cosmosdb keys list --resource-group poc-carrefour-rg-dev --name poc-carrefour-cosmosdb-dev
+  # using the primaryMasterKey (secondaryMasterKey not used yet)
+  key: "bjCMjR7qECuJydtqepllZLbYpeJx14RRknOWw3RGSpA2Zi5oMh95odD8sMkeY5iJg3QpwMzKnLIIACDbemVlIw=="
+  # az cosmosdb show --resource-group poc-carrefour-rg-dev --name poc-carrefour-cosmosdb-dev
+  endpoint: "https://poc-carrefour-cosmosdb-dev.documents.azure.com:443/"
   # Define the maximum throughput for autoscale database (e.g., 4000 RU/s)
   autoscaleMaxThroughput: 4000
+  # ONLY for local use! (ALWAYS false on dev, hml and prd)
   createIfNotExists: false
   containers:
     lancamentos:

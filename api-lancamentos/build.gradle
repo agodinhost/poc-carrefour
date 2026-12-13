@@ -52,7 +52,9 @@ dependencies {
     implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.3'  // API -> shared
     implementation 'com.fasterxml.jackson.module:jackson-module-blackbird:2.18.3'   // API -> shared
 
-    implementation "org.zalando:problem-spring-web-starter:0.29.1"
+    // RFC 7807 / Problem Details.
+    // DEPRECATED: spring now has -> org.springframework.http.ProblemDetail
+    // implementation "org.zalando:problem-spring-web-starter:0.29.1"
 
 //TODO
 //    /* Java 21 Annotations support */
