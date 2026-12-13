@@ -24,16 +24,16 @@ public class XStringTest {
   @Test
   public void test_maskHead() {
 
-    var password = "1234567890#ABCDEF#1234567890";
+    var test = "1234567890#ABCDEF#1234567890";
     var mask1 = "***************************0";
     var mask2 = "**************************90";
     var mask3 = "*************************890";
     var mask4 = "************************7890";
 
-    assertEquals(mask1, maskHead(password, 1), "should be '" + mask1 + "'");
-    assertEquals(mask2, maskHead(password, 2), "should be '" + mask2 + "'");
-    assertEquals(mask3, maskHead(password, 3), "should be '" + mask3 + "'");
-    assertEquals(mask4, maskHead(password, 4), "should be '" + mask4 + "'");
+    assertEquals(mask1, maskHead(test, 1), "should be '" + mask1 + "'");
+    assertEquals(mask2, maskHead(test, 2), "should be '" + mask2 + "'");
+    assertEquals(mask3, maskHead(test, 3), "should be '" + mask3 + "'");
+    assertEquals(mask4, maskHead(test, 4), "should be '" + mask4 + "'");
 
     /* error cases */
     assertEquals(null, maskHead(null, 1), "should be null");
@@ -44,16 +44,16 @@ public class XStringTest {
   @Test
   public void test_maskTail() {
 
-    var password = "1234567890#ABCDEF#1234567890";
+    var test = "1234567890#ABCDEF#1234567890";
     var mask1 = "1***************************";
     var mask2 = "12**************************";
     var mask3 = "123*************************";
     var mask4 = "1234************************";
 
-    assertEquals(mask1, maskTail(password, 1), "should be '" + mask1 + "'");
-    assertEquals(mask2, maskTail(password, 2), "should be '" + mask2 + "'");
-    assertEquals(mask3, maskTail(password, 3), "should be '" + mask3 + "'");
-    assertEquals(mask4, maskTail(password, 4), "should be '" + mask4 + "'");
+    assertEquals(mask1, maskTail(test, 1), "should be '" + mask1 + "'");
+    assertEquals(mask2, maskTail(test, 2), "should be '" + mask2 + "'");
+    assertEquals(mask3, maskTail(test, 3), "should be '" + mask3 + "'");
+    assertEquals(mask4, maskTail(test, 4), "should be '" + mask4 + "'");
 
     /* error cases */
     assertEquals(null, maskTail(null, 1), "should be null");
@@ -64,16 +64,16 @@ public class XStringTest {
   @Test
   public void test_mask() {
 
-    var password = "1234567890#ABCDEF#1234567890";
+    var test = "1234567890#ABCDEF#1234567890";
     var mask1 = "1**************************0";
     var mask2 = "12************************90";
     var mask3 = "123**********************890";
     var mask4 = "1234********************7890";
 
-    assertEquals(mask1, mask(password, 1), "should be '" + mask1 + "'");
-    assertEquals(mask2, mask(password, 2), "should be '" + mask2 + "'");
-    assertEquals(mask3, mask(password, 3), "should be '" + mask3 + "'");
-    assertEquals(mask4, mask(password, 4), "should be '" + mask4 + "'");
+    assertEquals(mask1, mask(test, 1), "should be '" + mask1 + "'");
+    assertEquals(mask2, mask(test, 2), "should be '" + mask2 + "'");
+    assertEquals(mask3, mask(test, 3), "should be '" + mask3 + "'");
+    assertEquals(mask4, mask(test, 4), "should be '" + mask4 + "'");
 
     /* error cases */
     assertEquals(null, mask(null, 1), "should be null");
