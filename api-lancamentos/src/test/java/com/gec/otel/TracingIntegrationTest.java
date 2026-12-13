@@ -17,6 +17,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.ActiveProfiles;
 
 /**
  * The default profile is {@code local}, which deliberately disables the OpenTelemetry SDK. These
@@ -24,8 +25,10 @@ import org.springframework.http.ResponseEntity;
  * connection string the starter keeps the instrumentation and disables the exporter, which is
  * exactly the "traces, no export" behaviour these tests assert.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+@SpringBootTest(
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "otel.sdk.disabled=false")
+@ActiveProfiles("local") // WOODY+
 class TracingIntegrationTest {
 
     private static final String HEX_TRACE_ID = "[0-9a-f]{32}";

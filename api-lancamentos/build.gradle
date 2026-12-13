@@ -31,7 +31,9 @@ dependencies {
     // otel - Azure Monitor OpenTelemetry Distro, auto-configured for Spring Boot.
     implementation 'com.azure.spring:spring-cloud-azure-starter-monitor'
 
-    // Cosmos DB
+    // Cosmos DB, SDK v4 ATUAL.
+    implementation 'com.azure:azure-cosmos'
+    // Spring Data Cosmos (usa o SDK).
     implementation 'com.azure.spring:spring-cloud-azure-starter-data-cosmos'
 
     // Structured JSON logs.
