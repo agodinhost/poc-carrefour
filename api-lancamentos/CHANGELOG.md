@@ -1,5 +1,58 @@
 # Changelog
 
+## 2026-12-13 — Validate request dates (dd/MM/yyyy) and fix Jackson record deserialization
+
+### Context
+
+Two problems appeared when hitting the lancamento endpoints:
+
+1. A date sent in the Brazilian format (`dd/MM/yyyy`) failed. The controllers expected
+   `yyyy-MM-dd`, so the request failed with HTTP 500 (internal server error).
+2. Jackson could not deserialize the request and response records. The shared ObjectMapper
+   refused the record constructors ("no default json constructor").
+
+### Cause
+
+The date parameters were bound with `@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)`,
+so any `dd/MM/yyyy` value failed the conversion before the controller ran. The ObjectMapper
+created by `XJson` set `ConstructorDetector.EXPLICIT_ONLY`, which blocks Jackson's implicit
+creator detection, so records (which have no default constructor) could not be built from
+JSON.
+
+### Fixed
+
+- **Invalid dates now raise `RegraNegocioException`.** A value that is not a real date
+  (for example `31/02/2026`) or not in a supported format raises `RegraNegocioException`.
+  The global handler maps it to HTTP 422 Unprocessable Entity, not HTTP 500.
+- **`dd/MM/yyyy` is the primary date format.** The LancamentoController date parameters
+  (`dataInicio`, `dataFim`) and the SaldoConsolidadoController `data` parameter are parsed
+  with the new `DateParamParser`.
+- **Record deserialization works again.** `XJson` no longer forces
+  `ConstructorDetector.EXPLICIT_ONLY`, so the record DTOs can be deserialized from JSON.
+
+### Changed files
+
+| File | Change |
+| --- | --- |
+| `src/main/java/com/gec/commons/XJson.java` | removed the `ConstructorDetector.EXPLICIT_ONLY` setup and its import |
+| `src/main/java/com/gec/carrefour/controller/DateParamParser.java` | new: parses request date params as `dd/MM/yyyy` and throws `RegraNegocioException` on invalid dates |
+| `src/main/java/com/gec/carrefour/controller/LancamentoController.java` | `dataInicio` and `dataFim` are parsed with `DateParamParser` |
+| `src/main/java/com/gec/carrefour/controller/SaldoConsolidadoController.java` | the `data` param is parsed with `DateParamParser` |
+
+### Notes
+
+- `yyyy-MM-dd` is still accepted as a fallback, so existing callers keep working.
+- A date that matches `dd/MM/yyyy` but is not a real date (for example `31/02/2026`) is
+  rejected.
+
+### Verification
+
+- `./gradlew test` passed with 0 failures.
+- `31/02/2026` returns HTTP 422 with the RegraNegocio message.
+- `01/12/2026` reaches the service as `LocalDate.of(2026, 12, 1)`.
+- POST /v1/lancamentos with a JSON body deserializes into `LancamentoRequest` using the
+  app ObjectMapper and returns 201.
+
 ## 2026-12-13 — Add Swagger (OpenAPI 3) documentation
 
 ### Context

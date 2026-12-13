@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.cfg.ConstructorDetector;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.module.blackbird.BlackbirdModule;
 
@@ -58,9 +57,6 @@ public final class XJson {
 
     /* DO NOT SERIALIZE EMPTY VALUES! */
     nom.setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
-
-    /* WE ARE USING IMMUTABLE TYPES WITH EXPLICIT CONSTRUCTORS ONLY! */
-    nom.setConstructorDetector(ConstructorDetector.EXPLICIT_ONLY);
 
     return nom;
   }

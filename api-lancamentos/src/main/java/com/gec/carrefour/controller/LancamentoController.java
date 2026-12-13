@@ -12,7 +12,6 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import org.slf4j.Logger;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -105,8 +104,8 @@ public class LancamentoController {
      * </p>
      *
      * @param comercianteId ID do comerciante (obrigatório).
-     * @param dataInicio    Data inicial do período (YYYY-MM-DD).
-     * @param dataFim       Data final do período (YYYY-MM-DD).
+     * @param dataInicio    Data inicial do período (dd/MM/yyyy).
+     * @param dataFim       Data final do período (dd/MM/yyyy).
      * @param pagina        Número da página desejada (default: 1).
      * @param tamanhoPagina Quantidade de itens por página (default: 20, max: 100).
      * @param correlationId Identificador opcional de rastreamento distribuído.
@@ -119,14 +118,17 @@ public class LancamentoController {
     )
     public ResponseEntity<ExtratoResponse> consultarExtrato(
             @RequestParam @NotBlank(message = "O parâmetro comercianteId é obrigatório.") String comercianteId,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicio,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFim,
+            @RequestParam String dataInicio,
+            @RequestParam String dataFim,
             @RequestParam(defaultValue = "1") @Min(value = 1, message = "O número da página deve ser maior ou igual a 1.") int pagina,
             @RequestParam(defaultValue = "20") @Min(value = 1, message = "O tamanho da página deve ser maior ou igual a 1.") @Max(value = 100, message = "O tamanho da página não pode exceder 100.") int tamanhoPagina,
             @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId
     ) {
 
-        ExtratoResponse extrato = lancamentoService.consultarExtrato(comercianteId, dataInicio, dataFim, pagina, tamanhoPagina);
+        LocalDate inicio = DateParamParser.parse(dataInicio, "dataInicio");
+        LocalDate fim = DateParamParser.parse(dataFim, "dataFim");
+
+        ExtratoResponse extrato = lancamentoService.consultarExtrato(comercianteId, inicio, fim, pagina, tamanhoPagina);
 
         HttpHeaders headers = new HttpHeaders();
         if (correlationId != null && !correlationId.isBlank()) {
