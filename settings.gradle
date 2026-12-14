@@ -1,0 +1,8 @@
+rootProject.name = 'poc-banco-carrefour'
+
+// Shared library (package com.gec.commons), used by both applications.
+include 'commons'
+
+// Applications.
+include 'api-lancamentos'
+include 'change-feed'

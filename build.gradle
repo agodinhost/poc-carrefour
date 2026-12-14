@@ -1,0 +1,15 @@
+// Root build. Each module owns its own build.gradle; common values live here.
+
+subprojects {
+    group = project.groupId
+    version = project.version
+
+    repositories {
+        mavenCentral()
+    }
+
+    tasks.withType(Javadoc).configureEach {
+        options.addStringOption('Xdoclint:none', '-quiet')
+        failOnError = false
+    }
+}

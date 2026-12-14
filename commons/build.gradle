@@ -1,0 +1,35 @@
+plugins {
+    id 'java-library'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+// Shared library (package com.gec.commons) used by api-lancamentos and change-feed.
+// It has no Spring dependency: only Jackson, SLF4J and the JDK.
+dependencies {
+    api 'com.fasterxml.jackson.core:jackson-annotations:2.18.3'
+    api 'com.fasterxml.jackson.core:jackson-databind:2.18.3'
+    api 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.3'
+    api 'com.fasterxml.jackson.module:jackson-module-blackbird:2.18.3'
+    api 'org.slf4j:slf4j-api:2.0.17'
+
+    // Bean Validation API, used by the domain classes.
+    api 'jakarta.validation:jakarta.validation-api:3.1.1'
+
+    testImplementation platform('org.springframework.boot:spring-boot-dependencies:3.5.16')
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'jakarta.annotation:jakarta.annotation-api'
+    testRuntimeOnly 'org.hibernate.validator:hibernate-validator'
+    testRuntimeOnly 'org.glassfish:jakarta.el:4.0.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

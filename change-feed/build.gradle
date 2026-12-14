@@ -26,6 +26,9 @@ repositories {
 }
 
 dependencies {
+    // Shared library (package com.gec.commons).
+    implementation project(':commons')
+
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     //implementation 'org.springframework.boot:spring-boot-starter-security'
