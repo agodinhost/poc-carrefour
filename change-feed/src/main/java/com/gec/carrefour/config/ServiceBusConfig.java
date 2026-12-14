@@ -65,7 +65,7 @@ public class ServiceBusConfig {
         log.info("#{}, key={}", instanceId, mask(key, 24));
         log.info("#{}, keyName={}", instanceId, keyName);
         log.info("#{}, topic={}", instanceId, topic);
-        log.info("#{}, subscription={}", instanceId, topic);
+        log.info("#{}, subscription={}", instanceId, subscription);
         log.info("#{}, enabled={}", instanceId, enabled);
         log.info("#{}, create={}", instanceId, create);
         log.debug("#{}, === end", instanceId);

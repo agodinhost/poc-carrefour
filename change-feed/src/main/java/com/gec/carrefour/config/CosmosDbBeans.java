@@ -68,7 +68,11 @@ public class CosmosDbBeans {
      * CosmosDb Async Client, used by the Change Feed processor.
      *
      * <p>The change feed API exists only on the async container, so the application keeps one extra
-     * client with the same settings as {@link #cosmosClient()}.</p>
+     * client next to {@link #cosmosClient()}.</p>
+     *
+     * <p><b>contentResponseOnWrite enabled</b> - the Change Feed processor writes and updates leases in the
+     * leases container. It rejects a lease client with content response on write disabled with the error
+     * "leaseClient: content response on write setting must be enabled", so this client must keep it on.</p>
      */
     @Bean("cosmosAsyncClient")
     @Lazy
@@ -77,8 +81,10 @@ public class CosmosDbBeans {
         final var client = new CosmosClientBuilder()
                 .endpoint(config.endpoint)
                 .key(config.key)
+                /* direct mode is raising errors! */
                 .gatewayMode()
-                .contentResponseOnWriteEnabled(false)
+                /* required by the change feed processor lease client */
+                .contentResponseOnWriteEnabled(true)
                 .consistencyLevel(ConsistencyLevel.EVENTUAL)
                 .buildAsyncClient();
         log.debug("#{}, cosmos async client reference resolved.", instanceId);

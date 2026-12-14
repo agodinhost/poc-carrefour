@@ -12,13 +12,11 @@
 #
 #   SPRING_PROFILES_ACTIVE=local ./gradlew bootRun
 # ---------------------------------------------------------------------------------------------
-spring:
-  cloud:
-    azure:
-      appconfiguration:
-        # No Azure App Configuration in this profile: keep the provider from
-        # validating the (empty) store definition inherited from application.yml.
-        enabled: false
+logging:
+  level:
+    com.azure: DEBUG
+    com.azure.identity: TRACE
+    com.gec.carrefour: DEBUG
 
 otel:
   sdk:
@@ -31,11 +29,13 @@ applicationinsights:
   connection:
     string: ""
 
-logging:
-  level:
-    com.azure: DEBUG
-    com.azure.identity: TRACE
-    com.gec.carrefour: DEBUG
+spring:
+  cloud:
+    azure:
+      appconfiguration:
+        # No Azure App Configuration in this profile: keep the provider from
+        # validating the (empty) store definition inherited from application.yml.
+        enabled: false
 
 cosmosdb:
   connectionString: ${AZURE_COSMOSDB_CONNECTION_STRING:}
@@ -69,7 +69,7 @@ servicebus:
   # az servicebus namespace authorization-rule keys list --resource-group poc-carrefour-rg-dev --namespace-name poc-carrefour-servicebus-dev --name RootManageSharedAccessKey
   key: ${AZURE_SERVICEBUS_KEY:}
   # default "RootManageSharedAccessKey"
-  keyName: ${AZURE_SERVICEBUS_KEYTYPE:}
+  keyName: ${AZURE_SERVICEBUS_KEYNAME:RootManageSharedAccessKey}
 
   # Service Bus topic where the application events are published.
   topic: ${AZURE_SERVICEBUS_TOPIC:}

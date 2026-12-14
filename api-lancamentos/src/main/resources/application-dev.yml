@@ -15,9 +15,11 @@
 # receives the telemetry, tags it with deployment.environment.name, and sets log verbosity.
 # Retention is a resource-side setting; see scripts/create-azure-resources.sh and the README.
 # ---------------------------------------------------------------------------------------------
-spring:
-  config:
-    import: azureAppConfiguration
+logging:
+  level:
+    com.azure: DEBUG
+    com.azure.identity: TRACE
+    com.gec.carrefour: DEBUG
 
 otel:
   resource:
@@ -28,9 +30,6 @@ applicationinsights:
   connection:
     string: ${APPLICATIONINSIGHTS_CONNECTION_STRING_DEV:${APPLICATIONINSIGHTS_CONNECTION_STRING:}}
 
-logging:
-  level:
-    com.azure: DEBUG
-    com.azure.identity: TRACE
-    com.gec.carrefour: DEBUG
-
+spring:
+  config:
+    import: azureAppConfiguration

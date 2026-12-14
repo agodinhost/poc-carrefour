@@ -1,6 +1,20 @@
 # ---------------------------------------------------------------------------------------------
 # Base configuration, shared by every profile that does not override it.
 # ---------------------------------------------------------------------------------------------
+server:
+  port: 8080
+
+# ---------------------------------------------------------------------------------------------
+# Export the application's MDC entries (correlationId, plus the trace_id/span_id added by the
+# OTel instrumentation) as custom dimensions on AppTraces. Without this the Logback appender
+# only exports LoggerName/LoggingLevel/SourceType.
+# ---------------------------------------------------------------------------------------------
+otel:
+  instrumentation:
+    logback-appender:
+      experimental:
+        capture-mdc-attributes: "*"
+
 spring:
   application:
     name: api-lancamentos
@@ -40,17 +54,3 @@ spring:
             # "myapp/demo/greeting" -> "demo.greeting", so the keys bind to the same
             # property names used in application-local.yml.
             trim-key-prefix: api-lancamentos
-
-server:
-  port: 8080
-
-# ---------------------------------------------------------------------------------------------
-# Export the application's MDC entries (correlationId, plus the trace_id/span_id added by the
-# OTel instrumentation) as custom dimensions on AppTraces. Without this the Logback appender
-# only exports LoggerName/LoggingLevel/SourceType.
-# ---------------------------------------------------------------------------------------------
-otel:
-  instrumentation:
-    logback-appender:
-      experimental:
-        capture-mdc-attributes: "*"
