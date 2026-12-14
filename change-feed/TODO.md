@@ -1,3 +1,0 @@
-- change feed do cosmos db.
-- para cada evento de change feed publica na fila do worker.
-- seguir mesmo modelo da api-lancamentos, + lib so servicebus.
