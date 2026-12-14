@@ -54,4 +54,4 @@ Ilustra a paridade entre o ambiente Serverless da **Microsoft Azure** e o ambien
 
 | Data | Versão | Autor | Alteração | Ticket |
 | ---- | ------ | ----- | --------- | ------ |
-| 2026-12-08 | 1.0 | Equipe de Arquitetura de Soluções | revisão final | OPS-101 |
+| 2026-12-08 | 1.0 | Anaximandro de Godinho | revisão final | OPS-101 |

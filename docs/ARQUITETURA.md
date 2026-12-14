@@ -6,7 +6,7 @@
 | Campo | Preenchimento |
 | :--- | :--- |
 | **Nome do Sistema** | API de Lançamentos — POC Banco Carrefour |
-| **Autor(es)** | Equipe de Arquitetura de Soluções e Engenharia de Software / Banco Carrefour |
+| **Autor(es)** | Anaximandro de Godinho e Engenharia de Software / Banco Carrefour |
 | **Status da Documentação** | Aprovado / Versão Target POC |
 | **Data da Última Atualização** | 08/12/2026 |
 | **Versão da Arquitetura** | `v3.0.0` |
@@ -251,4 +251,4 @@ Atributos de Qualidade (ISO 25010)
 
 | Data | Versão | Autor | Alteração | Ticket |
 | ---- | ------ | ----- | --------- | ------ |
-| 2026-12-08 | 1.0 | Equipe de Arquitetura de Soluções | atualização dos diagramas da POC | OPS-101 |
+| 2026-12-08 | 1.0 | Anaximandro de Godinho | atualização dos diagramas da POC | OPS-101 |

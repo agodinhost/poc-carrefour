@@ -62,4 +62,4 @@ Mudanças na arquitetura aprovada são classificadas como:
 
 | Data | Versão | Autor | Alteração | Ticket |
 | ---- | ------ | ----- | --------- | ------ |
-| 2026-12-08 | 1.0 | Equipe de Arquitetura de Soluções | revisão final | OPS-101 |
+| 2026-12-08 | 1.0 | Anaximandro de Godinho | revisão final | OPS-101 |

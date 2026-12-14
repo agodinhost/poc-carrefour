@@ -161,4 +161,4 @@ podman compose down -v
 
 | Data | Versão | Autor | Alteração | Ticket |
 | ---- | ------ | ----- | --------- | ------ |
-| 2026-12-08 | 1.0 | Equipe de Arquitetura de Soluções | atualização da stack | OPS-101 |
+| 2026-12-08 | 1.0 | Anaximandro de Godinho | atualização da stack | OPS-101 |

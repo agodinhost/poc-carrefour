@@ -10,7 +10,7 @@
 * **Versão:** v1.0.0
 
 * **Artefato TOGAF ADM:** Architecture Vision Document & Architecture Principles (Fase Preliminar e Fase A)
-* **Arquitetos Responsáveis:** Equipe de Arquitetura de Soluções, Dados e Plataformas Financeiras
+* **Arquitetos Responsáveis:** Anaximandro de Godinho, Dados e Plataformas Financeiras
 * **Sponsor Executivo:** Diretoria de Tecnologia e Engenharia de Software / Banco Carrefour
 
 ## 1. Fase Preliminar: Adaptação do Framework (Tailoring) e Princípios
@@ -54,4 +54,4 @@ A API de Lançamentos da POC do Banco Carrefour precisa atender a milhares de co
 
 | Data | Versão | Autor | Alteração | Ticket |
 | ---- | ------ | ----- | --------- | ------ |
-| 2026-12-08 | 1.0 | Equipe de Arquitetura de Soluções | revisão final | OPS-101 |
+| 2026-12-08 | 1.0 | Anaximandro de Godinho | revisão final | OPS-101 |

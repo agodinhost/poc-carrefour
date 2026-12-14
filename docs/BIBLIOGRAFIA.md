@@ -99,4 +99,4 @@ Este documento reúne as **referências bibliográficas clássicas, consolidadas
 
 | Data | Versão | Autor | Alteração | Ticket |
 | ---- | ------ | ----- | --------- | ------ |
-| 2026-12-08 | 1.0 | Equipe de Arquitetura de Soluções | atualização da bibliografia da POC | OPS-101 |
+| 2026-12-08 | 1.0 | Anaximandro de Godinho | atualização da bibliografia da POC | OPS-101 |

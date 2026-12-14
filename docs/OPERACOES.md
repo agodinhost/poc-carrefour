@@ -378,4 +378,4 @@ Todos os recursos provisionados na Azure devem conter obrigatoriamente as tags a
 
 | Data | Versão | Autor | Alteração | Ticket |
 | ---- | ------ | ----- | --------- | ------ |
-| 2026-12-08 | 1.0 | Equipe de Arquitetura de Soluções | Criação do Manual de Operações POC Banco Carrefour | OPS-101 |
+| 2026-12-08 | 1.0 | Anaximandro de Godinho | Criação do Manual de Operações POC Banco Carrefour | OPS-101 |
