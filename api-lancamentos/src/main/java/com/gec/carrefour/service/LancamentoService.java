@@ -1,19 +1,19 @@
 package com.gec.carrefour.service;
 
 import com.azure.cosmos.CosmosException;
-import com.gec.carrefour.domain.Lancamento;
 import com.gec.carrefour.dtos.ExtratoResponse;
 import com.gec.carrefour.dtos.LancamentoRequest;
 import com.gec.carrefour.dtos.LancamentoResponse;
 import com.gec.carrefour.dtos.RegistroLancamentoResult;
 import com.gec.carrefour.exceptions.RecursoNaoEncontradoException;
-import com.gec.carrefour.repository.LancamentoDocument;
+import com.gec.carrefour.domain.Lancamento;
 import com.gec.carrefour.repository.LancamentoRepository;
 import org.slf4j.Logger;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -51,7 +51,7 @@ public class LancamentoService {
     /**
      * Registra um novo lançamento financeiro utilizando a estratégia otimizada Insert-First.
      * <p>
-     * 1. Valida as regras de negócio construindo a entidade de domínio {@link Lancamento}.<br>
+     * 1. Valida as regras de negócio antes de montar o documento {@link Lancamento}.<br>
      * 2. Tenta inserir diretamente o documento no Cosmos DB em 1 única chamada de rede (&lt; 10ms).<br>
      * 3. Caso o Cosmos DB retorne conflito (HTTP 409), recupera o lançamento original para garantir a resposta idempotente (HTTP 200 OK).
      * </p>
@@ -69,31 +69,23 @@ public class LancamentoService {
 
         Instant agora = Instant.now();
 
-        // 1. Validação de regras de domínio puras ao construir a entidade de negócio
-        Lancamento lancamento = new Lancamento(
-                idempotencyKey,
-                request.comercianteId(),
+        // 1. Validação de regras de negócio
+        validar(idempotencyKey, request);
+
+        // 2. Mapeamento para documento de infraestrutura NoSQL (sem campo TTL no domínio)
+        Lancamento document = new Lancamento(
+                idempotencyKey.trim(),
+                request.comercianteId().trim(),
                 request.tipoLancamento(),
                 request.valor(),
                 request.moeda(),
-                request.descricao(),
+                request.descricao() != null ? request.descricao().trim() : "",
                 agora
-        );
-
-        // 2. Mapeamento para documento de infraestrutura NoSQL (sem campo TTL no domínio)
-        LancamentoDocument document = new LancamentoDocument(
-                lancamento.getId(),
-                lancamento.getComercianteId(),
-                lancamento.getTipoLancamento(),
-                lancamento.getValor(),
-                lancamento.getMoeda(),
-                lancamento.getDescricao(),
-                lancamento.getDataHoraLancamento()
         );
 
         try {
             // 3. Estratégia Insert-First: Tenta gravar diretamente sem leitura prévia
-            LancamentoDocument salvo = lancamentoRepository.save(document);
+            Lancamento salvo = lancamentoRepository.save(document);
             log.info("Lançamento inserido com sucesso (Nova Transação). IdempotencyKey: {}", idempotencyKey);
             return new RegistroLancamentoResult(mapToResponse(salvo), true); // Nova Transação (HTTP 201)
 
@@ -102,7 +94,7 @@ public class LancamentoService {
                 // Fallback para Re-submissão Idempotente: Chave primária duplicada no Cosmos DB
                 log.warn("Conflito de chave de idempotência detectado no Cosmos DB (HTTP 409). Recuperando registro existente para IdempotencyKey: {}", idempotencyKey);
 
-                LancamentoDocument existente = lancamentoRepository.findByIdAndComercianteId(idempotencyKey, request.comercianteId())
+                Lancamento existente = lancamentoRepository.findByIdAndComercianteId(idempotencyKey, request.comercianteId())
                         .orElseThrow(() -> new RecursoNaoEncontradoException("Lançamento com a chave de idempotência '{}' não foi encontrado após conflito 409.", idempotencyKey));
 
                 return new RegistroLancamentoResult(mapToResponse(existente), false); // Re-submissão (HTTP 200)
@@ -136,7 +128,7 @@ public class LancamentoService {
 
         PageRequest pageable = PageRequest.of(pagina - 1, tamanhoPagina);
 
-        Page<LancamentoDocument> pageResult = lancamentoRepository.findByComercianteIdAndDataHoraLancamentoBetween(
+        Page<Lancamento> pageResult = lancamentoRepository.findByComercianteIdAndDataHoraLancamentoBetween(
                 comercianteId, inicioInstant, fimInstant, pageable);
 
         List<LancamentoResponse> itens = pageResult.getContent().stream()
@@ -152,7 +144,31 @@ public class LancamentoService {
         );
     }
 
-    private LancamentoResponse mapToResponse(LancamentoDocument doc) {
+    /**
+     * Valida as regras de negócio do lançamento antes da gravação.
+     *
+     * @param idempotencyKey Chave de idempotência recebida no cabeçalho HTTP.
+     * @param request        Dados da requisição.
+     */
+    private void validar(String idempotencyKey, LancamentoRequest request) {
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            throw new IllegalArgumentException("A chave de idempotência (id) é obrigatória para o lançamento.");
+        }
+        if (request.comercianteId() == null || request.comercianteId().isBlank()) {
+            throw new IllegalArgumentException("O ID do comerciante é obrigatório para o lançamento.");
+        }
+        if (request.tipoLancamento() == null) {
+            throw new IllegalArgumentException("O tipo de lançamento (CREDITO ou DEBITO) é obrigatório.");
+        }
+        if (request.valor() == null || request.valor().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("O valor do lançamento deve ser maior que zero.");
+        }
+        if (request.moeda() == null) {
+            throw new IllegalArgumentException("A moeda da transação é obrigatória.");
+        }
+    }
+
+    private LancamentoResponse mapToResponse(Lancamento doc) {
         return new LancamentoResponse(
                 doc.getId(),
                 doc.getComercianteId(),

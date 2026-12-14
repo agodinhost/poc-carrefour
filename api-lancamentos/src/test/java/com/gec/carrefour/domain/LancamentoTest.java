@@ -1,11 +1,9 @@
-package com.gec.carrefour.repository;
+package com.gec.carrefour.domain;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.gec.carrefour.domain.Moeda;
-import com.gec.carrefour.domain.TipoLancamento;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +13,7 @@ import java.time.Instant;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("LancamentoDocument persistence mapping")
-class LancamentoDocumentTest {
+class LancamentoTest {
 
     private static final Instant DATA = Instant.parse("2026-12-13T10:15:30Z");
 
@@ -26,15 +24,15 @@ class LancamentoDocumentTest {
                 .build();
     }
 
-    private LancamentoDocument documento() {
-        return new LancamentoDocument("idem-1", "merchant-1", TipoLancamento.CREDITO,
+    private Lancamento documento() {
+        return new Lancamento("idem-1", "merchant-1", TipoLancamento.CREDITO,
                 new BigDecimal("100.50"), Moeda.BRL, "venda", DATA);
     }
 
     @Test
     @DisplayName("the full constructor fills every field")
     void devePreencherTodosOsCampos() {
-        LancamentoDocument doc = documento();
+        Lancamento doc = documento();
 
         assertThat(doc.getId()).isEqualTo("idem-1");
         assertThat(doc.getComercianteId()).isEqualTo("merchant-1");
@@ -48,7 +46,7 @@ class LancamentoDocumentTest {
     @Test
     @DisplayName("the no-arg constructor and setters support the SDK round trip")
     void deveSuportarConstrutorVazioESetters() {
-        LancamentoDocument doc = new LancamentoDocument();
+        Lancamento doc = new Lancamento();
 
         doc.setId("idem-2");
         doc.setComercianteId("merchant-2");
@@ -84,7 +82,7 @@ class LancamentoDocumentTest {
     @Test
     @DisplayName("omits null fields because of @JsonInclude(NON_NULL)")
     void deveOmitirCamposNulos() throws Exception {
-        LancamentoDocument doc = new LancamentoDocument();
+        Lancamento doc = new Lancamento();
         doc.setId("idem-3");
         doc.setComercianteId("merchant-3");
 
@@ -112,7 +110,7 @@ class LancamentoDocumentTest {
                 }
                 """;
 
-        LancamentoDocument doc = objectMapper().readValue(json, LancamentoDocument.class);
+        Lancamento doc = objectMapper().readValue(json, Lancamento.class);
 
         assertThat(doc.getId()).isEqualTo("idem-4");
         assertThat(doc.getComercianteId()).isEqualTo("merchant-4");

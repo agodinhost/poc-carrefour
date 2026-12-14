@@ -1,10 +1,9 @@
-package com.gec.carrefour.repository;
+package com.gec.carrefour.domain;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.gec.carrefour.domain.Moeda;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("SaldoConsolidadoDocument persistence mapping")
-class SaldoConsolidadoDocumentTest {
+class SaldoConsolidadoTest {
 
     private static final LocalDate DATA = LocalDate.of(2026, 12, 13);
     private static final Instant AGORA = Instant.parse("2026-12-13T10:15:30Z");
@@ -28,8 +27,8 @@ class SaldoConsolidadoDocumentTest {
                 .build();
     }
 
-    private SaldoConsolidadoDocument documento() {
-        return new SaldoConsolidadoDocument("merchant-1_2026-12-13", "merchant-1", DATA,
+    private SaldoConsolidado documento() {
+        return new SaldoConsolidado("merchant-1_2026-12-13", "merchant-1", DATA,
                 new BigDecimal("100.00"), new BigDecimal("40.00"), new BigDecimal("60.00"),
                 Moeda.BRL, AGORA);
     }
@@ -37,7 +36,7 @@ class SaldoConsolidadoDocumentTest {
     @Test
     @DisplayName("the full constructor fills every field")
     void devePreencherTodosOsCampos() {
-        SaldoConsolidadoDocument doc = documento();
+        SaldoConsolidado doc = documento();
 
         assertThat(doc.getId()).isEqualTo("merchant-1_2026-12-13");
         assertThat(doc.getComercianteId()).isEqualTo("merchant-1");
@@ -52,7 +51,7 @@ class SaldoConsolidadoDocumentTest {
     @Test
     @DisplayName("the full constructor generates the id when it is null")
     void deveGerarIdQuandoNulo() {
-        SaldoConsolidadoDocument doc = new SaldoConsolidadoDocument(null, "merchant-1", DATA,
+        SaldoConsolidado doc = new SaldoConsolidado(null, "merchant-1", DATA,
                 BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, Moeda.BRL, AGORA);
 
         assertThat(doc.getId()).isEqualTo("merchant-1_2026-12-13");
@@ -61,20 +60,20 @@ class SaldoConsolidadoDocumentTest {
     @Test
     @DisplayName("gerarIdDocumento trims the merchant and rejects nulls")
     void deveGerarIdDeterministico() {
-        assertThat(SaldoConsolidadoDocument.gerarIdDocumento(" merchant-1 ", DATA))
+        assertThat(SaldoConsolidado.gerarIdDocumento(" merchant-1 ", DATA))
                 .isEqualTo("merchant-1_2026-12-13");
 
-        assertThatThrownBy(() -> SaldoConsolidadoDocument.gerarIdDocumento(null, DATA))
+        assertThatThrownBy(() -> SaldoConsolidado.gerarIdDocumento(null, DATA))
                 .isInstanceOf(IllegalArgumentException.class);
 
-        assertThatThrownBy(() -> SaldoConsolidadoDocument.gerarIdDocumento("merchant-1", null))
+        assertThatThrownBy(() -> SaldoConsolidado.gerarIdDocumento("merchant-1", null))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     @DisplayName("the no-arg constructor and setters support the SDK round trip")
     void deveSuportarConstrutorVazioESetters() {
-        SaldoConsolidadoDocument doc = new SaldoConsolidadoDocument();
+        SaldoConsolidado doc = new SaldoConsolidado();
 
         doc.setId("merchant-2_2026-12-14");
         doc.setComercianteId("merchant-2");
@@ -124,7 +123,7 @@ class SaldoConsolidadoDocumentTest {
                 }
                 """;
 
-        SaldoConsolidadoDocument doc = objectMapper().readValue(json, SaldoConsolidadoDocument.class);
+        SaldoConsolidado doc = objectMapper().readValue(json, SaldoConsolidado.class);
 
         assertThat(doc.getId()).isEqualTo("merchant-2_2026-12-14");
         assertThat(doc.getComercianteId()).isEqualTo("merchant-2");

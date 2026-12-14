@@ -1,10 +1,9 @@
 package com.gec.carrefour.service;
 
 import com.gec.carrefour.domain.Moeda;
-import com.gec.carrefour.domain.SaldoConsolidado;
 import com.gec.carrefour.domain.TipoLancamento;
 import com.gec.carrefour.dtos.SaldoConsolidadoResponse;
-import com.gec.carrefour.repository.SaldoConsolidadoDocument;
+import com.gec.carrefour.domain.SaldoConsolidado;
 import com.gec.carrefour.repository.SaldoConsolidadoRepository;
 import org.slf4j.Logger;
 import org.springframework.stereotype.Service;
@@ -59,9 +58,9 @@ public class SaldoConsolidadoService {
     ) {
         log.info("Consultando saldo consolidado diário via Point Read. ComercianteId: {}, Data: {}", comercianteId, data);
 
-        String id = SaldoConsolidadoDocument.gerarIdDocumento(comercianteId, data);
+        String id = SaldoConsolidado.gerarIdDocumento(comercianteId, data);
 
-        Optional<SaldoConsolidadoDocument> saldoOpt = saldoRepository.findByIdAndComercianteId(id, comercianteId);
+        Optional<SaldoConsolidado> saldoOpt = saldoRepository.findByIdAndComercianteId(id, comercianteId);
 
         if (saldoOpt.isEmpty()) {
             log.info("Nenhum saldo encontrado para comercianteId: {} na data: {}. Retornando saldo zerado.", comercianteId, data);
@@ -102,11 +101,11 @@ public class SaldoConsolidadoService {
         log.info("Atualizando saldo consolidado assíncrono. ComercianteId: {}, Data: {}, Tipo: {}, Valor: {}",
                 comercianteId, dataConsolidacao, tipoLancamento, valor);
 
-        String id = SaldoConsolidadoDocument.gerarIdDocumento(comercianteId, dataConsolidacao);
+        String id = SaldoConsolidado.gerarIdDocumento(comercianteId, dataConsolidacao);
 
         // Busca o documento NoSQL existente ou inicializa um novo
-        SaldoConsolidadoDocument doc = saldoRepository.findByIdAndComercianteId(id, comercianteId)
-                .orElseGet(() -> new SaldoConsolidadoDocument(
+        SaldoConsolidado doc = saldoRepository.findByIdAndComercianteId(id, comercianteId)
+                .orElseGet(() -> new SaldoConsolidado(
                         id,
                         comercianteId,
                         dataConsolidacao,
@@ -117,41 +116,17 @@ public class SaldoConsolidadoService {
                         Instant.now()
                 ));
 
-        // Re-idrata a entidade de domínio para aplicar a regra de cálculo acumulativo com segurança
-        SaldoConsolidado saldoDominio = new SaldoConsolidado(
-                doc.getId(),
-                doc.getComercianteId(),
-                doc.getDataConsolidacao(),
-                doc.getTotalCreditos(),
-                doc.getTotalDebitos(),
-                doc.getSaldoFinal(),
-                doc.getMoeda(),
-                doc.getUltimaAtualizacao()
-        );
+        // Aplica a regra de negócio do cálculo acumulativo
+        doc.acumularOperacao(tipoLancamento, valor);
 
-        // Aplica a regra de negócio do domínio
-        saldoDominio.acumularOperacao(tipoLancamento, valor);
-
-        // Converte de volta para documento de infraestrutura e salva
-        SaldoConsolidadoDocument atualizado = new SaldoConsolidadoDocument(
-                saldoDominio.getId(),
-                saldoDominio.getComercianteId(),
-                saldoDominio.getDataConsolidacao(),
-                saldoDominio.getTotalCreditos(),
-                saldoDominio.getTotalDebitos(),
-                saldoDominio.getSaldoFinal(),
-                saldoDominio.getMoeda(),
-                saldoDominio.getUltimaAtualizacao()
-        );
-
-        SaldoConsolidadoDocument salvo = saldoRepository.save(atualizado);
+        SaldoConsolidado salvo = saldoRepository.save(doc);
         log.info("Saldo consolidado atualizado com sucesso no Cosmos DB. ComercianteId: {}, SaldoFinal: {}",
                 comercianteId, salvo.getSaldoFinal());
 
         return mapToResponse(salvo);
     }
 
-    private SaldoConsolidadoResponse mapToResponse(SaldoConsolidadoDocument doc) {
+    private SaldoConsolidadoResponse mapToResponse(SaldoConsolidado doc) {
         return new SaldoConsolidadoResponse(
                 doc.getComercianteId(),
                 doc.getDataConsolidacao(),

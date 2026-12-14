@@ -1,6 +1,7 @@
 package com.gec.carrefour.repository;
 
 import com.azure.cosmos.CosmosContainer;
+import com.gec.carrefour.domain.Lancamento;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Lazy;
@@ -79,7 +80,7 @@ class LancamentoRepositoryTest {
     void deveInserirDocumento() {
         Method metodo = metodo("save");
 
-        assertThat(metodo.getReturnType()).isEqualTo(LancamentoDocument.class);
-        assertThat(metodo.getParameterTypes()).containsExactly(LancamentoDocument.class);
+        assertThat(metodo.getReturnType()).isEqualTo(Lancamento.class);
+        assertThat(metodo.getParameterTypes()).containsExactly(Lancamento.class);
     }
 }

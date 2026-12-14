@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-13 — Remove the duplicated domain classes
+
+### Context
+
+`Lancamento` and `SaldoConsolidado` in `domain` held the same fields as `LancamentoDocument`
+and `SaldoConsolidadoDocument` in `repository`. The services converted one class into the
+other on each call, and each change had to be made in two places.
+
+### Changed
+
+- **`domain/Lancamento` and `domain/SaldoConsolidado` are deleted.** The document classes are
+  the only model now.
+- **The validation moved into `LancamentoService`.** A new private `validar` method applies the
+  same rules and the same error messages.
+- **`SaldoConsolidadoDocument` has `acumularOperacao`.** The method moved from `SaldoConsolidado`.
+  It adds the credits and debits, recalculates the final balance and updates the last update
+  time. A null total counts as zero.
+- **`SaldoConsolidadoService` does not convert the object any more.** It reads the document,
+  calls `acumularOperacao` on it, and saves it.
+
+### Verification
+
+- `./gradlew test --tests 'com.gec.carrefour.service.*' --tests 'com.gec.carrefour.repository.*' --tests 'com.gec.carrefour.controller.*'`
+  passed. The app was not started, and no live Cosmos DB was used.
+
 ## 2026-12-13 — Use the Cosmos SDK directly with SQL queries in the repositories
 
 ### Context

@@ -6,6 +6,7 @@ import com.azure.cosmos.models.CosmosQueryRequestOptions;
 import com.azure.cosmos.models.PartitionKey;
 import com.azure.cosmos.models.SqlParameter;
 import com.azure.cosmos.models.SqlQuerySpec;
+import com.gec.carrefour.domain.SaldoConsolidado;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Repository;
@@ -49,7 +50,7 @@ public class SaldoConsolidadoRepository {
      * @param document Documento a gravar.
      * @return O mesmo documento recebido.
      */
-    public SaldoConsolidadoDocument save(SaldoConsolidadoDocument document) {
+    public SaldoConsolidado save(SaldoConsolidado document) {
         Objects.requireNonNull(document, "document cannot be null");
         Objects.requireNonNull(document.getId(), "document.id cannot be null");
         final var partitionKey = new PartitionKey(
@@ -69,7 +70,7 @@ public class SaldoConsolidadoRepository {
      * @param comercianteId Identificador do comerciante (Partition Key).
      * @return Optional contendo o documento do saldo consolidado diário se existente.
      */
-    public Optional<SaldoConsolidadoDocument> findByIdAndComercianteId(String id, String comercianteId) {
+    public Optional<SaldoConsolidado> findByIdAndComercianteId(String id, String comercianteId) {
         Objects.requireNonNull(id, "id cannot be null");
         Objects.requireNonNull(comercianteId, "comercianteId cannot be null");
 
@@ -79,7 +80,7 @@ public class SaldoConsolidadoRepository {
         ));
         final var options = new CosmosQueryRequestOptions().setPartitionKey(new PartitionKey(comercianteId));
 
-        for (SaldoConsolidadoDocument document : container.queryItems(spec, options, SaldoConsolidadoDocument.class)) {
+        for (SaldoConsolidado document : container.queryItems(spec, options, SaldoConsolidado.class)) {
             return Optional.of(document);
         }
         return Optional.empty();

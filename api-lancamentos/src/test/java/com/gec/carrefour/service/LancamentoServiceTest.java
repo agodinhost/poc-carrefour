@@ -8,7 +8,7 @@ import com.gec.carrefour.dtos.LancamentoRequest;
 import com.gec.carrefour.dtos.LancamentoResponse;
 import com.gec.carrefour.dtos.RegistroLancamentoResult;
 import com.gec.carrefour.exceptions.RecursoNaoEncontradoException;
-import com.gec.carrefour.repository.LancamentoDocument;
+import com.gec.carrefour.domain.Lancamento;
 import com.gec.carrefour.repository.LancamentoRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -54,15 +54,15 @@ class LancamentoServiceTest {
                 new BigDecimal("100.50"), Moeda.BRL, "venda");
     }
 
-    private LancamentoDocument documento(String id, String comercianteId, String descricao) {
-        return new LancamentoDocument(id, comercianteId, TipoLancamento.CREDITO,
+    private Lancamento documento(String id, String comercianteId, String descricao) {
+        return new Lancamento(id, comercianteId, TipoLancamento.CREDITO,
                 new BigDecimal("100.50"), Moeda.BRL, descricao, DATA);
     }
 
     @Test
     @DisplayName("registrarLancamento saves a new document and flags a new transaction")
     void deveRegistrarNovoLancamento() {
-        when(lancamentoRepository.save(any(LancamentoDocument.class)))
+        when(lancamentoRepository.save(any(Lancamento.class)))
                 .thenAnswer(inv -> inv.getArgument(0));
 
         RegistroLancamentoResult result = service.registrarLancamento(request(), "idem-1");
@@ -79,9 +79,9 @@ class LancamentoServiceTest {
         assertThat(response.descricao()).isEqualTo("venda");
         assertThat(response.dataHoraLancamento()).isNotNull();
 
-        ArgumentCaptor<LancamentoDocument> captor = ArgumentCaptor.forClass(LancamentoDocument.class);
+        ArgumentCaptor<Lancamento> captor = ArgumentCaptor.forClass(Lancamento.class);
         verify(lancamentoRepository).save(captor.capture());
-        LancamentoDocument salvo = captor.getValue();
+        Lancamento salvo = captor.getValue();
         assertThat(salvo.getId()).isEqualTo("idem-1");
         assertThat(salvo.getComercianteId()).isEqualTo("merchant-1");
         assertThat(salvo.getTipoLancamento()).isEqualTo(TipoLancamento.CREDITO);
@@ -96,9 +96,9 @@ class LancamentoServiceTest {
     void deveRecuperarLancamentoExistenteViaConflito409() {
         CosmosException excecao = mock(CosmosException.class);
         when(excecao.getStatusCode()).thenReturn(409);
-        when(lancamentoRepository.save(any(LancamentoDocument.class))).thenThrow(excecao);
+        when(lancamentoRepository.save(any(Lancamento.class))).thenThrow(excecao);
 
-        LancamentoDocument existente = documento("idem-1", "merchant-1", "venda original");
+        Lancamento existente = documento("idem-1", "merchant-1", "venda original");
         when(lancamentoRepository.findByIdAndComercianteId("idem-1", "merchant-1"))
                 .thenReturn(Optional.of(existente));
 
@@ -114,7 +114,7 @@ class LancamentoServiceTest {
     void deveLancarRecursoNaoEncontradoApos409() {
         CosmosException excecao = mock(CosmosException.class);
         when(excecao.getStatusCode()).thenReturn(409);
-        when(lancamentoRepository.save(any(LancamentoDocument.class))).thenThrow(excecao);
+        when(lancamentoRepository.save(any(Lancamento.class))).thenThrow(excecao);
         when(lancamentoRepository.findByIdAndComercianteId("idem-1", "merchant-1"))
                 .thenReturn(Optional.empty());
 
@@ -127,7 +127,7 @@ class LancamentoServiceTest {
     void deveRepassarOutrosErrosDeCosmos() {
         CosmosException excecao = mock(CosmosException.class);
         when(excecao.getStatusCode()).thenReturn(500);
-        when(lancamentoRepository.save(any(LancamentoDocument.class))).thenThrow(excecao);
+        when(lancamentoRepository.save(any(Lancamento.class))).thenThrow(excecao);
 
         assertThatThrownBy(() -> service.registrarLancamento(request(), "idem-1"))
                 .isInstanceOf(CosmosException.class);
@@ -141,10 +141,10 @@ class LancamentoServiceTest {
         LocalDate inicio = LocalDate.of(2026, 12, 1);
         LocalDate fim = LocalDate.of(2026, 12, 31);
 
-        List<LancamentoDocument> conteudo = List.of(
+        List<Lancamento> conteudo = List.of(
                 documento("idem-1", "merchant-1", "primeiro"),
                 documento("idem-2", "merchant-1", "segundo"));
-        org.springframework.data.domain.Page<LancamentoDocument> page =
+        org.springframework.data.domain.Page<Lancamento> page =
                 new org.springframework.data.domain.PageImpl<>(conteudo,
                         org.springframework.data.domain.PageRequest.of(0, 20), 2);
 
@@ -173,7 +173,7 @@ class LancamentoServiceTest {
     void deveConstruirJanelaDeDatasCorreta() {
         LocalDate inicio = LocalDate.of(2026, 12, 1);
         LocalDate fim = LocalDate.of(2026, 12, 31);
-        org.springframework.data.domain.Page<LancamentoDocument> vazio =
+        org.springframework.data.domain.Page<Lancamento> vazio =
                 new org.springframework.data.domain.PageImpl<>(List.of(), org.springframework.data.domain.PageRequest.of(0, 20), 0);
         when(lancamentoRepository.findByComercianteIdAndDataHoraLancamentoBetween(
                 any(), any(Instant.class), any(Instant.class), any()))

@@ -4,7 +4,7 @@ import com.gec.carrefour.domain.Moeda;
 
 import com.gec.carrefour.domain.TipoLancamento;
 import com.gec.carrefour.dtos.SaldoConsolidadoResponse;
-import com.gec.carrefour.repository.SaldoConsolidadoDocument;
+import com.gec.carrefour.domain.SaldoConsolidado;
 import com.gec.carrefour.repository.SaldoConsolidadoRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -40,8 +40,8 @@ class SaldoConsolidadoServiceTest {
 
     private static final LocalDate DATA = LocalDate.of(2026, 12, 13);
 
-    private SaldoConsolidadoDocument documento(String id) {
-        return new SaldoConsolidadoDocument(id, "merchant-1", DATA,
+    private SaldoConsolidado documento(String id) {
+        return new SaldoConsolidado(id, "merchant-1", DATA,
                 new BigDecimal("100.00"), new BigDecimal("40.00"),
                 new BigDecimal("60.00"), Moeda.BRL, Instant.parse("2026-12-13T12:00:00Z"));
     }
@@ -84,12 +84,12 @@ class SaldoConsolidadoServiceTest {
     @Test
     @DisplayName("atualizarSaldoAssincrono creates a new balance and accumulates operations")
     void deveAtualizarSaldoAssincronoNovo() {
-        AtomicReference<SaldoConsolidadoDocument> salvo = new AtomicReference<>();
+        AtomicReference<SaldoConsolidado> salvo = new AtomicReference<>();
         when(saldoRepository.findByIdAndComercianteId(any(), any()))
                 .thenAnswer(inv -> Optional.ofNullable(salvo.get()));
-        when(saldoRepository.save(any(SaldoConsolidadoDocument.class)))
+        when(saldoRepository.save(any(SaldoConsolidado.class)))
                 .thenAnswer(inv -> {
-                    SaldoConsolidadoDocument doc = inv.getArgument(0);
+                    SaldoConsolidado doc = inv.getArgument(0);
                     salvo.set(doc);
                     return doc;
                 });
@@ -111,12 +111,12 @@ class SaldoConsolidadoServiceTest {
     @Test
     @DisplayName("atualizarSaldoAssincrono accumulates on an existing document")
     void deveAcumularSobreDocumentoExistente() {
-        AtomicReference<SaldoConsolidadoDocument> salvo = new AtomicReference<>(documento("merchant-1_2026-12-13"));
+        AtomicReference<SaldoConsolidado> salvo = new AtomicReference<>(documento("merchant-1_2026-12-13"));
         when(saldoRepository.findByIdAndComercianteId(any(), any()))
                 .thenAnswer(inv -> Optional.ofNullable(salvo.get()));
-        when(saldoRepository.save(any(SaldoConsolidadoDocument.class)))
+        when(saldoRepository.save(any(SaldoConsolidado.class)))
                 .thenAnswer(inv -> {
-                    SaldoConsolidadoDocument doc = inv.getArgument(0);
+                    SaldoConsolidado doc = inv.getArgument(0);
                     salvo.set(doc);
                     return doc;
                 });
@@ -131,6 +131,6 @@ class SaldoConsolidadoServiceTest {
         assertThat(segunda.totalCreditos()).isEqualByComparingTo("110.00");
         assertThat(segunda.totalDebitos()).isEqualByComparingTo("45.00");
         assertThat(segunda.saldoFinal()).isEqualByComparingTo("65.00");
-        verify(saldoRepository, atLeastOnce()).save(any(SaldoConsolidadoDocument.class));
+        verify(saldoRepository, atLeastOnce()).save(any(SaldoConsolidado.class));
     }
 }

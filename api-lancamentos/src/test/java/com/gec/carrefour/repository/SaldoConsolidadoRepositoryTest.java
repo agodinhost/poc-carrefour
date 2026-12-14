@@ -1,6 +1,7 @@
 package com.gec.carrefour.repository;
 
 import com.azure.cosmos.CosmosContainer;
+import com.gec.carrefour.domain.SaldoConsolidado;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Lazy;
@@ -53,7 +54,7 @@ class SaldoConsolidadoRepositoryTest {
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("Method not found: save"));
 
-        assertThat(metodo.getReturnType()).isEqualTo(SaldoConsolidadoDocument.class);
-        assertThat(metodo.getParameterTypes()).containsExactly(SaldoConsolidadoDocument.class);
+        assertThat(metodo.getReturnType()).isEqualTo(SaldoConsolidado.class);
+        assertThat(metodo.getParameterTypes()).containsExactly(SaldoConsolidado.class);
     }
 }

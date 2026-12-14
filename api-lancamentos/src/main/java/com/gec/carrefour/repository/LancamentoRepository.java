@@ -6,6 +6,7 @@ import com.azure.cosmos.models.CosmosQueryRequestOptions;
 import com.azure.cosmos.models.PartitionKey;
 import com.azure.cosmos.models.SqlParameter;
 import com.azure.cosmos.models.SqlQuerySpec;
+import com.gec.carrefour.domain.Lancamento;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
@@ -28,7 +29,7 @@ import java.util.Optional;
  * SQL do Cosmos DB (SELECT) e as gravações são chamadas do SDK (createItem).
  * </p>
  * <ul>
- *   <li>{@link #save(LancamentoDocument)} insere o documento. Uma Idempotency-Key repetida gera
+ *   <li>{@link #save(Lancamento)} insere o documento. Uma Idempotency-Key repetida gera
  *       {@link com.azure.cosmos.CosmosException} com status HTTP 409.</li>
  *   <li>{@link #findByIdAndComercianteId(String, String)} é a busca de recuperação do fallback idempotente.</li>
  *   <li>{@link #findByComercianteIdAndDataHoraLancamentoBetween} consulta o extrato paginado do Hot Tier.</li>
@@ -90,7 +91,7 @@ public class LancamentoRepository {
      * @param document Documento a inserir.
      * @return O mesmo documento recebido.
      */
-    public LancamentoDocument save(LancamentoDocument document) {
+    public Lancamento save(Lancamento document) {
         Objects.requireNonNull(document, "document cannot be null");
         Objects.requireNonNull(document.getId(), "document.id cannot be null");
         final var partitionKey = new PartitionKey(
@@ -110,7 +111,7 @@ public class LancamentoRepository {
      * @param comercianteId Identificador do comerciante (Partition Key).
      * @return Optional contendo o documento de lançamento se existente.
      */
-    public Optional<LancamentoDocument> findByIdAndComercianteId(String id, String comercianteId) {
+    public Optional<Lancamento> findByIdAndComercianteId(String id, String comercianteId) {
         Objects.requireNonNull(id, "id cannot be null");
         Objects.requireNonNull(comercianteId, "comercianteId cannot be null");
 
@@ -120,7 +121,7 @@ public class LancamentoRepository {
         ));
         final var options = new CosmosQueryRequestOptions().setPartitionKey(new PartitionKey(comercianteId));
 
-        for (LancamentoDocument document : container.queryItems(spec, options, LancamentoDocument.class)) {
+        for (Lancamento document : container.queryItems(spec, options, Lancamento.class)) {
             return Optional.of(document);
         }
         return Optional.empty();
@@ -135,7 +136,7 @@ public class LancamentoRepository {
      * @param pageable      Configuração de paginação Spring Data.
      * @return Página contendo a lista de documentos de lançamento.
      */
-    public Page<LancamentoDocument> findByComercianteIdAndDataHoraLancamentoBetween(
+    public Page<Lancamento> findByComercianteIdAndDataHoraLancamentoBetween(
             String comercianteId,
             Instant inicio,
             Instant fim,
@@ -164,8 +165,8 @@ public class LancamentoRepository {
                 parameters
         );
 
-        final var conteudo = new java.util.ArrayList<LancamentoDocument>();
-        for (LancamentoDocument document : container.queryItems(pageSpec, options, LancamentoDocument.class)) {
+        final var conteudo = new java.util.ArrayList<Lancamento>();
+        for (Lancamento document : container.queryItems(pageSpec, options, Lancamento.class)) {
             conteudo.add(document);
         }
 
