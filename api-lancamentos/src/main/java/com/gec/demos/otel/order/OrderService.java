@@ -1,8 +1,8 @@
-package com.gec.otel.order;
+package com.gec.demos.otel.order;
 
-import com.gec.otel.inventory.InventoryClient;
-import com.gec.otel.inventory.InventoryResponse;
-import com.gec.otel.CorrelationIdFilter;
+import com.gec.demos.otel.inventory.InventoryClient;
+import com.gec.demos.otel.inventory.InventoryResponse;
+import com.gec.carrefour.config.CorrelationIdFilter;
 import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanContext;

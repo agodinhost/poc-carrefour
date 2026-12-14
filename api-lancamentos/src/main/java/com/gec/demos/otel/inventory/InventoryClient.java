@@ -1,4 +1,4 @@
-package com.gec.otel.inventory;
+package com.gec.demos.otel.inventory;
 
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;

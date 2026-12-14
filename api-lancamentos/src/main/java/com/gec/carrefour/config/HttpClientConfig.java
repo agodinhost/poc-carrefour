@@ -1,4 +1,4 @@
-package com.gec.otel;
+package com.gec.carrefour.config;
 
 import org.slf4j.MDC;
 import org.springframework.boot.web.client.RestTemplateBuilder;

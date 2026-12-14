@@ -1,4 +1,4 @@
-package com.gec.otel.order;
+package com.gec.demos.otel.order;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

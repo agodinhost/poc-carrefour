@@ -1,4 +1,4 @@
-package com.gec.appconfig;
+package com.gec.demos.appconfig;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;

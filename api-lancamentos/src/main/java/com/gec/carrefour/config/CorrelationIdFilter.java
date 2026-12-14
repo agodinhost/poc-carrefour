@@ -1,4 +1,4 @@
-package com.gec.otel;
+package com.gec.carrefour.config;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

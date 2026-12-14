@@ -1,4 +1,4 @@
-package com.gec.otel;
+package com.gec.demos.otel;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

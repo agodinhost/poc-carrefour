@@ -1,4 +1,4 @@
-package com.gec.appconfig;
+package com.gec.demos.appconfig;
 
 import java.util.List;
 

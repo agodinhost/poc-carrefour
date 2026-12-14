@@ -295,7 +295,7 @@ the application.
 | File | Change |
 | --- | --- |
 | `src/main/resources/application.yml` | `spring.config.import: optional:file:.env[.properties]` plus comments |
-| `src/test/java/com/gec/otel/TracingIntegrationTest.java` | enables the OTel SDK for the test context (`otel.sdk.disabled=false`) |
+| `src/test/java/com/gec/demos/otel/TracingIntegrationTest.java` | enables the OTel SDK for the test context (`otel.sdk.disabled=false`) |
 | `.env` | removed quoting around values; commented out the empty generic connection string (local, gitignored) |
 | `.env.example` | documented plain values (no quotes), `.env` being loaded automatically, and why the generic connection string must stay commented out when unused |
 

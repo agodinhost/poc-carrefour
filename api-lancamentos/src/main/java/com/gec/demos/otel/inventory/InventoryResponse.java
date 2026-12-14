@@ -1,4 +1,4 @@
-package com.gec.otel.inventory;
+package com.gec.demos.otel.inventory;
 
 public record InventoryResponse(
         String itemId,

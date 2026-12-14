@@ -1,4 +1,4 @@
-package com.gec.otel.order;
+package com.gec.demos.otel.order;
 
 public record OrderResponse(
         String orderId,

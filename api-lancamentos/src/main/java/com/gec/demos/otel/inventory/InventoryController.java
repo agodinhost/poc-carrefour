@@ -1,4 +1,4 @@
-package com.gec.otel.inventory;
+package com.gec.demos.otel.inventory;
 
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanContext;
