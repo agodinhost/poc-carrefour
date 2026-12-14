@@ -4,6 +4,11 @@
 # Requires an authenticated Azure CLI session (az login).
 # ---------------------------------------------------------------------------
 source "$(dirname "$0")/azure-commons.sh"
+case "${ENVIRONMENT}" in
+    dev|hml)
+        warn "key vault not used in environment '$ENVIRONMENT'." >&2
+        ;;
+esac
 az_preconditions
 rg_create
 
