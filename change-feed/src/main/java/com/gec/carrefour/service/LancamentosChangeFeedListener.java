@@ -5,9 +5,12 @@ import com.azure.cosmos.ChangeFeedProcessorBuilder;
 import com.azure.cosmos.CosmosAsyncClient;
 import com.azure.cosmos.CosmosException;
 import com.azure.cosmos.models.ChangeFeedProcessorOptions;
+import com.azure.messaging.servicebus.ServiceBusMessage;
+import com.azure.messaging.servicebus.ServiceBusSenderClient;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gec.carrefour.config.CosmosDbConfig;
+import com.gec.carrefour.config.ServiceBusConfig;
 import com.gec.commons.domain.Lancamento;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.ObjectProvider;
@@ -27,7 +30,7 @@ import static com.gec.commons.XLog.getInstanceId;
 
 /**
  * <p>Leitor do Change Feed do container 'Lancamentos' do Azure Cosmos DB.
- * <p>Este componente apenas registra em log cada documento novo ou alterado. Não grava nada.
+ * <p>Este componente registra em log cada documento novo ou alterado e o publica no tópico do Service Bus.
  * <p><p>Funcionamento:
  *     <ol>o processador guarda o progresso de leitura no container de leases ('Lancamentos-leases');</ol>
  *     <ol>várias instâncias da aplicação dividem as partições automaticamente pelos leases;</ol>
@@ -47,6 +50,8 @@ public class LancamentosChangeFeedListener {
     private final Logger log;
     private final CosmosDbConfig config;
     private final ObjectProvider<CosmosAsyncClient> clientProvider;
+    private final ObjectProvider<ServiceBusSenderClient> senderProvider;
+    private final ServiceBusConfig serviceBusConfig;
     private final ObjectMapper objectMapper;
     private final boolean enabled;
 
@@ -61,6 +66,8 @@ public class LancamentosChangeFeedListener {
     public LancamentosChangeFeedListener(
             CosmosDbConfig config,
             ObjectProvider<CosmosAsyncClient> clientProvider,
+            ObjectProvider<ServiceBusSenderClient> senderProvider,
+            ServiceBusConfig serviceBusConfig,
             ObjectMapper objectMapper,
             @Value("${cosmosdb.change-feed.enabled:true}") boolean enabled
     ) {
@@ -68,6 +75,8 @@ public class LancamentosChangeFeedListener {
         this.log = createLogger(LancamentosChangeFeedListener.class);
         this.config = Objects.requireNonNull(config, "config cannot be null");
         this.clientProvider = Objects.requireNonNull(clientProvider, "clientProvider cannot be null");
+        this.senderProvider = Objects.requireNonNull(senderProvider, "senderProvider cannot be null");
+        this.serviceBusConfig = Objects.requireNonNull(serviceBusConfig, "serviceBusConfig cannot be null");
         this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper cannot be null");
         this.enabled = enabled;
         this.hostName = buildHostName(config.lancamentos.hostname);
@@ -146,9 +155,35 @@ public class LancamentosChangeFeedListener {
                         item.getMoeda(),
                         item.getDataHoraLancamento(),
                         item.getDescricao());
+                publish(item, node);
             } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException e) {
                 log.warn("#{}, change feed: não foi possível ler o documento: {}", instanceId, node, e);
             }
+        }
+    }
+
+    /**
+     * Publica o documento alterado no tópico do Service Bus. O worker recebe este evento na
+     * subscription dele. Uma falha aqui fica no log e não interrompe o change feed.
+     *
+     * @param item documento lido do change feed.
+     * @param node JSON original do documento.
+     */
+    private void publish(Lancamento item, JsonNode node) {
+        if (!serviceBusConfig.enabled || !serviceBusConfig.isConfigured()) {
+            return;
+        }
+        try {
+            final var sender = senderProvider.getObject();
+            final var message = new ServiceBusMessage(objectMapper.writeValueAsString(node))
+                    .setMessageId(item.getId())
+                    .setSubject("lancamento-alterado");
+            sender.sendMessage(message);
+            log.info("#{}, change feed: evento publicado no tópico {}, id={}",
+                    instanceId, serviceBusConfig.topic, item.getId());
+        } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException e) {
+            log.error("#{}, change feed: falha ao publicar o evento do id={}: {}",
+                    instanceId, item.getId(), e.getMessage(), e);
         }
     }
 

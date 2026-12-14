@@ -6,3 +6,6 @@ include 'commons'
 // Applications.
 include 'api-lancamentos'
 include 'change-feed'
+
+// Azure Function that listens to the change-feed events.
+include 'worker'

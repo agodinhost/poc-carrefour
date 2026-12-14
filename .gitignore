@@ -12,5 +12,6 @@ build/
 
 # Local secrets
 .env
+worker/local.settings.json
 
 *.log

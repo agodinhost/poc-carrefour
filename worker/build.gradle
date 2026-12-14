@@ -1,0 +1,45 @@
+// Azure Function: listens to the 'lancamentos' Service Bus topic and logs each message.
+plugins {
+    id 'java'
+    id 'com.microsoft.azure.azurefunctions' version '1.17.0'
+}
+
+group = project.groupId
+version = project.version
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+dependencies {
+    // Shared library (package com.gec.commons).
+    implementation project(':commons')
+
+    // Azure Functions annotations (FunctionName, ServiceBusTopicTrigger, ...).
+    implementation 'com.microsoft.azure.functions:azure-functions-java-library:3.1.0'
+}
+
+azurefunctions {
+    // Only used by the 'azureFunctionsPackage' and 'azureFunctionsDeploy' tasks.
+    resourceGroup = 'poc-carrefour-rg-dev'
+    appName = 'poc-carrefour-worker'
+    pricingTier = 'Consumption'
+    region = 'brazilsouth'
+    runtime {
+        os = 'linux'
+        javaVersion = '21'
+    }
+    appSettings {
+        // The connection string is read from the Function App settings, not from this file.
+        SERVICEBUS_TOPIC = 'lancamentos'
+        SERVICEBUS_WORKER_SUBSCRIPTION = 'worker-sub'
+    }
+    localDebug = 'false'
+}
+
+// The Gradle build of this module compiles the function and packages it with the plugin.
+// Run it locally with the Azure Functions Core Tools:  func start  (inside worker/).
