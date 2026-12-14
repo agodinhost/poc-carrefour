@@ -1,9 +1,6 @@
 package com.gec.carrefour.config;
 
 import com.azure.messaging.servicebus.ServiceBusClientBuilder;
-import com.azure.messaging.servicebus.ServiceBusErrorContext;
-import com.azure.messaging.servicebus.ServiceBusProcessorClient;
-import com.azure.messaging.servicebus.ServiceBusReceivedMessageContext;
 import com.azure.messaging.servicebus.ServiceBusSenderClient;
 import com.azure.messaging.servicebus.administration.ServiceBusAdministrationClient;
 import com.azure.messaging.servicebus.administration.ServiceBusAdministrationClientBuilder;
@@ -25,7 +22,7 @@ import static com.gec.commons.XLog.getInstanceId;
  *     <ol>infraestrutura cria namespace/topic/subscription.</ol>
  *     <ol>aplicação apenas usa.</ol>
  * <p><p>local:
- *     <ol>aplicação cria topic/subscription se necessário.</ol>
+ *     <ol>aplicação cria topic se necessário.</ol>
  */
 @Configuration(proxyBeanMethods = false)
 public class ServiceBusBeans {
@@ -64,30 +61,7 @@ public class ServiceBusBeans {
     }
 
     /**
-     * Processor of the configured topic/subscription. It receives the messages of this application.
-     * The processor is not started here: {@link ServiceBusBootstrap} starts and stops it.
-     */
-    @Bean("serviceBusProcessor")
-    @Lazy
-    public ServiceBusProcessorClient serviceBusProcessor() {
-        final var topic = config.topic;
-        final var subscription = config.subscription;
-        log.debug("#{}, getting service bus processor for {}/{} ...", instanceId, topic, subscription);
-        final var processor = new ServiceBusClientBuilder()
-                .connectionString(config.connectionString)
-                .processor()
-                .topicName(topic)
-                .subscriptionName(subscription)
-                .maxConcurrentCalls(config.maxConcurrentCalls)
-                .processMessage(this::onMessage)
-                .processError(this::onError)
-                .buildProcessorClient();
-        log.debug("#{}, service bus processor for {}/{} resolved.", instanceId, topic, subscription);
-        return processor;
-    }
-
-    /**
-     * Administration client, used to create topic/subscription in the local profile.
+     * Administration client, used to create the topic in the local profile.
      */
     @Bean("serviceBusAdministrationClient")
     @Lazy
@@ -98,31 +72,5 @@ public class ServiceBusBeans {
                 .buildClient();
         log.debug("#{}, service bus administration client reference resolved.", instanceId);
         return client;
-    }
-
-    /**
-     * Logs the received message and completes it.
-     */
-    private void onMessage(ServiceBusReceivedMessageContext context) {
-        final var message = context.getMessage();
-        log.info(
-                "#{}, message received: id={}, subject={}, body={}",
-                instanceId,
-                message.getMessageId(),
-                message.getSubject(),
-                message.getBody().toString()
-        );
-    }
-
-    /**
-     * Logs the error and keeps the processor running.
-     */
-    private void onError(ServiceBusErrorContext context) {
-        log.error(
-                "#{}, message error: entity={}, error={}",
-                instanceId,
-                context.getEntityPath(),
-                context.getException() == null ? "unknown" : context.getException().getMessage()
-        );
     }
 }

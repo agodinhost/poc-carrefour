@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
-    <springProperty scope="context" name="appName" source="spring.application.name" defaultValue="poc-carrefour"/>
+    <springProperty scope="context" name="appName" source="spring.application.name" defaultValue="change-feed"/>
     <!-- Active Spring profile, so a log line says which environment produced it. -->
     <springProperty scope="context" name="env" source="spring.profiles.active" defaultValue="default"/>
 
@@ -11,7 +11,7 @@
     <springProfile name="local">
         <appender name="TEXT" class="ch.qos.logback.core.ConsoleAppender">
             <encoder>
-                <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} [correlationId=%X{correlationId}] - %msg%n</pattern>
+                <pattern>%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} [correlationId=%X{correlationId}] - %msg%n</pattern>
             </encoder>
         </appender>
 
@@ -22,8 +22,8 @@
 
     <!--
       dev, hml and prd: one JSON object per line. The OpenTelemetry Logback instrumentation puts
-      the active span's trace_id / span_id / trace_flags into the MDC, and CorrelationIdFilter
-      adds correlationId, so includeMdc=true is what makes every log line traceable.
+      the active span's trace_id / span_id / trace_flags into the MDC, so includeMdc=true is what
+      makes every log line traceable.
     -->
     <springProfile name="!local">
         <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">

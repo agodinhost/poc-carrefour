@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PreDestroy;
 import java.util.Objects;
 
 import static com.gec.commons.XLog.createLogger;
@@ -77,18 +77,8 @@ public class CosmosDbBootstrap {
         database.createContainerIfNotExists(defsLancamentos);
         log.info("CosmosDb Container '{}' created.", config.lancamentos.container);
 
-        log.info("creating CosmosDb Container '{}' ... ", config.saldosDiarios.container);
-        final var defsSaldosDiarios = containerDefaults(
-                config.saldosDiarios.container,
-                config.saldosDiarios.partition,
-                config.saldosDiarios.ttl
-        );
-        database.createContainerIfNotExists(defsSaldosDiarios);
-        log.info("CosmosDb Container '{}' created.", config.saldosDiarios.container);
-
-        /* Containers de leases do Change Feed: chave de partição '/id' e sem TTL. */
+        /* Container de leases do Change Feed: chave de partição '/id' e sem TTL. */
         createLeasesContainer(database, config.lancamentos.leases);
-        createLeasesContainer(database, config.saldosDiarios.leases);
     }
 
     private void createLeasesContainer(

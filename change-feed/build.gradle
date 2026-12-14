@@ -29,9 +29,9 @@ dependencies {
     // Shared library (package com.gec.commons).
     implementation project(':commons')
 
+    // Kept for the HTTP port and the actuator health endpoint (the process must stay alive).
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    //implementation 'org.springframework.boot:spring-boot-starter-security'
 
     // appconfig - Loads configuration from Azure App Configuration as a Spring ConfigData import.
     implementation 'com.azure.spring:spring-cloud-azure-starter-appconfiguration-config'
@@ -41,8 +41,6 @@ dependencies {
 
     // Cosmos DB, SDK v4 ATUAL.
     implementation 'com.azure:azure-cosmos'
-    // Spring Data Cosmos (usa o SDK).
-    implementation 'com.azure.spring:spring-cloud-azure-starter-data-cosmos'
 
     // Azure Service Bus, SDK v7.
     implementation 'com.azure:azure-messaging-servicebus'
@@ -50,16 +48,7 @@ dependencies {
     // Structured JSON logs.
     implementation 'net.logstash.logback:logstash-logback-encoder:8.1'
 
-    // OpenAPI 3 docs and Swagger UI. 2.10.x is built for Spring Boot 3.5.x.
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.10.0'
-
-    // Jackson json annotation support library.
-    implementation 'com.fasterxml.jackson.core:jackson-annotations:2.18.3' // API -> shared
-
-    // Jackson json core e databind support libraries.
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.3'             // API -> shared
-    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.3'  // API -> shared
-    implementation 'com.fasterxml.jackson.module:jackson-module-blackbird:2.18.3'   // API -> shared
+    // Jackson comes from the 'commons' module (api dependencies).
 
     // RFC 7807 / Problem Details.
     // DEPRECATED: spring now has -> org.springframework.http.ProblemDetail

@@ -6,6 +6,11 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 import static com.gec.commons.XLog.createLogger;
 import static com.gec.commons.XLog.getInstanceId;
 
+/**
+ * <p>Azure Cosmos DB configuration.
+ * <p>Only the 'Lancamentos' container is used: the change feed reads it and the leases container
+ * keeps the read position.
+ */
 @ConfigurationProperties(prefix = "cosmosdb")
 public class CosmosDbConfig {
 
@@ -16,8 +21,10 @@ public class CosmosDbConfig {
     public final int autoscaleMaxThroughput;
     public final boolean createIfNotExists;
     public final ContainerConfig lancamentos;
-    public final ContainerConfig saldosDiarios;
 
+    /**
+     * <p>DI Constructor.</p>
+     */
     public CosmosDbConfig(
             @DefaultValue("API-Lancamentos")
             String database,
@@ -35,13 +42,11 @@ public class CosmosDbConfig {
         this.autoscaleMaxThroughput = autoscaleMaxThroughput;
         this.createIfNotExists = createIfNotExists;
         this.lancamentos = containers.lancamentos;
-        this.saldosDiarios = containers.saldosDiarios;
 
         this.instanceId = getInstanceId(CosmosDbConfig.class);
         final var log = createLogger(CosmosDbConfig.class);
         log.debug("#{}, === begin", instanceId);
         log.info("#{}, database={}", instanceId, database);
-        log.info("#{}, key={}", instanceId, key);
         log.info("#{}, endpoint={}", instanceId, endpoint);
         log.info("#{}, autoscaleMaxThroughput={}", instanceId, autoscaleMaxThroughput);
         log.info("#{}, createIfNotExists={}", instanceId, createIfNotExists);
@@ -50,24 +55,16 @@ public class CosmosDbConfig {
         log.info("#{}, lancamentos.ttl={}", instanceId, lancamentos.ttl);
         log.info("#{}, lancamentos.leases={}", instanceId, lancamentos.leases);
         log.info("#{}, lancamentos.hostname={}", instanceId, lancamentos.hostname);
-        log.info("#{}, saldosDiarios.container={}", instanceId, saldosDiarios.container);
-        log.info("#{}, saldosDiarios.partition={}", instanceId, saldosDiarios.partition);
-        log.info("#{}, saldosDiarios.ttl={}", instanceId, saldosDiarios.ttl);
-        log.info("#{}, saldosDiarios.leases={}", instanceId, saldosDiarios.leases);
-        log.info("#{}, saldosDiarios.hostname={}", instanceId, saldosDiarios.hostname);
         log.debug("#{}, === end", instanceId);
     }
 
     public static class Containers {
         public final ContainerConfig lancamentos;
-        public final ContainerConfig saldosDiarios;
 
         public Containers(
-                ContainerConfig lancamentos,
-                ContainerConfig saldosDiarios
+                ContainerConfig lancamentos
         ) {
             this.lancamentos = lancamentos;
-            this.saldosDiarios = saldosDiarios;
         }
     }
 

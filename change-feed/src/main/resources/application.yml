@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------------------------------------
 spring:
   application:
-    name: poc-carrefour
+    name: change-feed
 
   # Running without arguments starts the "local" profile: no Azure App Configuration,
   # no credentials, values read from application-local.yml.
@@ -37,7 +37,7 @@ spring:
                 # dev / hml / prd are labels in the same store, and the active profile
                 # selects one. This is also the provider's default.
                 label-filter: ${spring.profiles.active}
-            # "myapp/demo/greeting" -> "demo.greeting", so the keys bind to the same
+            # "myapp/servicebus/topic" -> "servicebus.topic", so the keys bind to the same
             # property names used in application-local.yml.
             trim-key-prefix: myapp
 
