@@ -1,0 +1,240 @@
+package com.gec.carrefour.config;
+
+import com.azure.cosmos.CosmosException;
+import com.gec.commons.exceptions.IdempotenciaConflitoException;
+import com.gec.commons.exceptions.RecursoNaoEncontradoException;
+import com.gec.commons.exceptions.RegraNegocioException;
+import jakarta.validation.ConstraintViolationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.net.URI;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * <p>Manipulador Global de Exceções em conformidade com a RFC 7807 (Problem Details).</p>
+ * <p>Utiliza a classe nativa org.springframework.http.ProblemDetail do Spring Boot 3 / Spring Framework 6.</p>
+ * </br>
+ * <p>Nota para os navegantes:</p>
+ * <p>Sobre a anotação @ResponseStatus(HttpStatus.x) - exceções tratadas no RestControllerAdvice/ExceptionHandler
+ * com ProblemDetail não devem levar essa anotação. Resumindo: ou você anota a exceção e não a trata aqui OU você a
+ * trata aqui e não inclui a anotação.</p>
+ */
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    /**
+     * Tratamento de erros de validação do corpo da requisição (@Valid @RequestBody).
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
+        log.warn("Erro de validação no corpo da requisição: {}", ex.getMessage());
+
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "Um ou mais campos da requisição possuem valores inválidos."
+        );
+        problemDetail.setTitle("Erro de Validação de Dados");
+        problemDetail.setType(URI.create("urn:problem-type:bad-request"));
+        problemDetail.setProperty("timestamp", Instant.now());
+
+        Map<String, String> fieldErrors = new HashMap<>();
+        for (FieldError error : ex.getBindingResult().getFieldErrors()) {
+            fieldErrors.put(error.getField(), error.getDefaultMessage());
+        }
+        problemDetail.setProperty("invalidParams", fieldErrors);
+
+        return problemDetail;
+    }
+
+    /**
+     * Tratamento de erros de validação de restrições em parâmetros (@Validated / ConstraintViolationException).
+     */
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ProblemDetail handleConstraintViolation(ConstraintViolationException ex) {
+        log.warn("Erro de violação de restrição em parâmetro: {}", ex.getMessage());
+
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "Um ou mais parâmetros da requisição violam as restrições definidas."
+        );
+        problemDetail.setTitle("Parâmetro Inválido");
+        problemDetail.setType(URI.create("urn:problem-type:bad-request"));
+        problemDetail.setProperty("timestamp", Instant.now());
+
+        Map<String, String> violations = new HashMap<>();
+        ex.getConstraintViolations().forEach(violation ->
+                violations.put(violation.getPropertyPath().toString(), violation.getMessage())
+        );
+        problemDetail.setProperty("invalidParams", violations);
+
+        return problemDetail;
+    }
+
+    /**
+     * Tratamento de ausência de cabeçalho obrigatório (ex: Idempotency-Key).
+     */
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ProblemDetail handleMissingRequestHeader(MissingRequestHeaderException ex) {
+        log.warn("Cabeçalho obrigatório ausente: {}", ex.getHeaderName());
+
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                String.format("O cabeçalho obrigatório '%s' não foi informado na requisição.", ex.getHeaderName())
+        );
+        problemDetail.setTitle("Cabeçalho Obrigatório Ausente");
+        problemDetail.setType(URI.create("urn:problem-type:missing-header"));
+        problemDetail.setProperty("timestamp", Instant.now());
+
+        return problemDetail;
+    }
+
+    /**
+     * Tratamento de ausência de parâmetro de query obrigatório.
+     */
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ProblemDetail handleMissingParameter(MissingServletRequestParameterException ex) {
+        log.warn("Parâmetro de query obrigatório ausente: {}", ex.getParameterName());
+
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                String.format("O parâmetro de busca '%s' é obrigatório.", ex.getParameterName())
+        );
+        problemDetail.setTitle("Parâmetro de Busca Ausente");
+        problemDetail.setType(URI.create("urn:problem-type:missing-parameter"));
+        problemDetail.setProperty("timestamp", Instant.now());
+
+        return problemDetail;
+    }
+
+    /**
+     * Tratamento de Recurso Não Encontrado (HTTP 404).
+     */
+    @ExceptionHandler(RecursoNaoEncontradoException.class)
+    public ProblemDetail handleRecursoNaoEncontrado(RecursoNaoEncontradoException ex) {
+        log.info("Recurso não encontrado: {}", ex.getMessage());
+
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND,
+                ex.getMessage()
+        );
+        problemDetail.setTitle("Recurso Não Encontrado");
+        problemDetail.setType(URI.create("urn:problem-type:not-found"));
+        problemDetail.setProperty("timestamp", Instant.now());
+
+        return problemDetail;
+    }
+
+    /**
+     * Tratamento de Regra de Negócio Violada (HTTP 422).
+     */
+    @ExceptionHandler(RegraNegocioException.class)
+    public ProblemDetail handleRegraNegocio(RegraNegocioException ex) {
+        log.warn("Regra de negócio violada: {}", ex.getMessage());
+
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNPROCESSABLE_ENTITY,
+                ex.getMessage()
+        );
+        problemDetail.setTitle("Regra de Negócio Violada");
+        problemDetail.setType(URI.create("urn:problem-type:unprocessable-entity"));
+        problemDetail.setProperty("timestamp", Instant.now());
+
+        return problemDetail;
+    }
+
+    /**
+     * Tratamento de Conflito de Idempotência (HTTP 409).
+     */
+    @ExceptionHandler(IdempotenciaConflitoException.class)
+    public ProblemDetail handleIdempotenciaConflito(IdempotenciaConflitoException ex) {
+        log.warn("Conflito de idempotência: {}", ex.getMessage());
+
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                ex.getMessage()
+        );
+        problemDetail.setTitle("Conflito de Idempotência");
+        problemDetail.setType(URI.create("urn:problem-type:conflict"));
+        problemDetail.setProperty("timestamp", Instant.now());
+
+        return problemDetail;
+    }
+
+    /**
+     * Tratamento padronizado para exceções de infraestrutura do Azure Cosmos DB.
+     */
+    @ExceptionHandler(CosmosException.class)
+    public ProblemDetail handleCosmosException(CosmosException ex) {
+        log.error("Exceção de infraestrutura no Azure Cosmos DB. StatusCode: {}, Message: {}",
+                ex.getStatusCode(), ex.getMessage());
+
+        HttpStatus status;
+        String title;
+        String typeUri;
+
+        switch (ex.getStatusCode()) {
+            case 409:
+                status = HttpStatus.CONFLICT;
+                title = "Conflito de Registro no Cosmos DB";
+                typeUri = "urn:problem-type:cosmos-conflict";
+                break;
+            case 429:
+                status = HttpStatus.TOO_MANY_REQUESTS;
+                title = "Limite de Capacidade Excedido (Rate Limit)";
+                typeUri = "urn:problem-type:rate-limit-exceeded";
+                break;
+            case 404:
+                status = HttpStatus.NOT_FOUND;
+                title = "Documento Não Encontrado no Cosmos DB";
+                typeUri = "urn:problem-type:cosmos-not-found";
+                break;
+            default:
+                status = HttpStatus.INTERNAL_SERVER_ERROR;
+                title = "Erro de Persistência no Cosmos DB";
+                typeUri = "urn:problem-type:cosmos-error";
+                break;
+        }
+
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                status,
+                String.format("Falha na operação NoSQL do Cosmos DB (Código Azure: %d).", ex.getStatusCode())
+        );
+        problemDetail.setTitle(title);
+        problemDetail.setType(URI.create(typeUri));
+        problemDetail.setProperty("timestamp", Instant.now());
+        problemDetail.setProperty("cosmosSubStatusCode", ex.getSubStatusCode());
+
+        return problemDetail;
+    }
+
+    /**
+     * Captura genérica para erros internos não tratados (HTTP 500).
+     */
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleGenericException(Exception ex) {
+        log.error("Erro interno inesperado no servidor: ", ex);
+
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "Ocorreu um erro interno inesperado no servidor. Por favor, tente novamente ou contate a equipe técnica."
+        );
+        problemDetail.setTitle("Erro Interno do Servidor");
+        problemDetail.setType(URI.create("urn:problem-type:internal-server-error"));
+        problemDetail.setProperty("timestamp", Instant.now());
+
+        return problemDetail;
+    }
+}

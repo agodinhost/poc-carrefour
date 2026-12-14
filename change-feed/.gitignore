@@ -1,0 +1,16 @@
+.gradle/
+build/
+.tools/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Local secrets
+.env
+
+*.log

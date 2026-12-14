@@ -1,0 +1,75 @@
+# ---------------------------------------------------------------------------------------------
+# Local profile: plain Spring Boot configuration, no Azure App Configuration involved.
+# The property names are exactly the ones the dev/hml/prd profiles bind from Azure
+# App Configuration (keys "myapp/demo/*" in the store), so switching profiles does not
+# change a single line of Java code.
+# ---------------------------------------------------------------------------------------------
+# local - developer workstation, OpenTelemetry deliberately OFF, JSON logs only.
+#
+# No OTel SDK, no Logback appender, no exporter: the JSON log lines still carry the service
+# name, level, MDC correlationId, logger and thread, but no trace_id/span_id, and
+# /api/orders/{id} returns zeroed trace/span ids. Activate with:
+#
+#   SPRING_PROFILES_ACTIVE=local ./gradlew bootRun
+# ---------------------------------------------------------------------------------------------
+spring:
+  cloud:
+    azure:
+      appconfiguration:
+        # No Azure App Configuration in this profile: keep the provider from
+        # validating the (empty) store definition inherited from application.yml.
+        enabled: false
+
+otel:
+  sdk:
+    disabled: true
+  instrumentation:
+    logback-appender:
+      enabled: false
+
+applicationinsights:
+  connection:
+    string: ""
+
+logging:
+  level:
+    com.azure: DEBUG
+    com.azure.identity: TRACE
+    com.gec.appconfig: DEBUG
+    com.gec.otel: DEBUG
+    com.gec.carrefour: DEBUG
+
+demo:
+  greeting: "Hello from application-local.yml"
+  retry-count: 3
+  feature:
+    new-ui: false
+    banner-text: "Local banner"
+
+cosmosdb:
+  # TODO: usar Managed Identity em vez de armazenar chaves na aplicação.
+  # https://learn.microsoft.com/en-us/azure/cosmos-db/store-credentials-key-vault
+
+  database: "API-Lancamentos"
+  # az cosmosdb keys list --resource-group poc-carrefour-rg-dev --name poc-carrefour-cosmosdb-dev
+  # using the primaryMasterKey (secondaryMasterKey not used yet)
+  key: "bjCMjR7qECuJydtqepllZLbYpeJx14RRknOWw3RGSpA2Zi5oMh95odD8sMkeY5iJg3QpwMzKnLIIACDbemVlIw=="
+  # az cosmosdb show --resource-group poc-carrefour-rg-dev --name poc-carrefour-cosmosdb-dev
+  endpoint: "https://poc-carrefour-cosmosdb-dev.documents.azure.com:443/"
+  # Define the maximum throughput for autoscale database (e.g., 4000 RU/s)
+  autoscaleMaxThroughput: 4000
+  # ONLY for local use! (ALWAYS false on dev, hml and prd)
+  createIfNotExists: false
+  containers:
+    lancamentos:
+      container: "Lancamentos"
+      partition: "/comercianteId"
+      ttl: 31536000
+      leases: "Lancamentos-leases"
+      hostname: "host-lancamentos"
+    saldosDiarios:
+      container: "SaldosDiarios"
+      partition: "/comercianteId"
+      ttl: 63072000
+      leases: "SaldosDiarios-leases"
+      hostname: "host-saldosDiarios"
