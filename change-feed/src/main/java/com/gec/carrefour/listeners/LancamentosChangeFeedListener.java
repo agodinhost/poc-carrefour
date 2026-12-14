@@ -1,4 +1,4 @@
-package com.gec.carrefour.service;
+package com.gec.carrefour.listeners;
 
 import com.azure.cosmos.ChangeFeedProcessor;
 import com.azure.cosmos.ChangeFeedProcessorBuilder;

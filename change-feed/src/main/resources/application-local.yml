@@ -14,8 +14,8 @@
 # ---------------------------------------------------------------------------------------------
 logging:
   level:
-    com.azure: DEBUG
-    com.azure.identity: TRACE
+    com.azure: ERROR
+    com.azure.identity: INFO
     com.gec.carrefour: DEBUG
 
 otel:
