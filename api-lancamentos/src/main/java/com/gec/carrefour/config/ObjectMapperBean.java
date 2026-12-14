@@ -1,10 +1,13 @@
 package com.gec.carrefour.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import static com.gec.commons.XJson.getObjectMapper;
+import static com.gec.commons.XLog.createLogger;
+import static com.gec.commons.XLog.getInstanceId;
 
 /**
  * <p>Jackson Object Mapper Bean. The object mapper provide json to object and object to json
@@ -19,14 +22,19 @@ import static com.gec.commons.XJson.getObjectMapper;
 @Configuration(proxyBeanMethods = false)
 public class ObjectMapperBean {
 
+    public final int instanceId;
+    private final Logger log;
     private final ObjectMapper om;
 
+    /**
+     * <p>DI Constructor.</p>
+     */
     public ObjectMapperBean() {
+        this.instanceId = getInstanceId(ObjectMapperBean.class);
+        this.log = createLogger(ObjectMapperBean.class);
+        log.debug("#{}, creating object mapper ...", instanceId);
         this.om = getObjectMapper();
-        // ANTIGO org.zalando.problem.jackson.ProblemModule.
-        // this.om.registerModule(new ProblemModule());
-        // o Jackson do Spring já sabe serializar isso e usa.
-        // org.springframework.http.ProblemDetail.
+        log.info("#{}, object mapper created.", instanceId);
     }
 
     @Bean("objectMapper")

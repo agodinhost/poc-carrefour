@@ -3,6 +3,7 @@ package com.gec.carrefour.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
+import static com.azure.monitor.opentelemetry.autoconfigure.implementation.utils.IKeyMasker.mask;
 import static com.gec.commons.XLog.createLogger;
 import static com.gec.commons.XLog.getInstanceId;
 
@@ -41,7 +42,7 @@ public class CosmosDbConfig {
         final var log = createLogger(CosmosDbConfig.class);
         log.debug("#{}, === begin", instanceId);
         log.info("#{}, database={}", instanceId, database);
-        log.info("#{}, key={}", instanceId, key);
+        log.info("#{}, key={}", instanceId, mask(key));
         log.info("#{}, endpoint={}", instanceId, endpoint);
         log.info("#{}, autoscaleMaxThroughput={}", instanceId, autoscaleMaxThroughput);
         log.info("#{}, createIfNotExists={}", instanceId, createIfNotExists);

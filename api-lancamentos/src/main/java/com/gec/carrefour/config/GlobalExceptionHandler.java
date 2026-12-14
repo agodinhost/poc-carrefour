@@ -6,7 +6,6 @@ import com.gec.commons.exceptions.RecursoNaoEncontradoException;
 import com.gec.commons.exceptions.RegraNegocioException;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
@@ -21,6 +20,9 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.gec.commons.XLog.createLogger;
+import static com.gec.commons.XLog.getInstanceId;
+
 /**
  * <p>Manipulador Global de Exceções em conformidade com a RFC 7807 (Problem Details).</p>
  * <p>Utiliza a classe nativa org.springframework.http.ProblemDetail do Spring Boot 3 / Spring Framework 6.</p>
@@ -33,7 +35,17 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    public final int instanceId;
+    private final Logger log;
+
+    /**
+     * <p>DI Constructor.</p>
+     */
+    public GlobalExceptionHandler() {
+        this.instanceId = getInstanceId(GlobalExceptionHandler.class);
+        this.log = createLogger(GlobalExceptionHandler.class);
+        log.info("#{}", instanceId);
+    }
 
     /**
      * Tratamento de erros de validação do corpo da requisição (@Valid @RequestBody).

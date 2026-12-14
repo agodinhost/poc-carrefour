@@ -60,14 +60,14 @@ public class CosmosDbBootstrap {
     public void onReady() {
         if (!config.createIfNotExists) return;
 
-        log.info("creating CosmosDb Database '{}' ... ", config.database);
+        log.debug("creating CosmosDb Database '{}' ... ", config.database);
         final var throughput = ThroughputProperties.createAutoscaledThroughput(config.autoscaleMaxThroughput);
         final var client = clientProvider.getObject();
         final var response = client.createDatabaseIfNotExists(config.database, throughput);
         final var database = client.getDatabase(config.database);
         log.info("#{}, CosmosDb Database '{}' created.", instanceId, config.database);
 
-        log.info("creating CosmosDb Container '{}' ... ", config.lancamentos.container);
+        log.debug("creating CosmosDb Container '{}' ... ", config.lancamentos.container);
         final var defsLancamentos = containerDefaults(
                 config.lancamentos.container,
                 config.lancamentos.partition,
@@ -76,7 +76,7 @@ public class CosmosDbBootstrap {
         database.createContainerIfNotExists(defsLancamentos);
         log.info("CosmosDb Container '{}' created.", config.lancamentos.container);
 
-        log.info("creating CosmosDb Container '{}' ... ", config.saldosDiarios.container);
+        log.debug("creating CosmosDb Container '{}' ... ", config.saldosDiarios.container);
         final var defsSaldosDiarios = containerDefaults(
                 config.saldosDiarios.container,
                 config.saldosDiarios.partition,
@@ -90,7 +90,7 @@ public class CosmosDbBootstrap {
     public void onShutdown() {
         if (!config.createIfNotExists) return;
 
-        log.info("dropping cosmos db database and containers ... ");
+        log.debug("dropping cosmos db database and containers ... ");
         // ...
         log.info("cosmos db cleaned up.");
     }

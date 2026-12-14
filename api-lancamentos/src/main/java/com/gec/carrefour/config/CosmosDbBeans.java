@@ -46,7 +46,6 @@ public class CosmosDbBeans extends AbstractCosmosConfiguration {
         this.config = Objects.requireNonNull(cosmosDbConfig, "cosmosDbConfig cannot be null");
         //this.state = Objects.requireNonNull(cosmosDbState, "cosmosDbState cannot be null");
         log.info("#{}, cosmosDbConfig={}", instanceId, cosmosDbConfig.instanceId);
-        //log.info("#{}, cosmosDbConfig={}, cosmosDbState={}", instanceId, cosmosDbConfig.instanceId, cosmosDbState.instanceId);
     }
 
     /**
@@ -110,7 +109,7 @@ public class CosmosDbBeans extends AbstractCosmosConfiguration {
                 .contentResponseOnWriteEnabled(false)
                 .consistencyLevel(ConsistencyLevel.EVENTUAL)
                 .buildClient();
-        log.debug("#{}, getting cosmos client reference resolved.", instanceId);
+        log.info("#{}, cosmos client reference resolved.", instanceId);
         return client;
     }
 
@@ -124,7 +123,7 @@ public class CosmosDbBeans extends AbstractCosmosConfiguration {
     ) {
         log.debug("#{}, getting cosmos database reference ...", instanceId);
         final var database = cosmosClient.getDatabase(config.database);
-        log.debug("#{}, cosmos database reference resolved.", instanceId);
+        log.info("#{}, cosmos database reference resolved.", instanceId);
         return database;
     }
 
@@ -139,7 +138,7 @@ public class CosmosDbBeans extends AbstractCosmosConfiguration {
         final var name = config.lancamentos.container;
         log.debug("#{}, getting cosmos container {} reference ...", instanceId, name);
         final var container = cosmosDatabase.getContainer(name);
-        log.debug("#{}, cosmos container {} reference resolved.", instanceId, name);
+        log.info("#{}, cosmos container {} reference resolved.", instanceId, name);
         return container;
     }
 
@@ -154,7 +153,7 @@ public class CosmosDbBeans extends AbstractCosmosConfiguration {
         final var name = config.saldosDiarios.container;
         log.debug("#{}, getting cosmos container {} reference ...", instanceId, name);
         final var container = cosmosDatabase.getContainer(name);
-        log.debug("#{}, cosmos container {} reference resolved.", instanceId, name);
+        log.info("#{}, cosmos container {} reference resolved.", instanceId, name);
         return container;
     }
 }
