@@ -1,9 +1,12 @@
 package com.gec.carrefour.config;
 
+import com.azure.core.credential.AzureNamedKeyCredential;
+import com.azure.identity.DefaultAzureCredentialBuilder;
 import com.azure.messaging.servicebus.ServiceBusClientBuilder;
 import com.azure.messaging.servicebus.ServiceBusSenderClient;
 import com.azure.messaging.servicebus.administration.ServiceBusAdministrationClient;
 import com.azure.messaging.servicebus.administration.ServiceBusAdministrationClientBuilder;
+import com.gec.commons.exceptions.ConfigurationException;
 import org.slf4j.Logger;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -50,14 +53,31 @@ public class ServiceBusBeans {
     @Lazy
     public ServiceBusSenderClient serviceBusSender() {
         final var name = config.topic;
-        log.debug("#{}, getting service bus sender for topic {} ...", instanceId, name);
-        final var sender = new ServiceBusClientBuilder()
-                .connectionString(config.connectionString)
-                .sender()
-                .topicName(name)
-                .buildClient();
+        final ServiceBusSenderClient senderClient;
+        if (!config.connectionString.isBlank()) {
+            log.debug("#{}, ***** getting service bus sender for topic {}, using connectionString ...", instanceId, name);
+            senderClient = new ServiceBusClientBuilder()
+                    .connectionString(config.connectionString)
+                    .sender()
+                    .topicName(name)
+                    .buildClient();
+
+        } else if (!config.endpoint.isBlank()) {
+            log.debug("#{}, ***** getting service bus sender for topic {}, using endpoint ...", instanceId, name);
+            senderClient = new ServiceBusClientBuilder()
+                    .credential(
+                            config.endpoint,
+                            new AzureNamedKeyCredential(config.keyName, config.key)
+                    )
+                    .sender()
+                    .topicName(name)
+                    .buildClient();
+
+        } else {
+            throw new ConfigurationException("Erro na configuração do Azure Service Bus: connection-string OU endpoint/key obrigatórios.");
+        }
         log.debug("#{}, service bus sender for topic {} resolved.", instanceId, name);
-        return sender;
+        return senderClient;
     }
 
     /**
@@ -66,11 +86,25 @@ public class ServiceBusBeans {
     @Bean("serviceBusAdministrationClient")
     @Lazy
     public ServiceBusAdministrationClient serviceBusAdministrationClient() {
-        log.debug("#{}, getting service bus administration client reference ...", instanceId);
-        final var client = new ServiceBusAdministrationClientBuilder()
-                .connectionString(config.connectionString)
-                .buildClient();
+        final ServiceBusAdministrationClient adminClient;
+        if (!config.connectionString.isBlank()) {
+            log.debug("#{}, ***** getting service bus administration client reference, using connectionString ...", instanceId);
+            adminClient = new ServiceBusAdministrationClientBuilder()
+                    .connectionString(config.connectionString)
+                    .buildClient();
+
+        } else if (!config.endpoint.isBlank()) {
+            log.debug("#{}, ***** getting service bus administration client reference, using endpoint ...", instanceId);
+            adminClient = new ServiceBusAdministrationClientBuilder()
+                    .credential(
+                            config.endpoint,
+                            new DefaultAzureCredentialBuilder().build()
+                    )
+                    .buildClient();
+        } else {
+            throw new ConfigurationException("Erro na configuração do Azure Service Bus: connection-string OU endpoint/key obrigatórios.");
+        }
         log.debug("#{}, service bus administration client reference resolved.", instanceId);
-        return client;
+        return adminClient;
     }
 }

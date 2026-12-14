@@ -59,7 +59,7 @@ public class ServiceBusBootstrap {
         }
 
         /* ONLY for local use! (ALWAYS false on dev, hml and prd) */
-        if (config.createIfNotExists) {
+        if (config.create) {
             createResources();
         }
     }

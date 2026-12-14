@@ -17,10 +17,15 @@ import static com.gec.commons.XString.mask;
 public class ServiceBusConfig {
 
     public final int instanceId;
+
     public final String connectionString;
+    public final String endpoint;
+    public final String key;
+    public final String keyName;
     public final String topic;
-    public final boolean createIfNotExists;
+    public final String subscription;
     public final boolean enabled;
+    public final boolean create;
 
     /**
      * <p>DI Constructor.</p>
@@ -29,25 +34,40 @@ public class ServiceBusConfig {
             @DefaultValue("")
             String connectionString,
             @DefaultValue("")
+            String endpoint,
+            @DefaultValue("")
+            String key,
+            @DefaultValue("RootManageSharedAccessKey")
+            String keyName,
+            @DefaultValue("")
             String topic,
-            @DefaultValue("false")
-            Boolean createIfNotExists,
+            @DefaultValue("")
+            String subscription,
             @DefaultValue("true")
-            Boolean enabled
+            Boolean enabled,
+            @DefaultValue("false")
+            Boolean create
     ) {
         this.connectionString = connectionString;
+        this.endpoint = endpoint;
+        this.keyName = keyName;
+        this.key = key;
         this.topic = topic;
-        this.createIfNotExists = createIfNotExists;
+        this.subscription = subscription;
         this.enabled = enabled;
+        this.create = create;
 
         this.instanceId = getInstanceId(ServiceBusConfig.class);
         final var log = createLogger(ServiceBusConfig.class);
         log.debug("#{}, === begin", instanceId);
-        /* Keep the key secret: show only the start of the connection string. */
         log.info("#{}, connectionString={}", instanceId, mask(connectionString, 24));
+        log.info("#{}, endpoint={}", instanceId, endpoint);
+        log.info("#{}, key={}", instanceId, mask(key, 24));
+        log.info("#{}, keyName={}", instanceId, keyName);
         log.info("#{}, topic={}", instanceId, topic);
-        log.info("#{}, createIfNotExists={}", instanceId, createIfNotExists);
+        log.info("#{}, subscription={}", instanceId, topic);
         log.info("#{}, enabled={}", instanceId, enabled);
+        log.info("#{}, create={}", instanceId, create);
         log.debug("#{}, === end", instanceId);
     }
 
@@ -55,6 +75,6 @@ public class ServiceBusConfig {
      * <p>True when the connection string and the topic name are present.</p>
      */
     public boolean isConfigured() {
-        return !connectionString.isBlank() && !topic.isBlank();
+        return (!connectionString.isBlank() || !endpoint.isBlank()) && !topic.isBlank();
     }
 }

@@ -38,9 +38,9 @@ logging:
     com.gec.carrefour: DEBUG
 
 cosmosdb:
+  connectionString: ${AZURE_COSMOSDB_CONNECTION_STRING:}
   endpoint: ${AZURE_COSMOSDB_ENDPOINT:}
   key: ${AZURE_COSMOSDB_KEY:}
-  connection-string: ${AZURE_COSMOSDB_CONNECTION_STRING:}
 
   database: "API-Lancamentos"
   # Define the maximum throughput for autoscale database (e.g., 4000 RU/s)
@@ -63,11 +63,20 @@ cosmosdb:
       hostname: "host-saldosDiarios"
 
 servicebus:
-  # Keep the value in .env (SERVICEBUS_CONNECTION_STRING), never in this file.
-  connectionString: "${SERVICEBUS_CONNECTION_STRING:}"
-  # Topic that receives the change-feed events. The worker function reads it.
-  topic: "lancamentos"
-  # ONLY for local use! (ALWAYS false on dev, hml and prd)
-  createIfNotExists: false
-  # Publishes the change-feed events. Set false to turn it off.
-  enabled: true
+  connectionString: ${AZURE_SERVICEBUS_CONNECTION_STRING:}
+  # az servicebus namespace show --resource-group poc-carrefour-rg-dev --name poc-carrefour-servicebus-dev
+  endpoint: ${AZURE_SERVICEBUS_ENDPOINT:}
+  # az servicebus namespace authorization-rule keys list --resource-group poc-carrefour-rg-dev --namespace-name poc-carrefour-servicebus-dev --name RootManageSharedAccessKey
+  key: ${AZURE_SERVICEBUS_KEY:}
+  # default "RootManageSharedAccessKey"
+  keyName: ${AZURE_SERVICEBUS_KEYTYPE:}
+
+  # Service Bus topic where the application events are published.
+  topic: ${AZURE_SERVICEBUS_TOPIC:}
+  # Service Bus subscription from which this application receives events.
+  subscription: ${AZURE_SERVICEBUS_SUBSCRIPTION:}
+
+  # LOCAL ONLY: disable or enable the publishing of the application events.
+  enabled: ${AZURE_SERVICEBUS_ENABLED:}
+  # LOCAL ONLY: Automatically create the Service Bus resources when they are missing.
+  create: ${AZURE_SERVICEBUS_CREATE:}
