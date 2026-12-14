@@ -37,13 +37,6 @@ spring:
         # validating the (empty) store definition inherited from application.yml.
         enabled: false
 
-demo:
-  greeting: "Hello from application-local.yml"
-  retry-count: 3
-  feature:
-    new-ui: false
-    banner-text: "Local banner"
-
 cosmosdb:
   endpoint: ${AZURE_COSMOSDB_ENDPOINT:}
   key: ${AZURE_COSMOSDB_KEY:}

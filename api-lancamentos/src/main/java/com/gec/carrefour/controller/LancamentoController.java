@@ -5,6 +5,7 @@ import com.gec.carrefour.dtos.LancamentoRequest;
 import com.gec.carrefour.dtos.LancamentoResponse;
 import com.gec.carrefour.dtos.RegistroLancamentoResult;
 import com.gec.carrefour.service.LancamentoService;
+import com.gec.commons.XDateBR;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -124,9 +125,8 @@ public class LancamentoController {
             @RequestParam(defaultValue = "20") @Min(value = 1, message = "O tamanho da página deve ser maior ou igual a 1.") @Max(value = 100, message = "O tamanho da página não pode exceder 100.") int tamanhoPagina,
             @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId
     ) {
-
-        LocalDate inicio = DateParamParser.parse(dataInicio, "dataInicio");
-        LocalDate fim = DateParamParser.parse(dataFim, "dataFim");
+        LocalDate inicio = XDateBR.parse(dataInicio, "dataInicio");
+        LocalDate fim = XDateBR.parse(dataFim, "dataFim");
 
         ExtratoResponse extrato = lancamentoService.consultarExtrato(comercianteId, inicio, fim, pagina, tamanhoPagina);
 

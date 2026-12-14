@@ -2,6 +2,7 @@ package com.gec.carrefour.controller;
 
 import com.gec.carrefour.dtos.SaldoConsolidadoResponse;
 import com.gec.carrefour.service.SaldoConsolidadoService;
+import com.gec.commons.XDateBR;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotBlank;
@@ -66,7 +67,7 @@ public class SaldoConsolidadoController {
             @RequestParam String data,
             @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId
     ) {
-        LocalDate dataConsolidacao = DateParamParser.parse(data, "data");
+        LocalDate dataConsolidacao = XDateBR.parse(data, "data");
         SaldoConsolidadoResponse response = saldoConsolidadoService.consultarSaldoConsolidado(comercianteId, dataConsolidacao);
 
         HttpHeaders headers = new HttpHeaders();
