@@ -8,8 +8,10 @@ import com.gec.carrefour.dtos.ExtratoResponse;
 import com.gec.carrefour.dtos.LancamentoRequest;
 import com.gec.carrefour.dtos.LancamentoResponse;
 import com.gec.carrefour.dtos.RegistroLancamentoResult;
-import com.gec.carrefour.exceptions.GlobalExceptionHandler;
+import com.gec.carrefour.config.GlobalExceptionHandler;
 import com.gec.carrefour.service.LancamentoService;
+import com.gec.commons.domain.Moeda;
+import com.gec.commons.domain.TipoLancamento;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -57,8 +59,8 @@ class LancamentoControllerTest {
 
     private LancamentoResponse resposta() {
         return new LancamentoResponse("idem-1", "merchant-1", "idem-1",
-                com.gec.carrefour.domain.TipoLancamento.CREDITO,
-                new BigDecimal("100.50"), com.gec.carrefour.domain.Moeda.BRL,
+                TipoLancamento.CREDITO,
+                new BigDecimal("100.50"), Moeda.BRL,
                 "venda", Instant.parse("2026-12-13T10:15:30Z"));
     }
 

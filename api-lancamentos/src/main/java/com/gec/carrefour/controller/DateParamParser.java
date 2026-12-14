@@ -1,6 +1,6 @@
 package com.gec.carrefour.controller;
 
-import com.gec.carrefour.exceptions.RegraNegocioException;
+import com.gec.commons.exceptions.RegraNegocioException;
 
 import java.time.DateTimeException;
 import java.time.LocalDate;

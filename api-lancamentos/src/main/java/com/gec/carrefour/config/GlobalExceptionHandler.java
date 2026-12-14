@@ -1,6 +1,9 @@
-package com.gec.carrefour.exceptions;
+package com.gec.carrefour.config;
 
 import com.azure.cosmos.CosmosException;
+import com.gec.commons.exceptions.IdempotenciaConflitoException;
+import com.gec.commons.exceptions.RecursoNaoEncontradoException;
+import com.gec.commons.exceptions.RegraNegocioException;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,4 +1,4 @@
-package com.gec.carrefour.domain;
+package com.gec.commons.domain;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;

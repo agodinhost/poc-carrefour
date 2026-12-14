@@ -1,8 +1,8 @@
 package com.gec.carrefour.dtos;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gec.carrefour.domain.Moeda;
-import com.gec.carrefour.domain.TipoLancamento;
+import com.gec.commons.domain.Moeda;
+import com.gec.commons.domain.TipoLancamento;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;

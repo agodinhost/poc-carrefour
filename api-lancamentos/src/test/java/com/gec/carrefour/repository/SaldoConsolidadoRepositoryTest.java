@@ -1,7 +1,7 @@
 package com.gec.carrefour.repository;
 
 import com.azure.cosmos.CosmosContainer;
-import com.gec.carrefour.domain.SaldoConsolidado;
+import com.gec.commons.domain.SaldoConsolidado;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Lazy;

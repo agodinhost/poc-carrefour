@@ -1,8 +1,9 @@
 package com.gec.carrefour.controller;
 
 import com.gec.carrefour.dtos.SaldoConsolidadoResponse;
-import com.gec.carrefour.exceptions.GlobalExceptionHandler;
+import com.gec.carrefour.config.GlobalExceptionHandler;
 import com.gec.carrefour.service.SaldoConsolidadoService;
+import com.gec.commons.domain.Moeda;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,7 +41,7 @@ class SaldoConsolidadoControllerTest {
     private SaldoConsolidadoResponse resposta() {
         return new SaldoConsolidadoResponse("merchant-1", LocalDate.of(2026, 12, 13),
                 new BigDecimal("100.00"), new BigDecimal("40.00"), new BigDecimal("60.00"),
-                com.gec.carrefour.domain.Moeda.BRL, Instant.parse("2026-12-13T12:00:00Z"));
+                Moeda.BRL, Instant.parse("2026-12-13T12:00:00Z"));
     }
 
     @Test

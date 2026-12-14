@@ -1,14 +1,14 @@
 package com.gec.carrefour.service;
 
 import com.azure.cosmos.CosmosException;
-import com.gec.carrefour.domain.Moeda;
-import com.gec.carrefour.domain.TipoLancamento;
+import com.gec.commons.domain.Moeda;
+import com.gec.commons.domain.TipoLancamento;
 import com.gec.carrefour.dtos.ExtratoResponse;
 import com.gec.carrefour.dtos.LancamentoRequest;
 import com.gec.carrefour.dtos.LancamentoResponse;
 import com.gec.carrefour.dtos.RegistroLancamentoResult;
-import com.gec.carrefour.exceptions.RecursoNaoEncontradoException;
-import com.gec.carrefour.domain.Lancamento;
+import com.gec.commons.exceptions.RecursoNaoEncontradoException;
+import com.gec.commons.domain.Lancamento;
 import com.gec.carrefour.repository.LancamentoRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

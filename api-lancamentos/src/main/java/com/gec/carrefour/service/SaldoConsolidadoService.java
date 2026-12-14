@@ -1,9 +1,9 @@
 package com.gec.carrefour.service;
 
-import com.gec.carrefour.domain.Moeda;
-import com.gec.carrefour.domain.TipoLancamento;
+import com.gec.commons.domain.Moeda;
+import com.gec.commons.domain.TipoLancamento;
 import com.gec.carrefour.dtos.SaldoConsolidadoResponse;
-import com.gec.carrefour.domain.SaldoConsolidado;
+import com.gec.commons.domain.SaldoConsolidado;
 import com.gec.carrefour.repository.SaldoConsolidadoRepository;
 import org.slf4j.Logger;
 import org.springframework.stereotype.Service;

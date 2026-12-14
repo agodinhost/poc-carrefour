@@ -1,20 +1,20 @@
-package com.gec.carrefour.exceptions;
+package com.gec.commons.exceptions;
 
 import static org.slf4j.helpers.MessageFormatter.basicArrayFormat;
 import static org.slf4j.helpers.MessageFormatter.getThrowableCandidate;
 
 /**
- * <p>Lançada quando uma consulta no Hot Tier (Cosmos DB) ou Cold Tier (ADLS Gen2) busca um recurso inexistente (HTTP 404 Not Found).</p>
+ * <p>Lançada para violações de validações de negócio, como valores monetários inconsistentes (HTTP 422 Unprocessable Entity).</p>
  * <p>USEs "org.slf4j:slf4j-api:2.0.17" for messaging format.</p>
  */
-public class RecursoNaoEncontradoException extends RuntimeException {
+public class RegraNegocioException extends RuntimeException {
 
     /**
      * <p>Single message constructor.</p>
      *
      * @param message the single message exception.
      */
-    public RecursoNaoEncontradoException(String message) {
+    public RegraNegocioException(String message) {
         super(message);
     }
 
@@ -23,7 +23,7 @@ public class RecursoNaoEncontradoException extends RuntimeException {
      *
      * @param throwable the wrapped throwable exception.
      */
-    public RecursoNaoEncontradoException(Throwable throwable) {
+    public RegraNegocioException(Throwable throwable) {
         super(throwable.getMessage(), throwable);
     }
 
@@ -33,7 +33,7 @@ public class RecursoNaoEncontradoException extends RuntimeException {
      * @param message the message with placeholders '{}'.
      * @param args    the placeholder arguments to format with or without a wrapped throwable AT THE END.
      */
-    public RecursoNaoEncontradoException(String message, Object... args) {
+    public RegraNegocioException(String message, Object... args) {
         super(basicArrayFormat(message, args), getThrowableCandidate(args));
     }
 }
