@@ -1,6 +1,7 @@
 package com.gec.carrefour.config;
 
 import com.azure.cosmos.CosmosClient;
+import com.azure.cosmos.CosmosDatabase;
 import com.azure.cosmos.models.CosmosContainerProperties;
 import com.azure.cosmos.models.IndexingMode;
 import com.azure.cosmos.models.IndexingPolicy;
@@ -84,6 +85,21 @@ public class CosmosDbBootstrap {
         );
         database.createContainerIfNotExists(defsSaldosDiarios);
         log.info("CosmosDb Container '{}' created.", config.saldosDiarios.container);
+
+        /* Containers de leases do Change Feed: chave de partição '/id' e sem TTL. */
+        createLeasesContainer(database, config.lancamentos.leases);
+        createLeasesContainer(database, config.saldosDiarios.leases);
+    }
+
+    private void createLeasesContainer(
+            CosmosDatabase database,
+            String leaseContainerName
+    ) {
+        if (leaseContainerName == null || leaseContainerName.isBlank()) return;
+
+        log.info("creating CosmosDb Container '{}' ... ", leaseContainerName);
+        database.createContainerIfNotExists(containerDefaults(leaseContainerName, "/id", null));
+        log.info("CosmosDb Container '{}' created.", leaseContainerName);
     }
 
     @PreDestroy

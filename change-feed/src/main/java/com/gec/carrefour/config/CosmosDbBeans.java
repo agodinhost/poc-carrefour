@@ -115,6 +115,27 @@ public class CosmosDbBeans extends AbstractCosmosConfiguration {
     }
 
     /**
+     * CosmosDb Async Client, used by the Change Feed processor.
+     *
+     * <p>The change feed API exists only on the async container, so the application keeps one extra
+     * client with the same settings as {@link #cosmosClient()}.</p>
+     */
+    @Bean("cosmosAsyncClient")
+    @Lazy
+    public CosmosAsyncClient cosmosAsyncClient() {
+        log.debug("#{}, getting cosmos async client reference ...", instanceId);
+        final var client = new CosmosClientBuilder()
+                .endpoint(config.endpoint)
+                .key(config.key)
+                .gatewayMode()
+                .contentResponseOnWriteEnabled(false)
+                .consistencyLevel(ConsistencyLevel.EVENTUAL)
+                .buildAsyncClient();
+        log.debug("#{}, cosmos async client reference resolved.", instanceId);
+        return client;
+    }
+
+    /**
      * Just get the database handler, do not create ANYTHING!.
      */
     @Bean("cosmosDatabase")

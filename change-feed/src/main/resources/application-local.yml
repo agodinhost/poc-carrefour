@@ -73,3 +73,7 @@ cosmosdb:
       ttl: 63072000
       leases: "SaldosDiarios-leases"
       hostname: "host-saldosDiarios"
+  change-feed:
+    # Logs each new or changed item of the 'Lancamentos' container. Set false to turn it off.
+    # The lease container 'Lancamentos-leases' (partition key /id) must exist.
+    enabled: true
