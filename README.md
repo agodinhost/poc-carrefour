@@ -67,14 +67,34 @@ Alinhado aos padrões globais da indústria bancária:
 
 ## 6. Como Executar o Projeto Localmente
 
+- **O quê você irá precisar** para executar essa poc:
+  - java 21 (estou usando o OpenJDK 21.0.13 Temurin)
+  - nodejs - para executar o script de teste de carga do k6 (estou usando o 24)
+
+- **Você irá precisar do arquivo .env** com meus endppoints da Azure e suas chaves de acesso para executar a aplicação (isso está fora do repositório, por questão de segurança). Mande um email para [agodinhost@gmail.com](agodinhost@gmail.com) solicitando esse arquivo .env ou ajustamos isso na hora de rodar a POC.
+
 ```bash
-git clone poc-banco-carrefour
-cd poc-banco-carrefour
-docker compose up -d
-docker compose ps
+git clone --branch main --single-branch --depth 1 https://github.com/agodinhost/poc-carrefour.git
+cd poc-carrefour
+gradlew clean build
+
+# para levantar a api de lancamentos:
+gradlew api-lancamentos:bootrun
+
+# para levantar o change-feed, rodando em outro command.
+gradlew change-feed:bootrun
+
+# a trigger de consolidação (worker) está rodando dentro da azure, não é necessário refazer o deploy dela.
 ```
 
-* **Cosmos DB Explorer Local:** `https://localhost:8081/_explorer/index.html`
+- Swagger em [/swagger-ui.html](http://localhost:8080/swagger-ui/index.html)
+- endpoints dos casos de uso
+  - registrar lançamento: post em /v1/lancamentos
+  - consultar extrato de lançamentos: get em /v1/lancamentos
+  - consultar saldo consolidado diário: get em /v1/saldos/consolidado
+- teste de carga
+  - k6
+
 
 ## 7. Estratégia de Testes e Observabilidade
 

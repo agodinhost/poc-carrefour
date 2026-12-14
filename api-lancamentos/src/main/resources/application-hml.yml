@@ -30,5 +30,4 @@ applicationinsights:
 
 logging:
   level:
-    com.gec.appconfig: DEBUG
-    com.gec.otel: DEBUG
+    com.gec.carrefour: DEBUG

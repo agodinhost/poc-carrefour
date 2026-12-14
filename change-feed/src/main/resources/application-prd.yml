@@ -30,5 +30,4 @@ applicationinsights:
 
 logging:
   level:
-    com.gec.appconfig: INFO
-    com.gec.otel: INFO
+    com.gec.carrefour: INFO

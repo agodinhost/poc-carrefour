@@ -32,5 +32,5 @@ logging:
   level:
     com.azure: DEBUG
     com.azure.identity: TRACE
-    com.gec.appconfig: DEBUG
-    com.gec.otel: DEBUG
+    com.gec.carrefour: DEBUG
+
