@@ -41,6 +41,9 @@ dependencies {
     // Spring Data Cosmos (usa o SDK).
     implementation 'com.azure.spring:spring-cloud-azure-starter-data-cosmos'
 
+    // Azure Service Bus, SDK v7.
+    implementation 'com.azure:azure-messaging-servicebus'
+
     // Structured JSON logs.
     implementation 'net.logstash.logback:logstash-logback-encoder:8.1'
 
