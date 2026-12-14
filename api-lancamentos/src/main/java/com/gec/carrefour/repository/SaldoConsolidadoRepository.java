@@ -1,37 +1,87 @@
 package com.gec.carrefour.repository;
 
-import com.azure.spring.data.cosmos.repository.CosmosRepository;
-import com.azure.spring.data.cosmos.repository.Query;
-import org.springframework.data.repository.query.Param;
+import com.azure.cosmos.CosmosContainer;
+import com.azure.cosmos.models.CosmosItemRequestOptions;
+import com.azure.cosmos.models.CosmosQueryRequestOptions;
+import com.azure.cosmos.models.PartitionKey;
+import com.azure.cosmos.models.SqlParameter;
+import com.azure.cosmos.models.SqlQuerySpec;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Repositório Spring Data para o container 'SaldosDiarios' no Azure Cosmos DB (Read Side / Financial Accounting).
+ * Repositório do container 'SaldosDiarios' no Azure Cosmos DB (Read Side / Financial Accounting).
  * <p>
- * Otimizado para permitir Point Reads com custo de apenas 1 RU (Request Unit) e latência inferior a 10ms.
+ * Usa o SDK Java do Cosmos DB direto no {@link CosmosContainer}, sem Spring Data. A busca usa o ID
+ * determinístico '{comercianteId}_{dataConsolidacao}' com a chave de partição e a gravação usa upsert.
  * </p>
- *
- * Estratégia de Consulta:
- * Utiliza o ID determinístico no formato '{comercianteId}_{dataConsolidacao}' juntamente com a Partition Key.
  */
 @Repository("saldoConsolidadoRepository")
-public interface SaldoConsolidadoRepository extends CosmosRepository<SaldoConsolidadoDocument, String> {
+public class SaldoConsolidadoRepository {
+
+    /**
+     * Busca do saldo pela chave primária determinística e pela chave de partição.
+     */
+    static final String SQL_FIND_BY_ID =
+            "SELECT * FROM c WHERE c.id = @id AND c.comercianteId = @comercianteId";
+
+    private final CosmosContainer container;
+
+    /**
+     * <p>DI Constructor.</p>
+     * <p>@Lazy mantém a criação do cliente e da conexão fora do startup do Spring Boot.</p>
+     */
+    public SaldoConsolidadoRepository(
+            @Lazy @Qualifier("saldosDiarios") CosmosContainer container
+    ) {
+        this.container = Objects.requireNonNull(container, "container cannot be null");
+    }
+
+    /**
+     * Grava o saldo consolidado. Usa upsert: cria o documento ou substitui o documento da mesma
+     * chave (id + comercianteId).
+     *
+     * @param document Documento a gravar.
+     * @return O mesmo documento recebido.
+     */
+    public SaldoConsolidadoDocument save(SaldoConsolidadoDocument document) {
+        Objects.requireNonNull(document, "document cannot be null");
+        Objects.requireNonNull(document.getId(), "document.id cannot be null");
+        final var partitionKey = new PartitionKey(
+                Objects.requireNonNull(document.getComercianteId(), "document.comercianteId cannot be null"));
+
+        container.upsertItem(document, partitionKey, new CosmosItemRequestOptions());
+        return document;
+    }
 
     /**
      * Busca o saldo consolidado diário por ID determinístico e chave de partição.
      * <p>
-     * Esta consulta executa um Point Read de 1 RU no Cosmos DB, suportando volumetria de até 50 req/s sem a necessidade de Redis.
+     * Uma única partição lógica é lida, com custo baixo de RU, o que atende picos de 50 req/s.
      * </p>
      *
-     * @param id Chave determinística no formato '{comercianteId}_{dataConsolidacao}'.
+     * @param id            Chave determinística no formato '{comercianteId}_{dataConsolidacao}'.
      * @param comercianteId Identificador do comerciante (Partition Key).
      * @return Optional contendo o documento do saldo consolidado diário se existente.
      */
-    @Query("SELECT * FROM c WHERE c.id = @id AND c.comercianteId = @comercianteId")
-    Optional<SaldoConsolidadoDocument> findByIdAndComercianteId(
-            @Param("id") String id,
-            @Param("comercianteId") String comercianteId
-    );
+    public Optional<SaldoConsolidadoDocument> findByIdAndComercianteId(String id, String comercianteId) {
+        Objects.requireNonNull(id, "id cannot be null");
+        Objects.requireNonNull(comercianteId, "comercianteId cannot be null");
+
+        final var spec = new SqlQuerySpec(SQL_FIND_BY_ID, List.of(
+                new SqlParameter("@id", id),
+                new SqlParameter("@comercianteId", comercianteId)
+        ));
+        final var options = new CosmosQueryRequestOptions().setPartitionKey(new PartitionKey(comercianteId));
+
+        for (SaldoConsolidadoDocument document : container.queryItems(spec, options, SaldoConsolidadoDocument.class)) {
+            return Optional.of(document);
+        }
+        return Optional.empty();
+    }
 }

@@ -1,7 +1,5 @@
 package com.gec.carrefour.repository;
 
-import com.azure.spring.data.cosmos.core.mapping.Container;
-import com.azure.spring.data.cosmos.core.mapping.PartitionKey;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -10,9 +8,7 @@ import com.gec.carrefour.domain.Moeda;
 import com.gec.carrefour.domain.TipoLancamento;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.data.annotation.Id;
 
-import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.time.Instant;
 
@@ -33,26 +29,6 @@ class LancamentoDocumentTest {
     private LancamentoDocument documento() {
         return new LancamentoDocument("idem-1", "merchant-1", TipoLancamento.CREDITO,
                 new BigDecimal("100.50"), Moeda.BRL, "venda", DATA);
-    }
-
-    @Test
-    @DisplayName("is mapped to the Lancamentos container without auto creation")
-    void deveEstarMapeadoParaContainerLancamentos() {
-        Container container = LancamentoDocument.class.getAnnotation(Container.class);
-
-        assertThat(container).isNotNull();
-        assertThat(container.containerName()).isEqualTo("Lancamentos");
-        assertThat(container.autoCreateContainer()).isFalse();
-    }
-
-    @Test
-    @DisplayName("uses id as @Id and comercianteId as @PartitionKey")
-    void deveMapearChavePrimariaEParticao() throws Exception {
-        Field id = LancamentoDocument.class.getDeclaredField("id");
-        Field comercianteId = LancamentoDocument.class.getDeclaredField("comercianteId");
-
-        assertThat(id.getAnnotation(Id.class)).isNotNull();
-        assertThat(comercianteId.getAnnotation(PartitionKey.class)).isNotNull();
     }
 
     @Test

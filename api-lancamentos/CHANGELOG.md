@@ -1,5 +1,69 @@
 # Changelog
 
+## 2026-12-13 — Use the Cosmos SDK directly with SQL queries in the repositories
+
+### Context
+
+The two repositories used the Spring Data Cosmos interface (JPA style). The interface
+chose the write operation. It did not let the code say "insert, and fail if the
+`Idempotency-Key` is already stored" in one place and "insert or replace" in another.
+
+### Cause
+
+The `save` method of the Spring Data interface is an upsert. The `LancamentoService`
+needs a real insert. Its `save` must raise a `CosmosException` 409 when two requests
+carry the same `Idempotency-Key`. An upsert hides the duplicate, so the user would get a
+silent overwrite instead of the conflict the API promises. The
+`SaldoConsolidadoRepository` does need an upsert. The interface could not give a clear
+choice for each case.
+
+### Changed
+
+- **The documents are plain classes.** `LancamentoDocument` and `SaldoConsolidadoDocument`
+  no longer have `@Container`, `@PartitionKey` or `@Id`. The JSON field names and the date
+  formats are the same, so the stored data does not change.
+- **The repositories are concrete classes.** Each is a `@Repository` class with the same
+  bean name and the same method signatures. The services did not change.
+- **The reads use Cosmos SQL.** Each query is a `SqlQuerySpec` with `SqlParameter`, and it
+  sets the partition key with `CosmosQueryRequestOptions`.
+- **The writes use the call that each case needs.** `LancamentoRepository.save` uses
+  `createItem`, so a duplicate `Idempotency-Key` still raises a `CosmosException` 409.
+  `SaldoConsolidadoRepository.save` uses `upsertItem`.
+- **The extrato page uses `OFFSET` and `LIMIT`.** A second `SELECT VALUE COUNT(1)` query
+  gives the total, and the result is a `PageImpl`.
+- **The date bounds are text.** They use the pattern `yyyy-MM-dd'T'HH:mm:ss.SSS'Z'` in UTC,
+  because Cosmos compares `dataHoraLancamento` as text.
+- **The containers are lazy.** They are injected with `@Lazy @Qualifier("lancamentos")` and
+  `@Lazy @Qualifier("saldosDiarios")`, so Spring Boot still opens no Cosmos DB
+  connection at startup.
+- **The tests changed with the design.** The four repository and document tests now check
+  the method signatures, the SQL constants and the serialization, not the Spring Data
+  annotations.
+
+### Changed files
+
+| File | Change |
+| --- | --- |
+| `src/main/java/com/gec/carrefour/repository/LancamentoDocument.java` | plain class, no Spring Data annotations |
+| `src/main/java/com/gec/carrefour/repository/SaldoConsolidadoDocument.java` | plain class, no Spring Data annotations |
+| `src/main/java/com/gec/carrefour/repository/LancamentoRepository.java` | `@Repository` class with `createItem` and SQL reads |
+| `src/main/java/com/gec/carrefour/repository/SaldoConsolidadoRepository.java` | `@Repository` class with `upsertItem` and a SQL read |
+| `src/test/java/com/gec/carrefour/repository/*.java` | four tests updated to the new design |
+
+### Notes
+
+- The Spring Data Cosmos dependency and `AbstractCosmosConfiguration` are still in the
+  project. Nothing uses them now, but they were not removed.
+- `CosmosDbBootstrap` still creates the `local` containers with `IndexingMode.NONE`. A
+  query that filters or sorts on `dataHoraLancamento` may not use an index.
+
+### Verification
+
+- `./gradlew test --tests 'com.gec.carrefour.repository.*' --tests 'com.gec.carrefour.service.*'`
+  passed with 0 failures.
+- A real insert, a 409 on a duplicate `Idempotency-Key`, an upsert and a startup with no
+  Cosmos DB connection were not tested against a live database.
+
 ## 2026-12-13 — Validate request dates (dd/MM/yyyy) and fix Jackson record deserialization
 
 ### Context

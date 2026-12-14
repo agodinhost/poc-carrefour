@@ -1,37 +1,38 @@
 package com.gec.carrefour.repository;
 
-import com.azure.spring.data.cosmos.repository.CosmosRepository;
-import com.azure.spring.data.cosmos.repository.Query;
+import com.azure.cosmos.CosmosContainer;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.data.repository.query.Param;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Repository;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DisplayName("SaldoConsolidadoRepository Cosmos query contract")
+@DisplayName("SaldoConsolidadoRepository Cosmos SDK contract")
 class SaldoConsolidadoRepositoryTest {
 
     @Test
-    @DisplayName("is a Spring Data Cosmos repository bound to SaldoConsolidadoDocument")
-    void deveSerCosmosRepositoryDoDocumento() {
-        assertThat(CosmosRepository.class).isAssignableFrom(SaldoConsolidadoRepository.class);
-
+    @DisplayName("is a repository bean built from the lazy SaldosDiarios container")
+    void deveSerRepositorioComContainerLazy() {
         Repository repository = SaldoConsolidadoRepository.class.getAnnotation(Repository.class);
         assertThat(repository).isNotNull();
         assertThat(repository.value()).isEqualTo("saldoConsolidadoRepository");
+
+        Constructor<?> constructor = SaldoConsolidadoRepository.class.getConstructors()[0];
+        Parameter parameter = constructor.getParameters()[0];
+
+        assertThat(parameter.getType()).isEqualTo(CosmosContainer.class);
+        assertThat(parameter.getAnnotation(Lazy.class)).isNotNull();
     }
 
     @Test
-    @DisplayName("findByIdAndComercianteId runs a point read on id and partition key")
+    @DisplayName("findByIdAndComercianteId filters by id and partition key")
     void deveConsultarPorIdEParticao() {
         Method metodo = Arrays.stream(SaldoConsolidadoRepository.class.getDeclaredMethods())
                 .filter(m -> m.getName().equals("findByIdAndComercianteId"))
@@ -39,20 +40,20 @@ class SaldoConsolidadoRepositoryTest {
                 .orElseThrow(() -> new AssertionError("Method not found: findByIdAndComercianteId"));
 
         assertThat(metodo.getReturnType()).isEqualTo(Optional.class);
-
-        Query query = metodo.getAnnotation(Query.class);
-        assertThat(query).isNotNull();
-        assertThat(query.value())
+        assertThat(SaldoConsolidadoRepository.SQL_FIND_BY_ID)
                 .isEqualTo("SELECT * FROM c WHERE c.id = @id AND c.comercianteId = @comercianteId");
+        assertThat(metodo.getParameterTypes()).containsExactly(String.class, String.class);
+    }
 
-        List<String> nomes = Arrays.stream(metodo.getParameters())
-                .map(Parameter::getName)
-                .toList();
-        Map<String, String> binds = Arrays.stream(metodo.getParameters())
-                .collect(Collectors.toMap(Parameter::getName, p -> p.getAnnotation(Param.class).value()));
+    @Test
+    @DisplayName("save upserts and returns the same document")
+    void deveGravarDocumento() {
+        Method metodo = Arrays.stream(SaldoConsolidadoRepository.class.getDeclaredMethods())
+                .filter(m -> m.getName().equals("save"))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Method not found: save"));
 
-        assertThat(nomes).containsExactly("id", "comercianteId");
-        assertThat(binds).containsEntry("id", "id")
-                .containsEntry("comercianteId", "comercianteId");
+        assertThat(metodo.getReturnType()).isEqualTo(SaldoConsolidadoDocument.class);
+        assertThat(metodo.getParameterTypes()).containsExactly(SaldoConsolidadoDocument.class);
     }
 }

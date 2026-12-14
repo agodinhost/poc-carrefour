@@ -1,45 +1,42 @@
 package com.gec.carrefour.repository;
 
-import com.azure.spring.data.cosmos.core.mapping.Container;
-import com.azure.spring.data.cosmos.core.mapping.PartitionKey;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gec.carrefour.domain.Moeda;
 import com.gec.carrefour.domain.TipoLancamento;
-import org.springframework.data.annotation.Id;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 
 /**
- * Mapeamento de Persistência NoSQL do Container 'Lancamentos' no Azure Cosmos DB.
+ * Modelo de Persistência NoSQL do Container 'Lancamentos' no Azure Cosmos DB.
  * <p>
  * Representa o modelo de escrita (Write Side / Position Keeping) gravado de forma imutável no Hot Tier.
  * </p>
  * <p>
+ * Classe POJO simples, serializada pelo SDK Java do Cosmos DB. Não usa anotações do Spring Data.
+ * </p>
+ * <p>
  * Estrutura de Armazenamento NoSQL:
  * <ul>
- *   <li><b>Chave de Partição (@PartitionKey):</b> /comercianteId - Agrupa os dados do mesmo comerciante na mesma partição física.</li>
- *   <li><b>Chave Primária (@Id):</b> Preenchida com a Idempotency-Key enviada na requisição, garantindo unicidade nativa NoSQL.</li>
- *   <li><b>Retenção (TTL):</b> A política de expurgo (365 dias) é gerenciada diretamente na infraestrutura do contêiner do Cosmos DB, sem necessidade de atributo na classe Java.</li>
+ *   <li><b>Chave de Partição:</b> /comercianteId - Agrupa os dados do mesmo comerciante na mesma partição física.</li>
+ *   <li><b>Chave Primária:</b> Preenchida com a Idempotency-Key enviada na requisição, garantindo unicidade nativa NoSQL.</li>
+ *   <li><b>Retenção (TTL):</b> A política de expurgo (365 dias) é gerenciada diretamente na infraestrutura do contêiner do Cosmos DB.</li>
  * </ul>
  */
-@Container(containerName = "Lancamentos", autoCreateContainer = false)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class LancamentoDocument {
 
     /**
      * Chave primária única do documento no Cosmos DB (preenchida com a Idempotency-Key).
      */
-    @Id
     @JsonProperty("id")
     private String id;
 
     /**
      * Chave de Partição (Partition Key) do container.
      */
-    @PartitionKey
     @JsonProperty("comercianteId")
     private String comercianteId;
 
@@ -69,13 +66,16 @@ public class LancamentoDocument {
 
     /**
      * Timestamp ISO 8601 em UTC da ocorrência da transação.
+     * <p>
+     * O formato fixo com milissegundos mantém a comparação de datas por texto nas consultas SQL previsível.
+     * </p>
      */
     @JsonProperty("dataHoraLancamento")
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", timezone = "UTC")
     private Instant dataHoraLancamento;
 
     /**
-     * Construtor padrão exigido pelo Spring Data / Jackson.
+     * Construtor padrão exigido pelo serializador do SDK.
      */
     public LancamentoDocument() {
     }

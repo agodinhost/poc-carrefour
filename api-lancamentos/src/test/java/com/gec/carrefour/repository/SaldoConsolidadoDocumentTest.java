@@ -1,7 +1,5 @@
 package com.gec.carrefour.repository;
 
-import com.azure.spring.data.cosmos.core.mapping.Container;
-import com.azure.spring.data.cosmos.core.mapping.PartitionKey;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -9,9 +7,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.gec.carrefour.domain.Moeda;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.data.annotation.Id;
 
-import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -36,26 +32,6 @@ class SaldoConsolidadoDocumentTest {
         return new SaldoConsolidadoDocument("merchant-1_2026-12-13", "merchant-1", DATA,
                 new BigDecimal("100.00"), new BigDecimal("40.00"), new BigDecimal("60.00"),
                 Moeda.BRL, AGORA);
-    }
-
-    @Test
-    @DisplayName("is mapped to the SaldosDiarios container without auto creation")
-    void deveEstarMapeadoParaContainerSaldosDiarios() {
-        Container container = SaldoConsolidadoDocument.class.getAnnotation(Container.class);
-
-        assertThat(container).isNotNull();
-        assertThat(container.containerName()).isEqualTo("SaldosDiarios");
-        assertThat(container.autoCreateContainer()).isFalse();
-    }
-
-    @Test
-    @DisplayName("uses id as @Id and comercianteId as @PartitionKey")
-    void deveMapearChavePrimariaEParticao() throws Exception {
-        Field id = SaldoConsolidadoDocument.class.getDeclaredField("id");
-        Field comercianteId = SaldoConsolidadoDocument.class.getDeclaredField("comercianteId");
-
-        assertThat(id.getAnnotation(Id.class)).isNotNull();
-        assertThat(comercianteId.getAnnotation(PartitionKey.class)).isNotNull();
     }
 
     @Test

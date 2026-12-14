@@ -1,45 +1,42 @@
 package com.gec.carrefour.repository;
 
-import com.azure.spring.data.cosmos.core.mapping.Container;
-import com.azure.spring.data.cosmos.core.mapping.PartitionKey;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gec.carrefour.domain.Moeda;
-import org.springframework.data.annotation.Id;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
 /**
- * Mapeamento de Persistência NoSQL do Container 'SaldosDiarios' no Azure Cosmos DB.
+ * Modelo de Persistência NoSQL do Container 'SaldosDiarios' no Azure Cosmos DB.
  * <p>
  * Representa a projeção do modelo de leitura (Read Side / Financial Accounting) acumulada assincronamente.
  * </p>
  * <p>
+ * Classe POJO simples, serializada pelo SDK Java do Cosmos DB. Não usa anotações do Spring Data.
+ * </p>
+ * <p>
  * Estrutura de Armazenamento NoSQL:
  * <ul>
- *   <li><b>Chave de Partição (@PartitionKey):</b> /comercianteId - Agrupa os saldos diários do mesmo comerciante.</li>
- *   <li><b>Chave Primária (@Id):</b> Montada no formato determinístico '{comercianteId}_{dataConsolidacao}' para habilitar Point Reads (1 RU / <10ms).</li>
+ *   <li><b>Chave de Partição:</b> /comercianteId - Agrupa os saldos diários do mesmo comerciante.</li>
+ *   <li><b>Chave Primária:</b> Montada no formato determinístico '{comercianteId}_{dataConsolidacao}' para habilitar Point Reads (1 RU / &lt;10ms).</li>
  *   <li><b>Retenção (TTL):</b> A política de expurgo (730 dias / 2 anos) é gerenciada no contêiner do Cosmos DB.</li>
  * </ul>
  */
-@Container(containerName = "SaldosDiarios", autoCreateContainer = false)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class SaldoConsolidadoDocument {
 
     /**
      * Chave primária determinística (ex: "merchant-789234_2026-12-06").
      */
-    @Id
     @JsonProperty("id")
     private String id;
 
     /**
      * Chave de Partição (Partition Key) do container.
      */
-    @PartitionKey
     @JsonProperty("comercianteId")
     private String comercianteId;
 
@@ -82,7 +79,7 @@ public class SaldoConsolidadoDocument {
     private Instant ultimaAtualizacao;
 
     /**
-     * Construtor padrão exigido pelo Spring Data / Jackson.
+     * Construtor padrão exigido pelo serializador do SDK.
      */
     public SaldoConsolidadoDocument() {
     }
@@ -121,7 +118,7 @@ public class SaldoConsolidadoDocument {
         if (comercianteId == null || dataConsolidacao == null) {
             throw new IllegalArgumentException("ComercianteId e DataConsolidacao não podem ser nulos.");
         }
-        return comercianteId.trim() + "_" + dataConsolidacao.toString();
+        return comercianteId.trim() + "_" + dataConsolidacao;
     }
 
     public String getId() {
