@@ -9,18 +9,9 @@ subprojects {
     group = project.groupId
     version = project.version
 
-    repositories {
-        mavenCentral()
-    }
-
     // Code quality plugin, defined in xCodeQuality/src/main/groovy/code-quality.gradle.
-    // Adds Checkstyle, PMD, SpotBugs + FindSecBugs and JaCoCo to every module.
+    // Adds Java setup, Checkstyle, PMD, SpotBugs + FindSecBugs and JaCoCo to every module.
     // Usage: ./gradlew check         -> style, PMD, SpotBugs and tests
     //        ./gradlew jacocoTestReport -> coverage report per module
     apply plugin: 'code-quality'
-
-    tasks.withType(Javadoc).configureEach {
-        options.addStringOption('Xdoclint:none', '-quiet')
-        failOnError = false
-    }
 }

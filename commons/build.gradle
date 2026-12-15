@@ -2,14 +2,6 @@ plugins {
     id 'java-library'
 }
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
-}
-
 // Shared library (package com.gec.commons) used by api-lancamentos and change-feed.
 // It has no Spring dependency: only Jackson, SLF4J and the JDK.
 dependencies {
@@ -28,8 +20,4 @@ dependencies {
     testRuntimeOnly 'org.hibernate.validator:hibernate-validator'
     testRuntimeOnly 'org.glassfish:jakarta.el:4.0.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-}
-
-tasks.named('test') {
-    useJUnitPlatform()
 }

@@ -1,33 +1,66 @@
 // Code-quality convention plugin.
-// Apply it to a Java project: it adds Checkstyle, PMD, SpotBugs (with FindSecBugs) and JaCoCo.
+// Apply it to a Java project: it sets the Java build rules and adds
+// Checkstyle, PMD, SpotBugs (with FindSecBugs) and JaCoCo.
 //
 // Tools:
-//   Checkstyle  -> style rules (formatting, imports, naming). Config: config/checkstyle/checkstyle.xml
-//   PMD         -> code smell rules (error prone patterns).   Config: config/pmd/pmd.xml
+//   Checkstyle  -> style rules (formatting, imports, naming). Config: xCodeQuality/config/checkstyle.xml
+//   PMD         -> code smell rules (error prone patterns).   Config: xCodeQuality/config/pmd.xml
 //   SpotBugs    -> bytecode bug detector. FindSecBugs is a SpotBugs plugin that adds security rules.
 //   JaCoCo      -> test coverage report.
 //
 // FindBugs is not used: it is discontinued and replaced by SpotBugs.
-//
-// Config folder: <root>/config by default. Change it with -PqualityConfigDir=<name>.
 
 import com.github.spotbugs.snom.SpotBugsTask
 
 plugins {
+    // Java build setup common to all modules.
+    id 'java'
     id 'checkstyle'
     id 'pmd'
     id 'com.github.spotbugs'
     id 'jacoco'
 }
 
-// Folder with the tool config files, relative to the root project.
-def configDir = rootProject.file(
-    providers.gradleProperty('qualityConfigDir').getOrElse('config'))
+// Folder with the tool config files, inside this included build (xCodeQuality/config).
+def qualityBuild = gradle.includedBuilds.find { it.name == 'xCodeQuality' }
+def configDir = new File(qualityBuild.projectDir, 'config')
+
+// Dependencies come from Maven Central.
+repositories {
+    mavenCentral()
+}
+
+// --- Java: compiler, encoding and docs ---------------------------------------
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+// All source files are UTF-8.
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// Resource files are filtered and copied as UTF-8.
+tasks.withType(ProcessResources).configureEach {
+    filteringCharset = 'UTF-8'
+}
+
+// Javadoc uses UTF-8. Missing Javadoc comments do not fail the build.
+tasks.withType(Javadoc).configureEach {
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.addStringOption('Xdoclint:none', '-quiet')
+    failOnError = false
+}
 
 // --- Checkstyle: style conventions -------------------------------------------
 checkstyle {
     toolVersion = '10.21.0'
-    configFile = new File(configDir, 'checkstyle/checkstyle.xml')
+    configFile = new File(configDir, 'checkstyle.xml')
     ignoreFailures = false
 }
 
@@ -41,7 +74,7 @@ tasks.withType(Checkstyle).configureEach {
 // --- PMD: code smells --------------------------------------------------------
 pmd {
     toolVersion = '7.6.0'
-    ruleSetFiles = files(new File(configDir, 'pmd/pmd.xml'))
+    ruleSetFiles = files(new File(configDir, 'pmd.xml'))
     // Do not add the default rule sets: only the rules from our file.
     ruleSets = []
     ignoreFailures = false
@@ -65,14 +98,9 @@ spotbugs {
 dependencies {
     // FindSecBugs: SpotBugs plugin with security bug patterns.
     spotbugsPlugins 'com.h3xstream.findsecbugs:findsecbugs-plugin:1.14.0'
-}
 
-// Annotations to suppress a single SpotBugs finding with a reason (@SuppressFBWarnings).
-// Added when the module applies the Java plugin, so the configuration exists.
-plugins.withId('java') {
-    dependencies {
-        compileOnly 'com.github.spotbugs:spotbugs-annotations:4.8.6'
-    }
+    // Annotations to suppress a single SpotBugs finding with a reason (@SuppressFBWarnings).
+    compileOnly 'com.github.spotbugs:spotbugs-annotations:4.8.6'
 }
 
 tasks.withType(SpotBugsTask).configureEach {
