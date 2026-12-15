@@ -1,10 +1,10 @@
 package com.gec.commons;
 
+import static com.gec.assist.XClass.hasOnlyStaticMembers;
 import static com.gec.commons.XString.mask;
 import static com.gec.commons.XString.maskHead;
 import static com.gec.commons.XString.maskTail;
 import static com.gec.commons.XString.propertyMask;
-import static com.gec.assist.XClass.hasOnlyStaticMembers;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.DisplayName;
@@ -13,11 +13,13 @@ import org.junit.jupiter.api.Test;
 /**
  * <p>XString utilities tests.</p>
  */
+// Test fixture values repeat on purpose.
+@SuppressWarnings("PMD.AvoidDuplicateLiterals")
 public class XStringTest {
 
   @Test
   @DisplayName("XString should have only static members")
-  public void XString_shouldHaveOnlyStaticMembers() {
+  public void shouldHaveOnlyStaticMembers() {
     hasOnlyStaticMembers(XString.class, true);
   }
 
@@ -28,7 +30,7 @@ public class XStringTest {
     var mask1 = "***************************0";
     var mask2 = "**************************90";
     var mask3 = "*************************890";
-    var mask4 = "************************7890";
+    final var mask4 = "************************7890";
 
     assertEquals(mask1, maskHead(test, 1), "should be '" + mask1 + "'");
     assertEquals(mask2, maskHead(test, 2), "should be '" + mask2 + "'");
@@ -48,7 +50,7 @@ public class XStringTest {
     var mask1 = "1***************************";
     var mask2 = "12**************************";
     var mask3 = "123*************************";
-    var mask4 = "1234************************";
+    final var mask4 = "1234************************";
 
     assertEquals(mask1, maskTail(test, 1), "should be '" + mask1 + "'");
     assertEquals(mask2, maskTail(test, 2), "should be '" + mask2 + "'");
@@ -68,7 +70,7 @@ public class XStringTest {
     var mask1 = "1**************************0";
     var mask2 = "12************************90";
     var mask3 = "123**********************890";
-    var mask4 = "1234********************7890";
+    final var mask4 = "1234********************7890";
 
     assertEquals(mask1, mask(test, 1), "should be '" + mask1 + "'");
     assertEquals(mask2, mask(test, 2), "should be '" + mask2 + "'");
@@ -94,7 +96,7 @@ public class XStringTest {
     var mask1 = propsBase + "SharedAccessKey=O******************************************=";
     var mask2 = propsBase + "SharedAccessKey=Ot****************************************4=";
     var mask3 = propsBase + "SharedAccessKey=OtL**************************************R4=";
-    var mask4 = propsBase + "SharedAccessKey=OtLo************************************DR4=";
+    final var mask4 = propsBase + "SharedAccessKey=OtLo************************************DR4=";
 
     assertEquals(mask1, propertyMask(props1, prop, 1), "should be '" + mask1 + "'");
     assertEquals(mask2, propertyMask(props1, prop, 2), "should be '" + mask2 + "'");
@@ -120,7 +122,7 @@ public class XStringTest {
     var mask1 = "SharedAccessKey=O******************************************=;" + propsBase;
     var mask2 = "SharedAccessKey=Ot****************************************4=;" + propsBase;
     var mask3 = "SharedAccessKey=OtL**************************************R4=;" + propsBase;
-    var mask4 = "SharedAccessKey=OtLo************************************DR4=;" + propsBase;
+    final var mask4 = "SharedAccessKey=OtLo************************************DR4=;" + propsBase;
 
     assertEquals(mask1, propertyMask(props1, prop, 1), "should be '" + mask1 + "'");
     assertEquals(mask2, propertyMask(props1, prop, 2), "should be '" + mask2 + "'");

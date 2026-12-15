@@ -1,10 +1,5 @@
 package com.gec.carrefour.config;
 
-import com.azure.messaging.servicebus.administration.ServiceBusAdministrationClient;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.ObjectProvider;
-
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -12,7 +7,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.azure.messaging.servicebus.administration.ServiceBusAdministrationClient;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.ObjectProvider;
+
 @DisplayName("ServiceBusBootstrap tests")
+// Test fixture values repeat on purpose.
+@SuppressWarnings("PMD.AvoidDuplicateLiterals")
 class ServiceBusBootstrapTest {
 
     private ServiceBusConfig config(boolean enabled, String connection, String topic, boolean create) {

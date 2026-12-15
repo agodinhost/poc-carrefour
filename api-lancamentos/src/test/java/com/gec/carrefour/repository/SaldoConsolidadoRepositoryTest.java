@@ -1,19 +1,18 @@
 package com.gec.carrefour.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.azure.cosmos.CosmosContainer;
 import com.gec.commons.domain.SaldoConsolidado;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.stereotype.Repository;
-
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.util.Arrays;
 import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.stereotype.Repository;
 
 @DisplayName("SaldoConsolidadoRepository Cosmos SDK contract")
 class SaldoConsolidadoRepositoryTest {

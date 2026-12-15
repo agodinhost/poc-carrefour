@@ -1,10 +1,17 @@
 package com.gec.carrefour.config;
 
+import static com.gec.commons.XLog.createLogger;
+import static com.gec.commons.XLog.getInstanceId;
+
 import com.azure.cosmos.CosmosException;
 import com.gec.commons.exceptions.IdempotenciaConflitoException;
 import com.gec.commons.exceptions.RecursoNaoEncontradoException;
 import com.gec.commons.exceptions.RegraNegocioException;
 import jakarta.validation.ConstraintViolationException;
+import java.net.URI;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -16,18 +23,9 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.net.URI;
-import java.time.Instant;
-import java.util.HashMap;
-import java.util.Map;
-
-import static com.gec.commons.XLog.createLogger;
-import static com.gec.commons.XLog.getInstanceId;
-
 /**
  * <p>Manipulador Global de Exceções em conformidade com a RFC 7807 (Problem Details).</p>
  * <p>Utiliza a classe nativa org.springframework.http.ProblemDetail do Spring Boot 3 / Spring Framework 6.</p>
- * </br>
  * <p>Nota para os navegantes:</p>
  * <p>Sobre a anotação @ResponseStatus(HttpStatus.x) - exceções tratadas no RestControllerAdvice/ExceptionHandler
  * com ProblemDetail não devem levar essa anotação. Resumindo: ou você anota a exceção e não a trata aqui OU você a
@@ -35,6 +33,8 @@ import static com.gec.commons.XLog.getInstanceId;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final String TIMESTAMP = "timestamp";
 
     public final int instanceId;
     private final Logger log;
@@ -61,7 +61,7 @@ public class GlobalExceptionHandler {
         );
         problemDetail.setTitle("Erro de Validação de Dados");
         problemDetail.setType(URI.create("urn:problem-type:bad-request"));
-        problemDetail.setProperty("timestamp", Instant.now());
+        problemDetail.setProperty(TIMESTAMP, Instant.now());
 
         Map<String, String> fieldErrors = new HashMap<>();
         for (FieldError error : ex.getBindingResult().getFieldErrors()) {
@@ -85,7 +85,7 @@ public class GlobalExceptionHandler {
         );
         problemDetail.setTitle("Parâmetro Inválido");
         problemDetail.setType(URI.create("urn:problem-type:bad-request"));
-        problemDetail.setProperty("timestamp", Instant.now());
+        problemDetail.setProperty(TIMESTAMP, Instant.now());
 
         Map<String, String> violations = new HashMap<>();
         ex.getConstraintViolations().forEach(violation ->
@@ -109,7 +109,7 @@ public class GlobalExceptionHandler {
         );
         problemDetail.setTitle("Cabeçalho Obrigatório Ausente");
         problemDetail.setType(URI.create("urn:problem-type:missing-header"));
-        problemDetail.setProperty("timestamp", Instant.now());
+        problemDetail.setProperty(TIMESTAMP, Instant.now());
 
         return problemDetail;
     }
@@ -127,7 +127,7 @@ public class GlobalExceptionHandler {
         );
         problemDetail.setTitle("Parâmetro de Busca Ausente");
         problemDetail.setType(URI.create("urn:problem-type:missing-parameter"));
-        problemDetail.setProperty("timestamp", Instant.now());
+        problemDetail.setProperty(TIMESTAMP, Instant.now());
 
         return problemDetail;
     }
@@ -161,7 +161,7 @@ public class GlobalExceptionHandler {
         );
         problemDetail.setTitle("Recurso Não Encontrado");
         problemDetail.setType(URI.create("urn:problem-type:not-found"));
-        problemDetail.setProperty("timestamp", Instant.now());
+        problemDetail.setProperty(TIMESTAMP, Instant.now());
 
         return problemDetail;
     }
@@ -179,7 +179,7 @@ public class GlobalExceptionHandler {
         );
         problemDetail.setTitle("Regra de Negócio Violada");
         problemDetail.setType(URI.create("urn:problem-type:unprocessable-entity"));
-        problemDetail.setProperty("timestamp", Instant.now());
+        problemDetail.setProperty(TIMESTAMP, Instant.now());
 
         return problemDetail;
     }
@@ -197,7 +197,7 @@ public class GlobalExceptionHandler {
         );
         problemDetail.setTitle("Conflito de Idempotência");
         problemDetail.setType(URI.create("urn:problem-type:conflict"));
-        problemDetail.setProperty("timestamp", Instant.now());
+        problemDetail.setProperty(TIMESTAMP, Instant.now());
 
         return problemDetail;
     }
@@ -243,7 +243,7 @@ public class GlobalExceptionHandler {
         );
         problemDetail.setTitle(title);
         problemDetail.setType(URI.create(typeUri));
-        problemDetail.setProperty("timestamp", Instant.now());
+        problemDetail.setProperty(TIMESTAMP, Instant.now());
         problemDetail.setProperty("cosmosSubStatusCode", ex.getSubStatusCode());
 
         return problemDetail;
@@ -262,7 +262,7 @@ public class GlobalExceptionHandler {
         );
         problemDetail.setTitle("Erro Interno do Servidor");
         problemDetail.setType(URI.create("urn:problem-type:internal-server-error"));
-        problemDetail.setProperty("timestamp", Instant.now());
+        problemDetail.setProperty(TIMESTAMP, Instant.now());
 
         return problemDetail;
     }

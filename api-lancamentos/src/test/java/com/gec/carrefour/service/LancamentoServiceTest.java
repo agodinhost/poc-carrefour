@@ -1,14 +1,29 @@
 package com.gec.carrefour.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.azure.cosmos.CosmosException;
-import com.gec.commons.domain.Moeda;
-import com.gec.commons.domain.TipoLancamento;
 import com.gec.carrefour.dtos.ExtratoResponse;
 import com.gec.carrefour.dtos.LancamentoRequest;
 import com.gec.carrefour.dtos.LancamentoResponse;
-import com.gec.commons.exceptions.RecursoNaoEncontradoException;
-import com.gec.commons.domain.Lancamento;
 import com.gec.carrefour.repository.LancamentoRepository;
+import com.gec.commons.domain.Lancamento;
+import com.gec.commons.domain.Moeda;
+import com.gec.commons.domain.TipoLancamento;
+import com.gec.commons.exceptions.RecursoNaoEncontradoException;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,25 +34,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
-import java.util.List;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 @DisplayName("LancamentoService unit tests")
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
+// Test fixture values repeat on purpose.
+@SuppressWarnings("PMD.AvoidDuplicateLiterals")
 class LancamentoServiceTest {
 
     @Mock
@@ -87,36 +88,36 @@ class LancamentoServiceTest {
         assertThat(salvo.getDataHoraLancamento()).isNotNull();
     }
 
-//    @Test
-//    @DisplayName("a 409 conflict recovers the existing document and flags a resubmission")
-//    void deveRecuperarLancamentoExistenteViaConflito409() {
-//        CosmosException excecao = mock(CosmosException.class);
-//        when(excecao.getStatusCode()).thenReturn(409);
-//        when(lancamentoRepository.save(any(Lancamento.class))).thenThrow(excecao);
-//
-//        Lancamento existente = documento("idem-1", "merchant-1", "venda original");
-//        when(lancamentoRepository.findByIdAndComercianteId("idem-1", "merchant-1"))
-//                .thenReturn(Optional.of(existente));
-//
-//        RegistroLancamentoResult result = service.registrarLancamento(request(), "idem-1");
-//
-//        assertThat(result.isNovaTransacao()).isFalse();
-//        assertThat(result.response().descricao()).isEqualTo("venda original");
-//        assertThat(result.response().lancamentoId()).isEqualTo("idem-1");
-//    }
-//
-//    @Test
-//    @DisplayName("a 409 conflict without a found document throws RecursoNaoEncontradoException")
-//    void deveLancarRecursoNaoEncontradoApos409() {
-//        CosmosException excecao = mock(CosmosException.class);
-//        when(excecao.getStatusCode()).thenReturn(409);
-//        when(lancamentoRepository.save(any(Lancamento.class))).thenThrow(excecao);
-//        when(lancamentoRepository.findByIdAndComercianteId("idem-1", "merchant-1"))
-//                .thenReturn(Optional.empty());
-//
-//        assertThatThrownBy(() -> service.registrarLancamento(request(), "idem-1"))
-//                .isInstanceOf(RecursoNaoEncontradoException.class);
-//    }
+    //    @Test
+    //    @DisplayName("a 409 conflict recovers the existing document and flags a resubmission")
+    //    void deveRecuperarLancamentoExistenteViaConflito409() {
+    //        CosmosException excecao = mock(CosmosException.class);
+    //        when(excecao.getStatusCode()).thenReturn(409);
+    //        when(lancamentoRepository.save(any(Lancamento.class))).thenThrow(excecao);
+    //
+    //        Lancamento existente = documento("idem-1", "merchant-1", "venda original");
+    //        when(lancamentoRepository.findByIdAndComercianteId("idem-1", "merchant-1"))
+    //                .thenReturn(Optional.of(existente));
+    //
+    //        RegistroLancamentoResult result = service.registrarLancamento(request(), "idem-1");
+    //
+    //        assertThat(result.isNovaTransacao()).isFalse();
+    //        assertThat(result.response().descricao()).isEqualTo("venda original");
+    //        assertThat(result.response().lancamentoId()).isEqualTo("idem-1");
+    //    }
+    //
+    //    @Test
+    //    @DisplayName("a 409 conflict without a found document throws RecursoNaoEncontradoException")
+    //    void deveLancarRecursoNaoEncontradoApos409() {
+    //        CosmosException excecao = mock(CosmosException.class);
+    //        when(excecao.getStatusCode()).thenReturn(409);
+    //        when(lancamentoRepository.save(any(Lancamento.class))).thenThrow(excecao);
+    //        when(lancamentoRepository.findByIdAndComercianteId("idem-1", "merchant-1"))
+    //                .thenReturn(Optional.empty());
+    //
+    //        assertThatThrownBy(() -> service.registrarLancamento(request(), "idem-1"))
+    //                .isInstanceOf(RecursoNaoEncontradoException.class);
+    //    }
 
     @Test
     @DisplayName("a 409 conflict throws IdempotenciaConflitoException")

@@ -7,13 +7,12 @@ import com.azure.cosmos.models.PartitionKey;
 import com.azure.cosmos.models.SqlParameter;
 import com.azure.cosmos.models.SqlQuerySpec;
 import com.gec.commons.domain.SaldoConsolidado;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.stereotype.Repository;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.stereotype.Repository;
 
 /**
  * Repositório do container 'SaldosDiarios' no Azure Cosmos DB (Read Side / Financial Accounting).
@@ -80,9 +79,7 @@ public class SaldoConsolidadoRepository {
         ));
         final var options = new CosmosQueryRequestOptions().setPartitionKey(new PartitionKey(comercianteId));
 
-        for (SaldoConsolidado document : container.queryItems(spec, options, SaldoConsolidado.class)) {
-            return Optional.of(document);
-        }
-        return Optional.empty();
+        final var iterator = container.queryItems(spec, options, SaldoConsolidado.class).iterator();
+        return iterator.hasNext() ? Optional.of(iterator.next()) : Optional.empty();
     }
 }

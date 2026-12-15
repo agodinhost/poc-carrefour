@@ -2,7 +2,7 @@ rootProject.name = 'poc-banco-carrefour'
 
 // Local build with the reusable code-quality convention plugin.
 // Applied to each module in build.gradle (subprojects block).
-includeBuild 'build-logic'
+includeBuild 'xCodeQuality'
 
 // Shared library (package com.gec.commons), used by both applications.
 include 'commons'

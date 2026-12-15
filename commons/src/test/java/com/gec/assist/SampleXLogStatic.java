@@ -1,10 +1,10 @@
 package com.gec.assist;
 
-import jakarta.annotation.PreDestroy;
-import org.slf4j.Logger;
-
 import static com.gec.commons.XLog.createLogger;
 import static com.gec.commons.XLog.getInstanceId;
+
+import jakarta.annotation.PreDestroy;
+import org.slf4j.Logger;
 
 /**
  * <p>Test class for the XLog, as static log.</p>

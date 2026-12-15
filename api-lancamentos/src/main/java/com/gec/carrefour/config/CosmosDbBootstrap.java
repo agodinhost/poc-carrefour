@@ -1,22 +1,21 @@
 package com.gec.carrefour.config;
 
+import static com.gec.commons.XLog.createLogger;
+import static com.gec.commons.XLog.getInstanceId;
+
 import com.azure.cosmos.CosmosClient;
 import com.azure.cosmos.models.CosmosContainerProperties;
 import com.azure.cosmos.models.IndexingMode;
 import com.azure.cosmos.models.IndexingPolicy;
 import com.azure.cosmos.models.ThroughputProperties;
+import java.util.Objects;
+import javax.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.annotation.Profile;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
-
-import javax.annotation.PreDestroy;
-import java.util.Objects;
-
-import static com.gec.commons.XLog.createLogger;
-import static com.gec.commons.XLog.getInstanceId;
 
 /**
  * <p>Local Azure Cosmos Db Beans.
@@ -63,7 +62,7 @@ public class CosmosDbBootstrap {
         log.debug("creating CosmosDb Database '{}' ... ", config.database);
         final var throughput = ThroughputProperties.createAutoscaledThroughput(config.autoscaleMaxThroughput);
         final var client = clientProvider.getObject();
-        final var response = client.createDatabaseIfNotExists(config.database, throughput);
+        client.createDatabaseIfNotExists(config.database, throughput);
         final var database = client.getDatabase(config.database);
         log.info("#{}, CosmosDb Database '{}' created.", instanceId, config.database);
 

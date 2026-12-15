@@ -21,11 +21,13 @@ import org.junit.jupiter.api.Test;
 /**
  * <p>XDate utilities tests.</p>
  */
+// Test fixture values repeat on purpose.
+@SuppressWarnings("PMD.AvoidDuplicateLiterals")
 public class XDateTest {
 
     @Test
     @DisplayName("XDate should have only static members")
-    public void XDate_shouldHaveOnlyStaticMembers() {
+    public void shouldHaveOnlyStaticMembers() {
         hasOnlyStaticMembers(XDate.class, true);
     }
 
@@ -67,8 +69,8 @@ public class XDateTest {
     }
 
     @Test
-    @DisplayName("XDateTest formatAsYYYYMMDD()")
-    public void formatAsYYYYMMDD() {
+    @DisplayName("XDateTest formatAsYearMonthDay()")
+    public void formatAsYearMonthDay() {
         String yymmdd = "240609";
         String result = XDate.formatAsYYYY(yymmdd);
         assertEquals("20240609", result, "should be '20240609'");

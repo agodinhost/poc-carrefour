@@ -1,10 +1,9 @@
 package com.gec.commons.templates;
 
-import org.slf4j.Logger;
+import static com.gec.commons.XLog.createLogger;
 
 import java.lang.invoke.MethodHandles;
-
-import static com.gec.commons.XLog.createLogger;
+import org.slf4j.Logger;
 
 /**
  * <p>Interface to use an static logger.</p>

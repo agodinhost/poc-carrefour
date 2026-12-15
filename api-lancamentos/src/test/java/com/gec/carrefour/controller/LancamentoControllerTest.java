@@ -1,5 +1,13 @@
 package com.gec.carrefour.controller;
 
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -11,6 +19,10 @@ import com.gec.carrefour.dtos.LancamentoResponse;
 import com.gec.carrefour.service.LancamentoService;
 import com.gec.commons.domain.Moeda;
 import com.gec.commons.domain.TipoLancamento;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,18 +33,9 @@ import org.springframework.http.converter.json.MappingJackson2HttpMessageConvert
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
 @ExtendWith(MockitoExtension.class)
+// Test fixture values repeat on purpose.
+@SuppressWarnings("PMD.AvoidDuplicateLiterals")
 class LancamentoControllerTest {
 
     @Mock
@@ -84,19 +87,19 @@ class LancamentoControllerTest {
                 .andExpect(jsonPath("$.descricao").value("venda"));
     }
 
-//    @Test
-//    void deveRetornar409ParaResubmissaoIdempotente() throws Exception {
-//        when(lancamentoService.registrarLancamento(
-//                org.mockito.ArgumentMatchers.any(LancamentoRequest.class), eq("idem-1")))
-//                .thenReturn(resposta());
-//
-//        mockMvc.perform(post("/v1/lancamentos")
-//                        .header("Idempotency-Key", "idem-1")
-//                        .contentType(MediaType.APPLICATION_JSON)
-//                        .content("{\"comercianteId\":\"merchant-1\",\"tipoLancamento\":\"CREDITO\",\"valor\":100.50,\"moeda\":\"BRL\",\"descricao\":\"venda\"}"))
-//                .andExpect(status().isConflict())
-//                .andExpect(jsonPath("$.lancamentoId").value("idem-1"));
-//    }
+    //    @Test
+    //    void deveRetornar409ParaResubmissaoIdempotente() throws Exception {
+    //        when(lancamentoService.registrarLancamento(
+    //                org.mockito.ArgumentMatchers.any(LancamentoRequest.class), eq("idem-1")))
+    //                .thenReturn(resposta());
+    //
+    //        mockMvc.perform(post("/v1/lancamentos")
+    //                        .header("Idempotency-Key", "idem-1")
+    //                        .contentType(MediaType.APPLICATION_JSON)
+    //                        .content("{\"comercianteId\":\"merchant-1\",\"tipoLancamento\":\"CREDITO\",\"valor\":100.50,\"moeda\":\"BRL\",\"descricao\":\"venda\"}"))
+    //                .andExpect(status().isConflict())
+    //                .andExpect(jsonPath("$.lancamentoId").value("idem-1"));
+    //    }
 
     @Test
     void deveRetornar400QuandoIdempotencyKeyFalta() throws Exception {

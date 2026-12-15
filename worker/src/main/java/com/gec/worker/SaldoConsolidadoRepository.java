@@ -4,7 +4,6 @@ import com.azure.cosmos.CosmosException;
 import com.azure.cosmos.models.CosmosItemRequestOptions;
 import com.azure.cosmos.models.PartitionKey;
 import com.gec.commons.domain.SaldoConsolidado;
-
 import java.util.Objects;
 import java.util.Optional;
 
@@ -14,6 +13,8 @@ import java.util.Optional;
  * key is '/comercianteId'. A read by key and partition is a single-partition point read.
  */
 final class SaldoConsolidadoRepository {
+
+    private static final int HTTP_NOT_FOUND = 404;
 
     /**
      * Document and its ETag, used to replace the document only if nobody changed it in between.
@@ -40,7 +41,7 @@ final class SaldoConsolidadoRepository {
                     .readItem(id, new PartitionKey(comercianteId), SaldoConsolidado.class);
             return Optional.of(new Item(response.getItem(), response.getETag()));
         } catch (CosmosException e) {
-            if (e.getStatusCode() == 404) {
+            if (e.getStatusCode() == HTTP_NOT_FOUND) {
                 return Optional.empty();
             }
             throw e;

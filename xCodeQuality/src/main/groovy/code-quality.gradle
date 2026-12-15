@@ -64,7 +64,15 @@ spotbugs {
 
 dependencies {
     // FindSecBugs: SpotBugs plugin with security bug patterns.
-    spotbugsPlugins 'com.h3xstream.findsecbugs:findsecbugs-plugin:1.13.0'
+    spotbugsPlugins 'com.h3xstream.findsecbugs:findsecbugs-plugin:1.14.0'
+}
+
+// Annotations to suppress a single SpotBugs finding with a reason (@SuppressFBWarnings).
+// Added when the module applies the Java plugin, so the configuration exists.
+plugins.withId('java') {
+    dependencies {
+        compileOnly 'com.github.spotbugs:spotbugs-annotations:4.8.6'
+    }
 }
 
 tasks.withType(SpotBugsTask).configureEach {

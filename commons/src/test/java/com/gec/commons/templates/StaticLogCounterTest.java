@@ -1,10 +1,10 @@
 package com.gec.commons.templates;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+
 import com.gec.assist.SampleStaticLogCounter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 public class StaticLogCounterTest {
 

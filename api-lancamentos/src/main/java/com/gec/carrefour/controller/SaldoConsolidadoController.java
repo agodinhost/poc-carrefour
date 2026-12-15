@@ -1,22 +1,25 @@
 package com.gec.carrefour.controller;
 
+import static com.gec.commons.XLog.createLogger;
+import static com.gec.commons.XLog.getInstanceId;
+
 import com.gec.carrefour.dtos.SaldoConsolidadoResponse;
 import com.gec.carrefour.service.SaldoConsolidadoService;
 import com.gec.commons.XDateBR;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotBlank;
+import java.time.LocalDate;
+import java.util.Objects;
 import org.slf4j.Logger;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
-
-import java.time.LocalDate;
-import java.util.Objects;
-
-import static com.gec.commons.XLog.createLogger;
-import static com.gec.commons.XLog.getInstanceId;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Controller REST para o contexto de Saldo Consolidado Diário (Financial Accounting / Read Side).

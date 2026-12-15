@@ -1,20 +1,5 @@
 package com.gec.worker;
 
-import com.gec.commons.domain.Lancamento;
-import com.gec.commons.domain.Moeda;
-import com.gec.commons.domain.SaldoConsolidado;
-import com.gec.commons.domain.TipoLancamento;
-import com.microsoft.azure.functions.ExecutionContext;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.util.logging.Logger;
-
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -22,6 +7,20 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import com.gec.commons.domain.Lancamento;
+import com.gec.commons.domain.Moeda;
+import com.gec.commons.domain.SaldoConsolidado;
+import com.gec.commons.domain.TipoLancamento;
+import com.microsoft.azure.functions.ExecutionContext;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.logging.Logger;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 @DisplayName("LancamentoEventsFunction tests")
 class LancamentoEventsFunctionTest {

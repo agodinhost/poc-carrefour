@@ -5,7 +5,6 @@ import com.gec.commons.XJson;
 import com.gec.commons.domain.Lancamento;
 import com.gec.commons.domain.Moeda;
 import com.gec.commons.domain.SaldoConsolidado;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -102,13 +101,13 @@ final class SaldoConsolidadoService {
                     throw e;
                 }
                 lastFailure = e;
-                log.warning("saldo " + id + " changed by another worker (status " + e.getStatusCode()
-                        + "), attempt " + attempt + "/" + MAX_ATTEMPTS + ".");
+                log.warning("saldo " + id + " changed by another worker (status " + e.getStatusCode() +
+                        "), attempt " + attempt + "/" + MAX_ATTEMPTS + ".");
             }
         }
 
-        throw new IllegalStateException("could not update the saldo " + id
-                + " after " + MAX_ATTEMPTS + " attempts.", lastFailure);
+        throw new IllegalStateException("could not update the saldo " + id +
+                " after " + MAX_ATTEMPTS + " attempts.", lastFailure);
     }
 
     /**

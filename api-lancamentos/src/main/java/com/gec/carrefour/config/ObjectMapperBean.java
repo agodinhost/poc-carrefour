@@ -1,13 +1,13 @@
 package com.gec.carrefour.config;
 
+import static com.gec.commons.XJson.getObjectMapper;
+import static com.gec.commons.XLog.createLogger;
+import static com.gec.commons.XLog.getInstanceId;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
-import static com.gec.commons.XJson.getObjectMapper;
-import static com.gec.commons.XLog.createLogger;
-import static com.gec.commons.XLog.getInstanceId;
 
 /**
  * <p>Jackson Object Mapper Bean. The object mapper provide json to object and object to json

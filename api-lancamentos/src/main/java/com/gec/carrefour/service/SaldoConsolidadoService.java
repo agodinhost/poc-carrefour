@@ -1,21 +1,20 @@
 package com.gec.carrefour.service;
 
-import com.gec.commons.domain.Moeda;
-import com.gec.commons.domain.TipoLancamento;
-import com.gec.carrefour.dtos.SaldoConsolidadoResponse;
-import com.gec.commons.domain.SaldoConsolidado;
-import com.gec.carrefour.repository.SaldoConsolidadoRepository;
-import org.slf4j.Logger;
-import org.springframework.stereotype.Service;
+import static com.gec.commons.XLog.createLogger;
+import static com.gec.commons.XLog.getInstanceId;
 
+import com.gec.carrefour.dtos.SaldoConsolidadoResponse;
+import com.gec.carrefour.repository.SaldoConsolidadoRepository;
+import com.gec.commons.domain.Moeda;
+import com.gec.commons.domain.SaldoConsolidado;
+import com.gec.commons.domain.TipoLancamento;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Optional;
-
-import static com.gec.commons.XLog.createLogger;
-import static com.gec.commons.XLog.getInstanceId;
+import org.slf4j.Logger;
+import org.springframework.stereotype.Service;
 
 /**
  * Serviço de aplicação para gestão do Saldo Consolidado Diário (Read Side / Financial Accounting).

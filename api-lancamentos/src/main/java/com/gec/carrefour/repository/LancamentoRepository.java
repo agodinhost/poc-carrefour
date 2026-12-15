@@ -1,8 +1,18 @@
 package com.gec.carrefour.repository;
 
 import com.azure.cosmos.CosmosContainer;
-import com.azure.cosmos.models.*;
+import com.azure.cosmos.models.CosmosItemRequestOptions;
+import com.azure.cosmos.models.CosmosQueryRequestOptions;
+import com.azure.cosmos.models.PartitionKey;
+import com.azure.cosmos.models.SqlParameter;
+import com.azure.cosmos.models.SqlQuerySpec;
 import com.gec.commons.domain.Lancamento;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
@@ -10,13 +20,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
-
-import java.time.Instant;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
 
 /**
  * Repositório do container 'Lancamentos' no Azure Cosmos DB (Hot Tier / Write Side).
@@ -45,18 +48,18 @@ public class LancamentoRepository {
      * A paginação é acrescentada em tempo de execução (OFFSET / LIMIT).
      */
     static final String SQL_EXTRATO_PERIODO =
-            "SELECT * FROM c WHERE c.comercianteId = @comercianteId"
-                    + " AND c.dataHoraLancamento >= @inicio"
-                    + " AND c.dataHoraLancamento <= @fim"
-                    + " ORDER BY c.dataHoraLancamento DESC";
+            "SELECT * FROM c WHERE c.comercianteId = @comercianteId" +
+                    " AND c.dataHoraLancamento >= @inicio" +
+                    " AND c.dataHoraLancamento <= @fim" +
+                    " ORDER BY c.dataHoraLancamento DESC";
 
     /**
      * Total de registros do período, sem trazer os documentos.
      */
     static final String SQL_TOTAL_PERIODO =
-            "SELECT VALUE COUNT(1) FROM c WHERE c.comercianteId = @comercianteId"
-                    + " AND c.dataHoraLancamento >= @inicio"
-                    + " AND c.dataHoraLancamento <= @fim";
+            "SELECT VALUE COUNT(1) FROM c WHERE c.comercianteId = @comercianteId" +
+                    " AND c.dataHoraLancamento >= @inicio" +
+                    " AND c.dataHoraLancamento <= @fim";
 
     /**
      * Formato de data igual ao gravado no documento. O Cosmos DB compara as datas como texto.
@@ -122,10 +125,8 @@ public class LancamentoRepository {
         ));
         final var options = new CosmosQueryRequestOptions().setPartitionKey(new PartitionKey(comercianteId));
 
-        for (Lancamento document : container.queryItems(spec, options, Lancamento.class)) {
-            return Optional.of(document);
-        }
-        return Optional.empty();
+        final var iterator = container.queryItems(spec, options, Lancamento.class).iterator();
+        return iterator.hasNext() ? Optional.of(iterator.next()) : Optional.empty();
     }
 
     /**
@@ -185,9 +186,11 @@ public class LancamentoRepository {
             CosmosQueryRequestOptions options
     ) {
         final var countSpec = new SqlQuerySpec(SQL_TOTAL_PERIODO, parameters);
-        for (Long total : container.queryItems(countSpec, options, Long.class)) {
-            return total != null ? total : 0L;
+        final var iterator = container.queryItems(countSpec, options, Long.class).iterator();
+        if (!iterator.hasNext()) {
+            return 0L;
         }
-        return 0L;
+        final Long total = iterator.next();
+        return total != null ? total : 0L;
     }
 }

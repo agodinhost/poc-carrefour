@@ -1,12 +1,12 @@
 package com.gec.carrefour.config;
 
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.boot.context.properties.bind.DefaultValue;
-import org.springframework.data.annotation.Immutable;
-
 import static com.azure.monitor.opentelemetry.autoconfigure.implementation.utils.IKeyMasker.mask;
 import static com.gec.commons.XLog.createLogger;
 import static com.gec.commons.XLog.getInstanceId;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
+import org.springframework.data.annotation.Immutable;
 
 @Immutable
 @ConfigurationProperties(prefix = "cosmosdb")

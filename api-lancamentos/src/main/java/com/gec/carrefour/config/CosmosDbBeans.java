@@ -1,18 +1,21 @@
 package com.gec.carrefour.config;
 
-import com.azure.cosmos.*;
+import static com.gec.commons.XLog.createLogger;
+import static com.gec.commons.XLog.getInstanceId;
+
+import com.azure.cosmos.ConsistencyLevel;
+import com.azure.cosmos.CosmosClient;
+import com.azure.cosmos.CosmosClientBuilder;
+import com.azure.cosmos.CosmosContainer;
+import com.azure.cosmos.CosmosDatabase;
 import com.azure.spring.data.cosmos.config.AbstractCosmosConfiguration;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
 import org.slf4j.Logger;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
-
-import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
-
-import static com.gec.commons.XLog.createLogger;
-import static com.gec.commons.XLog.getInstanceId;
 
 //import com.circlek.ngrp.forecourt.health.ServiceState;
 
@@ -39,12 +42,10 @@ public class CosmosDbBeans extends AbstractCosmosConfiguration {
      */
     public CosmosDbBeans(
             CosmosDbConfig cosmosDbConfig
-            //, ServiceState cosmosDbState
     ) {
         this.instanceId = getInstanceId(CosmosDbBeans.class);
         this.log = createLogger(CosmosDbBeans.class);
         this.config = Objects.requireNonNull(cosmosDbConfig, "cosmosDbConfig cannot be null");
-        //this.state = Objects.requireNonNull(cosmosDbState, "cosmosDbState cannot be null");
         log.info("#{}, cosmosDbConfig={}", instanceId, cosmosDbConfig.instanceId);
     }
 

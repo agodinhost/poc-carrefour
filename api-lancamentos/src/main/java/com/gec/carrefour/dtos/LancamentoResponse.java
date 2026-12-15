@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gec.commons.domain.Moeda;
 import com.gec.commons.domain.TipoLancamento;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 

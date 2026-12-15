@@ -1,5 +1,16 @@
 package com.gec.carrefour.listeners;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
 import com.azure.cosmos.ChangeFeedProcessor;
 import com.azure.cosmos.CosmosAsyncClient;
 import com.azure.cosmos.CosmosAsyncContainer;
@@ -12,28 +23,18 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gec.carrefour.config.CosmosDbConfig;
 import com.gec.carrefour.config.ServiceBusConfig;
 import com.gec.commons.XJson;
+import java.lang.reflect.Field;
+import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.ObjectProvider;
 import reactor.core.publisher.Mono;
 
-import java.lang.reflect.Field;
-import java.util.Arrays;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
-
 @DisplayName("LancamentosChangeFeedListener tests")
+// Tests repeat fixture values and use reflection on private members.
+@SuppressWarnings({"PMD.AvoidDuplicateLiterals", "PMD.AvoidAccessibilityAlteration"})
 class LancamentosChangeFeedListenerTest {
 
     private static final ObjectMapper MAPPER = XJson.getObjectMapper();
@@ -65,9 +66,9 @@ class LancamentosChangeFeedListenerTest {
     }
 
     private String validJson() {
-        return "{\"id\":\"idem-1\",\"comercianteId\":\"merchant-1\",\"tipoLancamento\":\"CREDITO\","
-                + "\"valor\":100.50,\"moeda\":\"BRL\",\"descricao\":\"venda\","
-                + "\"dataHoraLancamento\":\"2026-12-13T10:15:30.000Z\"}";
+        return "{\"id\":\"idem-1\",\"comercianteId\":\"merchant-1\",\"tipoLancamento\":\"CREDITO\"," +
+                "\"valor\":100.50,\"moeda\":\"BRL\",\"descricao\":\"venda\"," +
+                "\"dataHoraLancamento\":\"2026-12-13T10:15:30.000Z\"}";
     }
 
     @Test

@@ -1,22 +1,5 @@
 package com.gec.worker;
 
-import com.azure.cosmos.CosmosException;
-import com.gec.commons.domain.Lancamento;
-import com.gec.commons.domain.Moeda;
-import com.gec.commons.domain.SaldoConsolidado;
-import com.gec.commons.domain.TipoLancamento;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.util.Optional;
-import java.util.logging.Logger;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -28,7 +11,25 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.azure.cosmos.CosmosException;
+import com.gec.commons.domain.Lancamento;
+import com.gec.commons.domain.Moeda;
+import com.gec.commons.domain.SaldoConsolidado;
+import com.gec.commons.domain.TipoLancamento;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Optional;
+import java.util.logging.Logger;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
 @DisplayName("worker SaldoConsolidadoService tests")
+// Test fixture values repeat on purpose.
+@SuppressWarnings("PMD.AvoidDuplicateLiterals")
 class SaldoConsolidadoServiceTest {
 
     private static final Instant DATA = Instant.parse("2026-12-13T10:15:30Z");
@@ -178,9 +179,9 @@ class SaldoConsolidadoServiceTest {
 
     @Test
     void parseDeveLerJsonDeLancamento() throws Exception {
-        String json = "{\"id\":\"idem-9\",\"comercianteId\":\"merchant-9\",\"tipoLancamento\":\"DEBITO\","
-                + "\"valor\":12.34,\"moeda\":\"USD\",\"descricao\":\"compra\","
-                + "\"dataHoraLancamento\":\"2026-12-13T10:15:30.000Z\"}";
+        String json = "{\"id\":\"idem-9\",\"comercianteId\":\"merchant-9\",\"tipoLancamento\":\"DEBITO\"," +
+                "\"valor\":12.34,\"moeda\":\"USD\",\"descricao\":\"compra\"," +
+                "\"dataHoraLancamento\":\"2026-12-13T10:15:30.000Z\"}";
 
         Lancamento item = SaldoConsolidadoService.parse(json);
 

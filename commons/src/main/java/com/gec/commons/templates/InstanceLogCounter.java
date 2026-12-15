@@ -1,10 +1,9 @@
 package com.gec.commons.templates;
 
-import org.slf4j.Logger;
+import static com.gec.commons.XLog.createLogger;
 
 import java.util.concurrent.atomic.AtomicInteger;
-
-import static com.gec.commons.XLog.createLogger;
+import org.slf4j.Logger;
 
 /**
  * <p>Template for classes that requires an instance log and counter.</p>

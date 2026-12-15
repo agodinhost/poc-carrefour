@@ -1,10 +1,10 @@
 package com.gec.carrefour.config;
 
+import static com.gec.commons.XJson.getObjectMapper;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
-import static com.gec.commons.XJson.getObjectMapper;
 
 /**
  * <p>Jackson Object Mapper Bean. The object mapper provide json to object and object to json

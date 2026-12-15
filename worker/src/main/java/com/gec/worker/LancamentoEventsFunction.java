@@ -5,7 +5,6 @@ import com.gec.commons.domain.SaldoConsolidado;
 import com.microsoft.azure.functions.ExecutionContext;
 import com.microsoft.azure.functions.annotation.FunctionName;
 import com.microsoft.azure.functions.annotation.ServiceBusTopicTrigger;
-
 import java.util.logging.Logger;
 
 /**
@@ -62,20 +61,20 @@ public class LancamentoEventsFunction {
         try {
             final Lancamento item = SaldoConsolidadoService.parse(message);
 
-            log.info("#" + invocationId + ", id=" + item.getId()
-                    + ", comercianteId=" + item.getComercianteId()
-                    + ", tipo=" + item.getTipoLancamento()
-                    + ", valor=" + item.getValor() + " " + item.getMoeda()
-                    + ", dataHora=" + item.getDataHoraLancamento()
-                    + ", descricao=" + item.getDescricao());
+            log.info("#" + invocationId + ", id=" + item.getId() +
+                    ", comercianteId=" + item.getComercianteId() +
+                    ", tipo=" + item.getTipoLancamento() +
+                    ", valor=" + item.getValor() + " " + item.getMoeda() +
+                    ", dataHora=" + item.getDataHoraLancamento() +
+                    ", descricao=" + item.getDescricao());
 
             final SaldoConsolidado saldo = SaldoConsolidadoService.create(log).atualizar(item);
 
-            log.info("#" + invocationId + ", saldo updated, id=" + saldo.getId()
-                    + ", dataConsolidacao=" + saldo.getDataConsolidacao()
-                    + ", totalCreditos=" + saldo.getTotalCreditos()
-                    + ", totalDebitos=" + saldo.getTotalDebitos()
-                    + ", saldoFinal=" + saldo.getSaldoFinal());
+            log.info("#" + invocationId + ", saldo updated, id=" + saldo.getId() +
+                    ", dataConsolidacao=" + saldo.getDataConsolidacao() +
+                    ", totalCreditos=" + saldo.getTotalCreditos() +
+                    ", totalDebitos=" + saldo.getTotalDebitos() +
+                    ", saldoFinal=" + saldo.getSaldoFinal());
         } catch (Exception e) {
             /* Rethrow so the message is delivered again. */
             log.severe("#" + invocationId + ", failed to apply the saldo update: " + e.getMessage());

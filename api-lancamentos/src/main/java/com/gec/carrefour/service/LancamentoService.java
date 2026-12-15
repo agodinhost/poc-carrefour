@@ -1,5 +1,8 @@
 package com.gec.carrefour.service;
 
+import static com.gec.commons.XLog.createLogger;
+import static com.gec.commons.XLog.getInstanceId;
+
 import com.azure.cosmos.CosmosException;
 import com.gec.carrefour.dtos.ExtratoResponse;
 import com.gec.carrefour.dtos.LancamentoRequest;
@@ -8,20 +11,17 @@ import com.gec.carrefour.repository.LancamentoRepository;
 import com.gec.commons.domain.Lancamento;
 import com.gec.commons.exceptions.IdempotenciaConflitoException;
 import com.gec.commons.exceptions.RegraNegocioException;
-import org.slf4j.Logger;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.stereotype.Service;
-
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Objects;
-
-import static com.gec.commons.XLog.createLogger;
-import static com.gec.commons.XLog.getInstanceId;
+import org.slf4j.Logger;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
 
 /**
  * Serviço de aplicação responsável pelo gerenciamento de Lançamentos Financeiros (Write Side / Position Keeping).
@@ -33,6 +33,8 @@ import static com.gec.commons.XLog.getInstanceId;
  */
 @Service("lancamentoService")
 public class LancamentoService {
+
+    private static final int HTTP_CONFLICT = 409;
 
     public final int instanceId;
     private final Logger log;
@@ -60,12 +62,15 @@ public class LancamentoService {
      * @param idempotencyKey Chave única de idempotência fornecida no cabeçalho HTTP.
      * @return {@link LancamentoResponse} contendo o DTO de resposta.
      */
+    @SuppressFBWarnings(value = "CRLF_INJECTION_LOGS",
+            justification = "sanitizarLog removes CR and LF from the logged values.")
     public LancamentoResponse registrarLancamento(
             LancamentoRequest request,
             String idempotencyKey
     ) {
         log.info("Lançamento - ComercianteId: {}, Tipo: {}, Valor: {}, IdempotencyKey: {}",
-                request.comercianteId(), request.tipoLancamento(), request.valor(), idempotencyKey);
+                sanitizarLog(request.comercianteId()), request.tipoLancamento(), request.valor(),
+                sanitizarLog(idempotencyKey));
 
         Instant agora = Instant.now();
 
@@ -89,7 +94,7 @@ public class LancamentoService {
             return mapToResponse(salvo);
 
         } catch (CosmosException e) {
-            if (e.getStatusCode() == 409) {
+            if (e.getStatusCode() == HTTP_CONFLICT) {
                 throw new IdempotenciaConflitoException("Conflito de chave de idempotência detectado no Cosmos DB.");
             }
             throw e;
@@ -106,6 +111,8 @@ public class LancamentoService {
      * @param tamanhoPagina Quantidade de registros por página.
      * @return {@link ExtratoResponse} contendo os itens paginados e metadados de paginação.
      */
+    @SuppressFBWarnings(value = "CRLF_INJECTION_LOGS",
+            justification = "sanitizarLog removes CR and LF from the logged value.")
     public ExtratoResponse consultarExtrato(
             String comercianteId,
             LocalDate dataInicio,
@@ -114,7 +121,7 @@ public class LancamentoService {
             int tamanhoPagina
     ) {
         log.info("Consultando extrato operacional. ComercianteId: {}, Período: {} a {}, Página: {}",
-                comercianteId, dataInicio, dataFim, pagina);
+                sanitizarLog(comercianteId), dataInicio, dataFim, pagina);
 
         Instant inicioInstant = dataInicio.atStartOfDay(ZoneOffset.UTC).toInstant();
         Instant fimInstant = dataFim.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().minusNanos(1);
@@ -159,6 +166,13 @@ public class LancamentoService {
         if (request.moeda() == null) {
             throw new RegraNegocioException("A moeda da transação é obrigatória.");
         }
+    }
+
+    /**
+     * Removes line breaks from values that come from the request, to avoid CRLF injection in logs.
+     */
+    private static String sanitizarLog(String valor) {
+        return valor == null ? null : valor.replace("\r", "_").replace("\n", "_");
     }
 
     private LancamentoResponse mapToResponse(Lancamento doc) {

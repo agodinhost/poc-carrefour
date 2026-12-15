@@ -1,7 +1,6 @@
 package com.gec.commons.templates;
 
 import com.gec.commons.templates.UseStaticLog;
-
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**

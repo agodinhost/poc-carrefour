@@ -1,7 +1,7 @@
 package com.gec.commons;
 
-import static com.gec.commons.XLog.getInstanceCount;
 import static com.gec.assist.XClass.hasOnlyStaticMembers;
+import static com.gec.commons.XLog.getInstanceCount;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -13,11 +13,13 @@ import org.junit.jupiter.api.Test;
 /**
  * <p>XLog utilities tests.</p>
  */
+// Test fixture values repeat on purpose.
+@SuppressWarnings("PMD.AvoidDuplicateLiterals")
 public class XLogTest {
 
     @Test
     @DisplayName("XLog should have only static members")
-    public void XLog_shouldHaveOnlyStaticMembers() {
+    public void shouldHaveOnlyStaticMembers() {
         hasOnlyStaticMembers(XLog.class, true);
     }
 

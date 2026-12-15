@@ -38,9 +38,9 @@ final class CosmosDbSettings {
         this.endpoint = clean(endpoint);
         this.key = clean(key);
         this.database = (database == null || database.isBlank()) ? DEFAULT_DATABASE : database.trim();
-        this.saldoContainer = (saldoContainer == null || saldoContainer.isBlank())
-                ? DEFAULT_SALDO_CONTAINER
-                : saldoContainer.trim();
+        this.saldoContainer = (saldoContainer == null || saldoContainer.isBlank()) ?
+                DEFAULT_SALDO_CONTAINER :
+                saldoContainer.trim();
     }
 
     /**
@@ -116,8 +116,8 @@ final class CosmosDbSettings {
 
     @Override
     public String toString() {
-        return "CosmosDbSettings{database='" + database
-                + "', saldoContainer='" + saldoContainer
-                + "', endpoint='" + accountEndpoint() + "'}";
+        return "CosmosDbSettings{database='" + database +
+                "', saldoContainer='" + saldoContainer +
+                "', endpoint='" + accountEndpoint() + "'}";
     }
 }

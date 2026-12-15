@@ -1,7 +1,7 @@
 // Root build. Each module owns its own build.gradle; common values live here.
 
 plugins {
-    // Load the convention plugin from build-logic, without applying it to the root project.
+    // Load the convention plugin from xCodeQuality, without applying it to the root project.
     id 'code-quality' apply false
 }
 
@@ -13,7 +13,7 @@ subprojects {
         mavenCentral()
     }
 
-    // Code quality plugin, defined in build-logic/src/main/groovy/code-quality.gradle.
+    // Code quality plugin, defined in xCodeQuality/src/main/groovy/code-quality.gradle.
     // Adds Checkstyle, PMD, SpotBugs + FindSecBugs and JaCoCo to every module.
     // Usage: ./gradlew check         -> style, PMD, SpotBugs and tests
     //        ./gradlew jacocoTestReport -> coverage report per module

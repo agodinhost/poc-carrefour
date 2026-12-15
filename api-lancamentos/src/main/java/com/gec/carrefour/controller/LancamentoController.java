@@ -1,5 +1,8 @@
 package com.gec.carrefour.controller;
 
+import static com.gec.commons.XLog.createLogger;
+import static com.gec.commons.XLog.getInstanceId;
+
 import com.gec.carrefour.dtos.ExtratoResponse;
 import com.gec.carrefour.dtos.LancamentoRequest;
 import com.gec.carrefour.dtos.LancamentoResponse;
@@ -11,19 +14,21 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import java.net.URI;
+import java.time.LocalDate;
+import java.util.Objects;
 import org.slf4j.Logger;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
-
-import java.net.URI;
-import java.time.LocalDate;
-import java.util.Objects;
-
-import static com.gec.commons.XLog.createLogger;
-import static com.gec.commons.XLog.getInstanceId;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Controller REST unificado para o contexto de Controle de Lançamentos (Position Keeping / Write Side).
@@ -34,7 +39,8 @@ import static com.gec.commons.XLog.getInstanceId;
  * <p>
  * Princípios de Design e Contratos de API:
  * <ul>
- *   <li><b>POST /v1/lancamentos:</b> Gravação imutável via estratégia Insert-First com validação de Idempotency-Key. Retorna HTTP 201 Created para novas transações e HTTP 409 CONFLIC para re-submissões idempotentes.</li>
+ *   <li><b>POST /v1/lancamentos:</b> Gravação imutável via estratégia Insert-First com validação de Idempotency-Key.
+ *       Retorna HTTP 201 Created para novas transações e HTTP 409 CONFLIC para re-submissões idempotentes.</li>
  *   <li><b>GET /v1/lancamentos:</b> Consulta paginada do diário de lançamentos operacionais no Hot Tier (últimos 365 dias).</li>
  *   <li><b>Segurança & Rastreabilidade:</b> Suporte a cabeçalhos de rastreamento distribuído (X-Correlation-Id).</li>
  * </ul>
@@ -44,6 +50,8 @@ import static com.gec.commons.XLog.getInstanceId;
 @Validated
 @Tag(name = "Lançamentos", description = "Gravação idempotente de lançamentos e consulta de extrato recente.")
 public class LancamentoController {
+
+    private static final String CORRELATION_ID_HEADER = "X-Correlation-Id";
 
     public final int instanceId;
     private final Logger log;
@@ -77,14 +85,14 @@ public class LancamentoController {
     )
     public ResponseEntity<LancamentoResponse> registrarLancamento(
             @RequestHeader("Idempotency-Key") @NotBlank(message = "O cabeçalho Idempotency-Key é obrigatório.") String idempotencyKey,
-            @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId,
+            @RequestHeader(value = CORRELATION_ID_HEADER, required = false) String correlationId,
             @Valid @RequestBody LancamentoRequest request
     ) {
         LancamentoResponse result = lancamentoService.registrarLancamento(request, idempotencyKey);
 
         HttpHeaders headers = new HttpHeaders();
         if (correlationId != null && !correlationId.isBlank()) {
-            headers.add("X-Correlation-Id", correlationId.trim());
+            headers.add(CORRELATION_ID_HEADER, correlationId.trim());
         }
 
         URI location = URI.create("/v1/lancamentos/" + result.lancamentoId());
@@ -116,8 +124,11 @@ public class LancamentoController {
             @RequestParam String dataInicio,
             @RequestParam String dataFim,
             @RequestParam(defaultValue = "1") @Min(value = 1, message = "O número da página deve ser maior ou igual a 1.") int pagina,
-            @RequestParam(defaultValue = "20") @Min(value = 1, message = "O tamanho da página deve ser maior ou igual a 1.") @Max(value = 100, message = "O tamanho da página não pode exceder 100.") int tamanhoPagina,
-            @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId
+            @RequestParam(defaultValue = "20")
+            @Min(value = 1, message = "O tamanho da página deve ser maior ou igual a 1.")
+            @Max(value = 100, message = "O tamanho da página não pode exceder 100.")
+            int tamanhoPagina,
+            @RequestHeader(value = CORRELATION_ID_HEADER, required = false) String correlationId
     ) {
         LocalDate inicio = XDateBR.parse(dataInicio, "dataInicio");
         LocalDate fim = XDateBR.parse(dataFim, "dataFim");
@@ -126,7 +137,7 @@ public class LancamentoController {
 
         HttpHeaders headers = new HttpHeaders();
         if (correlationId != null && !correlationId.isBlank()) {
-            headers.add("X-Correlation-Id", correlationId.trim());
+            headers.add(CORRELATION_ID_HEADER, correlationId.trim());
         }
         headers.add("X-Cache-Status", "MISS");
 
