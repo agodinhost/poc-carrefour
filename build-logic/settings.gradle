@@ -1,0 +1,9 @@
+// Included build with the reusable code-quality convention plugin.
+rootProject.name = 'build-logic'
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}

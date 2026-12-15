@@ -1,5 +1,10 @@
 // Root build. Each module owns its own build.gradle; common values live here.
 
+plugins {
+    // Load the convention plugin from build-logic, without applying it to the root project.
+    id 'code-quality' apply false
+}
+
 subprojects {
     group = project.groupId
     version = project.version
@@ -8,27 +13,14 @@ subprojects {
         mavenCentral()
     }
 
-    apply plugin: 'jacoco'
-
-    jacoco {
-        toolVersion = '0.8.13'
-    }
+    // Code quality plugin, defined in build-logic/src/main/groovy/code-quality.gradle.
+    // Adds Checkstyle, PMD, SpotBugs + FindSecBugs and JaCoCo to every module.
+    // Usage: ./gradlew check         -> style, PMD, SpotBugs and tests
+    //        ./gradlew jacocoTestReport -> coverage report per module
+    apply plugin: 'code-quality'
 
     tasks.withType(Javadoc).configureEach {
         options.addStringOption('Xdoclint:none', '-quiet')
         failOnError = false
-    }
-
-    tasks.withType(Test).configureEach {
-        useJUnitPlatform()
-        finalizedBy 'jacocoTestReport'
-    }
-
-    tasks.withType(JacocoReport).configureEach {
-        dependsOn 'test'
-        reports {
-            xml.required = true
-            html.required = true
-        }
     }
 }

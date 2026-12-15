@@ -1,0 +1,9 @@
+// Builds the convention plugin 'code-quality' (src/main/groovy/code-quality.gradle).
+// The SpotBugs plugin is a normal dependency so the convention plugin can apply it.
+plugins {
+    id 'groovy-gradle-plugin'
+}
+
+dependencies {
+    implementation 'com.github.spotbugs.snom:spotbugs-gradle-plugin:6.2.0'
+}
