@@ -1,0 +1,75 @@
+
+         /\      Grafana   /‾‾/
+    /\  /  \     |\  __   /  /
+   /  \/    \    | |/ /  /   ‾‾\
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/
+
+
+     execution: local
+        script: api-lancamentos/scripts/script-teste-carga-k6.js
+        output: -
+
+     scenarios: (100.00%) 2 scenarios, 200 max VUs, 4m0s max duration (incl. graceful stop):
+              * consulta_saldo_consolidado_50reqs: 50.00 iterations/s for 3m0s (maxVUs: 30-150, exec: testConsultaSaldoConsolidado, gracefulStop: 30s)
+              * registro_lancamentos_escrita: Up to 15.00 iterations/s for 3m30s over 3 stages (maxVUs: 15-50, exec: testRegistroLancamento, gracefulStop: 30s)
+
+
+
+  █ THRESHOLDS
+
+    http_req_duration{scenario:consulta_saldo_consolidado_50reqs}
+    ✓ 'p(95)<50' p(95)=47.68ms
+    ✓ 'p(99)<100' p(99)=96.32ms
+
+    http_req_duration{scenario:registro_lancamentos_escrita}
+    ✓ 'p(95)<150' p(95)=52.09ms
+
+    http_req_failed{scenario:consulta_saldo_consolidado_50reqs}
+    ✓ 'rate<0.05' rate=0.00%
+
+    http_req_failed{scenario:registro_lancamentos_escrita}
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 41240  196.38033/s
+    checks_succeeded...: 99.78% 41151 out of 41240
+    checks_failed......: 0.21%  89 out of 41240
+
+    ✓ status é 201 Created ou 200 OK (idempotente)
+    ✓ possui lancamentoId
+    ✓ status é 200 OK
+    ✓ possui comercianteId correto
+    ✓ possui saldoFinal
+    ✗ tempo de resposta < 100ms
+      ↳  99% — ✓ 8909 / ✗ 89
+
+    HTTP
+    http_req_duration..................................: avg=43.61ms min=33.23ms med=41.1ms  max=717.01ms p(90)=46.67ms p(95)=49.96ms
+      { expected_response:true }.......................: avg=43.61ms min=33.23ms med=41.1ms  max=717.01ms p(90)=46.67ms p(95)=49.96ms
+      { scenario:consulta_saldo_consolidado_50reqs }...: avg=43.16ms min=33.94ms med=40.64ms max=717.01ms p(90)=44.76ms p(95)=47.68ms
+      { scenario:registro_lancamentos_escrita }........: avg=45.14ms min=33.23ms med=43.78ms max=412.29ms p(90)=49.36ms p(95)=52.09ms
+    http_req_failed....................................: 0.00%  0 out of 11622
+      { scenario:consulta_saldo_consolidado_50reqs }...: 0.00%  0 out of 8998
+      { scenario:registro_lancamentos_escrita }........: 0.00%  0 out of 2624
+    http_reqs..........................................: 11622  55.342682/s
+
+    EXECUTION
+    dropped_iterations.................................: 2      0.009524/s
+    iteration_duration.................................: avg=66.67ms min=33.94ms med=42.04ms max=717.52ms p(90)=145.6ms p(95)=148.34ms
+    iterations.........................................: 11622  55.342682/s
+    vus................................................: 0      min=0          max=11
+    vus_max............................................: 47     min=47         max=47
+
+    NETWORK
+    data_received......................................: 5.5 MB 26 kB/s
+    data_sent..........................................: 3.8 MB 18 kB/s
+
+
+
+
+running (3m30.0s), 000/047 VUs, 11622 complete and 0 interrupted iterations
+consulta_saldo_consolidado_... ✓ [======================================] 000/032 VUs  3m0s   50.00 iters/s
+registro_lancamentos_escrita   ✓ [======================================] 00/15 VUs    3m30s  00.50 iters/s

@@ -1,4 +1,4 @@
-// Azure Function: listens to the 'lancamentos' Service Bus topic and logs each message.
+// Azure Function: listens to the Service Bus topic and adds each lançamento to the daily balance.
 plugins {
     id 'java'
     id 'com.microsoft.azure.azurefunctions' version '1.17.0'
@@ -21,6 +21,10 @@ dependencies {
 
     // Azure Functions annotations (FunctionName, ServiceBusTopicTrigger, ...).
     implementation 'com.microsoft.azure.functions:azure-functions-java-library:3.1.0'
+
+    // Cosmos DB SDK, to read and write the 'SaldosDiarios' container.
+    // Same version that the other modules resolve.
+    implementation 'com.azure:azure-cosmos:4.83.0'
 }
 
 azurefunctions {
@@ -34,9 +38,11 @@ azurefunctions {
         javaVersion = '21'
     }
     appSettings {
-        // The connection string is read from the Function App settings, not from this file.
-        SERVICEBUS_TOPIC = 'lancamentos'
-        SERVICEBUS_WORKER_SUBSCRIPTION = 'worker-sub'
+        // The connection strings and keys are read from the Function App settings, not from this file.
+        SERVICEBUS_TOPIC = 'topic-api-lancamentos'
+        SERVICEBUS_WORKER_SUBSCRIPTION = 'subscription-worker-api-lancamentos'
+        COSMOSDB_DATABASE = 'API-Lancamentos'
+        COSMOSDB_SALDOS_CONTAINER = 'SaldosDiarios'
     }
     localDebug = 'false'
 }

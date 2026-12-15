@@ -3,8 +3,13 @@
   "Values": {
     "FUNCTIONS_WORKER_RUNTIME": "java",
     "AzureWebJobsStorage": "UseDevelopmentStorage=true",
-    "SERVICEBUS_CONNECTION": "<Service Bus connection string with listen rights on the 'lancamentos' topic>",
-    "SERVICEBUS_TOPIC": "lancamentos",
-    "SERVICEBUS_WORKER_SUBSCRIPTION": "worker-sub"
+    "SERVICEBUS_CONNECTION": "<Service Bus connection string with listen rights on the topic>",
+    "SERVICEBUS_TOPIC": "topic-api-lancamentos",
+    "SERVICEBUS_WORKER_SUBSCRIPTION": "subscription-worker-api-lancamentos",
+    "COSMOSDB_ENDPOINT": "<https://<account>.documents.azure.com:443/>",
+    "COSMOSDB_KEY": "<Cosmos DB account key>",
+    "COSMOSDB_CONNECTION": "<optional: full connection string, used instead of endpoint + key>",
+    "COSMOSDB_DATABASE": "API-Lancamentos",
+    "COSMOSDB_SALDOS_CONTAINER": "SaldosDiarios"
   }
 }
