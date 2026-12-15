@@ -8,6 +8,7 @@ import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
@@ -120,7 +121,7 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleMissingParameter(MissingServletRequestParameterException ex) {
         log.warn("Parâmetro de query obrigatório ausente: {}", ex.getParameterName());
 
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+        var problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 String.format("O parâmetro de busca '%s' é obrigatório.", ex.getParameterName())
         );
@@ -128,6 +129,22 @@ public class GlobalExceptionHandler {
         problemDetail.setType(URI.create("urn:problem-type:missing-parameter"));
         problemDetail.setProperty("timestamp", Instant.now());
 
+        return problemDetail;
+    }
+
+    /**
+     * Tratamento de request body com JSON inválido.
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
+        log.warn("Request body com JSON inválido.");
+
+        final ProblemDetail problemDetail;
+        problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "The request body contains malformed or invalid JSON.");
+        problemDetail.setTitle("Invalid JSON document");
+        problemDetail.setType(URI.create("urn:problem-type:invalid-json"));
         return problemDetail;
     }
 
@@ -249,4 +266,21 @@ public class GlobalExceptionHandler {
 
         return problemDetail;
     }
+
+    // ---
+
+    private static Throwable findCause(
+            Throwable throwable,
+            Class<? extends Throwable> targetClass
+    ) {
+        Throwable current = throwable;
+        while (current != null) {
+            if (targetClass.isInstance(current)) {
+                return current;
+            }
+            current = current.getCause();
+        }
+        return null;
+    }
+
 }

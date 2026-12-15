@@ -4,10 +4,10 @@ import com.azure.cosmos.CosmosException;
 import com.gec.carrefour.dtos.ExtratoResponse;
 import com.gec.carrefour.dtos.LancamentoRequest;
 import com.gec.carrefour.dtos.LancamentoResponse;
-import com.gec.carrefour.dtos.RegistroLancamentoResult;
-import com.gec.commons.exceptions.RecursoNaoEncontradoException;
-import com.gec.commons.domain.Lancamento;
 import com.gec.carrefour.repository.LancamentoRepository;
+import com.gec.commons.domain.Lancamento;
+import com.gec.commons.exceptions.IdempotenciaConflitoException;
+import com.gec.commons.exceptions.RegraNegocioException;
 import org.slf4j.Logger;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -53,18 +53,18 @@ public class LancamentoService {
      * <p>
      * 1. Valida as regras de negócio antes de montar o documento {@link Lancamento}.<br>
      * 2. Tenta inserir diretamente o documento no Cosmos DB em 1 única chamada de rede (&lt; 10ms).<br>
-     * 3. Caso o Cosmos DB retorne conflito (HTTP 409), recupera o lançamento original para garantir a resposta idempotente (HTTP 200 OK).
+     * 3. Caso o Cosmos DB retorne conflito (HTTP 409), levanta um IdempotenciaConflitoException.
      * </p>
      *
      * @param request        Dados da requisição contendo comerciante, tipo, valor, moeda e descrição.
      * @param idempotencyKey Chave única de idempotência fornecida no cabeçalho HTTP.
-     * @return {@link RegistroLancamentoResult} contendo o DTO de resposta e o indicador se é uma nova transação.
+     * @return {@link LancamentoResponse} contendo o DTO de resposta.
      */
-    public RegistroLancamentoResult registrarLancamento(
+    public LancamentoResponse registrarLancamento(
             LancamentoRequest request,
             String idempotencyKey
     ) {
-        log.info("Processando registro de lançamento via Insert-First. ComercianteId: {}, Tipo: {}, Valor: {}, IdempotencyKey: {}",
+        log.info("Lançamento - ComercianteId: {}, Tipo: {}, Valor: {}, IdempotencyKey: {}",
                 request.comercianteId(), request.tipoLancamento(), request.valor(), idempotencyKey);
 
         Instant agora = Instant.now();
@@ -86,18 +86,11 @@ public class LancamentoService {
         try {
             // 3. Estratégia Insert-First: Tenta gravar diretamente sem leitura prévia
             Lancamento salvo = lancamentoRepository.save(document);
-            log.info("Lançamento inserido com sucesso (Nova Transação). IdempotencyKey: {}", idempotencyKey);
-            return new RegistroLancamentoResult(mapToResponse(salvo), true); // Nova Transação (HTTP 201)
+            return mapToResponse(salvo);
 
         } catch (CosmosException e) {
             if (e.getStatusCode() == 409) {
-                // Fallback para Re-submissão Idempotente: Chave primária duplicada no Cosmos DB
-                log.warn("Conflito de chave de idempotência detectado no Cosmos DB (HTTP 409). Recuperando registro existente para IdempotencyKey: {}", idempotencyKey);
-
-                Lancamento existente = lancamentoRepository.findByIdAndComercianteId(idempotencyKey, request.comercianteId())
-                        .orElseThrow(() -> new RecursoNaoEncontradoException("Lançamento com a chave de idempotência '{}' não foi encontrado após conflito 409.", idempotencyKey));
-
-                return new RegistroLancamentoResult(mapToResponse(existente), false); // Re-submissão (HTTP 200)
+                throw new IdempotenciaConflitoException("Conflito de chave de idempotência detectado no Cosmos DB.");
             }
             throw e;
         }
@@ -152,19 +145,19 @@ public class LancamentoService {
      */
     private void validar(String idempotencyKey, LancamentoRequest request) {
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
-            throw new IllegalArgumentException("A chave de idempotência (id) é obrigatória para o lançamento.");
+            throw new RegraNegocioException("A chave de idempotência (id) é obrigatória para o lançamento.");
         }
         if (request.comercianteId() == null || request.comercianteId().isBlank()) {
-            throw new IllegalArgumentException("O ID do comerciante é obrigatório para o lançamento.");
+            throw new RegraNegocioException("O ID do comerciante é obrigatório para o lançamento.");
         }
         if (request.tipoLancamento() == null) {
-            throw new IllegalArgumentException("O tipo de lançamento (CREDITO ou DEBITO) é obrigatório.");
+            throw new RegraNegocioException("O tipo de lançamento (CREDITO ou DEBITO) é obrigatório.");
         }
         if (request.valor() == null || request.valor().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("O valor do lançamento deve ser maior que zero.");
+            throw new RegraNegocioException("O valor do lançamento deve ser maior que zero.");
         }
         if (request.moeda() == null) {
-            throw new IllegalArgumentException("A moeda da transação é obrigatória.");
+            throw new RegraNegocioException("A moeda da transação é obrigatória.");
         }
     }
 

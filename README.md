@@ -69,12 +69,14 @@ Alinhado aos padrões globais da indústria bancária:
 
 - **O quê você irá precisar** para executar essa poc:
   - java 21 (estou usando o OpenJDK 21.0.13 Temurin)
-  - nodejs - para executar o script de teste de carga do k6 (estou usando o 24)
+  - k6
+  > winget install GrafanaLabs.k6
 
 - **Você irá precisar do arquivo .env** com meus endppoints da Azure e suas chaves de acesso para executar a aplicação (isso está fora do repositório, por questão de segurança). Mande um email para [agodinhost@gmail.com](agodinhost@gmail.com) solicitando esse arquivo .env ou ajustamos isso na hora de rodar a POC.
 
 ```bash
 git clone --branch main --single-branch --depth 1 https://github.com/agodinhost/poc-carrefour.git
+
 cd poc-carrefour
 gradlew clean build
 
@@ -85,6 +87,9 @@ gradlew api-lancamentos:bootrun
 gradlew change-feed:bootrun
 
 # a trigger de consolidação (worker) está rodando dentro da azure, não é necessário refazer o deploy dela.
+
+# executando os testes do k6.
+k6 run api-lancamentos/scripts/script-teste-carga-k6.js
 ```
 
 - Swagger em [/swagger-ui.html](http://localhost:8080/swagger-ui/index.html)

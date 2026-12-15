@@ -3,7 +3,6 @@ package com.gec.carrefour.controller;
 import com.gec.carrefour.dtos.ExtratoResponse;
 import com.gec.carrefour.dtos.LancamentoRequest;
 import com.gec.carrefour.dtos.LancamentoResponse;
-import com.gec.carrefour.dtos.RegistroLancamentoResult;
 import com.gec.carrefour.service.LancamentoService;
 import com.gec.commons.XDateBR;
 import io.swagger.v3.oas.annotations.Operation;
@@ -81,21 +80,16 @@ public class LancamentoController {
             @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId,
             @Valid @RequestBody LancamentoRequest request
     ) {
-        RegistroLancamentoResult result = lancamentoService.registrarLancamento(request, idempotencyKey);
+        LancamentoResponse result = lancamentoService.registrarLancamento(request, idempotencyKey);
 
         HttpHeaders headers = new HttpHeaders();
         if (correlationId != null && !correlationId.isBlank()) {
             headers.add("X-Correlation-Id", correlationId.trim());
         }
 
-        if (result.isNovaTransacao()) {
-            URI location = URI.create("/v1/lancamentos/" + result.response().lancamentoId());
-            headers.setLocation(location);
-            return new ResponseEntity<>(result.response(), headers, HttpStatus.CREATED);
-        } else {
-            // Re-submissão idempotente (HTTP 200 OK com o registro previamente gravado)
-            return new ResponseEntity<>(result.response(), headers, HttpStatus.OK);
-        }
+        URI location = URI.create("/v1/lancamentos/" + result.lancamentoId());
+        headers.setLocation(location);
+        return new ResponseEntity<>(result, headers, HttpStatus.CREATED);
     }
 
     /**
