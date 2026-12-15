@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+
+<ruleset name="Custom Rules"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+
+  <description>
+    Forecourt Custom Rules
+  </description>
+
+  <!-- [ ] TODO: rever essas exclusoes -->
+  <rule ref="category/java/errorprone.xml">
+    <exclude name="CloseResource"/>
+    <exclude name="MissingSerialVersionUID"/>
+    <exclude name="AvoidFieldNameMatchingMethodName"/>
+    <exclude name="NullAssignment"/>
+  </rule>
+
+  <!-- [ ] TODO - +java best practices -->
+  <!-- <rule ref="category/java/bestpractices.xml"/> -->
+  <!-- [ ] TODO: false positive, GuardLogStatement guardsMethod -->
+  <!-- @see https://docs.pmd-code.org/pmd-doc-7.0.0/pmd_rules_java_bestpractices.html#guardlogstatement -->
+
+</ruleset>

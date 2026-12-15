@@ -1,11 +1,7 @@
 package com.gec.carrefour.repository;
 
 import com.azure.cosmos.CosmosContainer;
-import com.azure.cosmos.models.CosmosItemRequestOptions;
-import com.azure.cosmos.models.CosmosQueryRequestOptions;
-import com.azure.cosmos.models.PartitionKey;
-import com.azure.cosmos.models.SqlParameter;
-import com.azure.cosmos.models.SqlQuerySpec;
+import com.azure.cosmos.models.*;
 import com.gec.commons.domain.Lancamento;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
@@ -91,7 +87,9 @@ public class LancamentoRepository {
      * @param document Documento a inserir.
      * @return O mesmo documento recebido.
      */
-    public Lancamento save(Lancamento document) {
+    public Lancamento save(
+            Lancamento document
+    ) {
         Objects.requireNonNull(document, "document cannot be null");
         Objects.requireNonNull(document.getId(), "document.id cannot be null");
         final var partitionKey = new PartitionKey(
@@ -111,7 +109,10 @@ public class LancamentoRepository {
      * @param comercianteId Identificador do comerciante (Partition Key).
      * @return Optional contendo o documento de lançamento se existente.
      */
-    public Optional<Lancamento> findByIdAndComercianteId(String id, String comercianteId) {
+    public Optional<Lancamento> findByIdAndComercianteId(
+            String id,
+            String comercianteId
+    ) {
         Objects.requireNonNull(id, "id cannot be null");
         Objects.requireNonNull(comercianteId, "comercianteId cannot be null");
 
