@@ -8,8 +8,27 @@ subprojects {
         mavenCentral()
     }
 
+    apply plugin: 'jacoco'
+
+    jacoco {
+        toolVersion = '0.8.13'
+    }
+
     tasks.withType(Javadoc).configureEach {
         options.addStringOption('Xdoclint:none', '-quiet')
         failOnError = false
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+        finalizedBy 'jacocoTestReport'
+    }
+
+    tasks.withType(JacocoReport).configureEach {
+        dependsOn 'test'
+        reports {
+            xml.required = true
+            html.required = true
+        }
     }
 }

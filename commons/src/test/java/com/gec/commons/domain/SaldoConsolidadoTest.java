@@ -49,6 +49,36 @@ class SaldoConsolidadoTest {
     }
 
     @Test
+    @DisplayName("acumularOperacao adds credits and debits and recalculates the net balance")
+    void deveAcumularOperacoes() {
+        SaldoConsolidado doc = new SaldoConsolidado();
+
+        doc.acumularOperacao(TipoLancamento.CREDITO, new BigDecimal("100.00"));
+        assertThat(doc.getTotalCreditos()).isEqualByComparingTo("100.00");
+        assertThat(doc.getSaldoFinal()).isEqualByComparingTo("100.00");
+        assertThat(doc.getUltimaAtualizacao()).isNotNull();
+
+        doc.acumularOperacao(TipoLancamento.DEBITO, new BigDecimal("40.00"));
+        assertThat(doc.getTotalDebitos()).isEqualByComparingTo("40.00");
+        assertThat(doc.getSaldoFinal()).isEqualByComparingTo("60.00");
+    }
+
+    @Test
+    @DisplayName("acumularOperacao rejects invalid inputs")
+    void deveRejeitarOperacaoInvalida() {
+        SaldoConsolidado doc = new SaldoConsolidado();
+
+        assertThatThrownBy(() -> doc.acumularOperacao(null, BigDecimal.ONE))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> doc.acumularOperacao(TipoLancamento.CREDITO, null))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> doc.acumularOperacao(TipoLancamento.CREDITO, BigDecimal.ZERO))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> doc.acumularOperacao(TipoLancamento.DEBITO, new BigDecimal("-1")))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     @DisplayName("the full constructor generates the id when it is null")
     void deveGerarIdQuandoNulo() {
         SaldoConsolidado doc = new SaldoConsolidado(null, "merchant-1", DATA,

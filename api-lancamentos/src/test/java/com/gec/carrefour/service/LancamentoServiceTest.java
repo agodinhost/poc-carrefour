@@ -119,6 +119,58 @@ class LancamentoServiceTest {
 //    }
 
     @Test
+    @DisplayName("a 409 conflict throws IdempotenciaConflitoException")
+    void deveTraduzirConflito409() {
+        CosmosException excecao = mock(CosmosException.class);
+        when(excecao.getStatusCode()).thenReturn(409);
+        when(lancamentoRepository.save(any(Lancamento.class))).thenThrow(excecao);
+
+        assertThatThrownBy(() -> service.registrarLancamento(request(), "idem-1"))
+                .isInstanceOf(com.gec.commons.exceptions.IdempotenciaConflitoException.class);
+    }
+
+    @Test
+    @DisplayName("descricao null is saved as an empty string")
+    void deveAceitarDescricaoNula() {
+        when(lancamentoRepository.save(any(Lancamento.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        LancamentoRequest request = new LancamentoRequest("merchant-1", TipoLancamento.CREDITO,
+                new BigDecimal("1.00"), Moeda.BRL, null);
+
+        LancamentoResponse response = service.registrarLancamento(request, " idem-2 ");
+
+        assertThat(response.descricao()).isEmpty();
+        assertThat(response.lancamentoId()).isEqualTo("idem-2");
+    }
+
+    @Test
+    @DisplayName("invalid business fields throw RegraNegocioException")
+    void deveValidarRegrasDeNegocio() {
+        LancamentoRequest valido = request();
+
+        assertThatThrownBy(() -> service.registrarLancamento(valido, null))
+                .isInstanceOf(com.gec.commons.exceptions.RegraNegocioException.class);
+        assertThatThrownBy(() -> service.registrarLancamento(valido, "  "))
+                .isInstanceOf(com.gec.commons.exceptions.RegraNegocioException.class);
+        assertThatThrownBy(() -> service.registrarLancamento(
+                new LancamentoRequest(" ", TipoLancamento.CREDITO, BigDecimal.ONE, Moeda.BRL, "d"), "k"))
+                .isInstanceOf(com.gec.commons.exceptions.RegraNegocioException.class);
+        assertThatThrownBy(() -> service.registrarLancamento(
+                new LancamentoRequest("m", null, BigDecimal.ONE, Moeda.BRL, "d"), "k"))
+                .isInstanceOf(com.gec.commons.exceptions.RegraNegocioException.class);
+        assertThatThrownBy(() -> service.registrarLancamento(
+                new LancamentoRequest("m", TipoLancamento.CREDITO, BigDecimal.ZERO, Moeda.BRL, "d"), "k"))
+                .isInstanceOf(com.gec.commons.exceptions.RegraNegocioException.class);
+        assertThatThrownBy(() -> service.registrarLancamento(
+                new LancamentoRequest("m", TipoLancamento.CREDITO, null, Moeda.BRL, "d"), "k"))
+                .isInstanceOf(com.gec.commons.exceptions.RegraNegocioException.class);
+        assertThatThrownBy(() -> service.registrarLancamento(
+                new LancamentoRequest("m", TipoLancamento.CREDITO, BigDecimal.ONE, null, "d"), "k"))
+                .isInstanceOf(com.gec.commons.exceptions.RegraNegocioException.class);
+    }
+
+    @Test
     @DisplayName("a Cosmos error with another status is rethrown")
     void deveRepassarOutrosErrosDeCosmos() {
         CosmosException excecao = mock(CosmosException.class);

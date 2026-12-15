@@ -25,6 +25,10 @@ dependencies {
     // Cosmos DB SDK, to read and write the 'SaldosDiarios' container.
     // Same version that the other modules resolve.
     implementation 'com.azure:azure-cosmos:4.83.0'
+
+    testImplementation platform('org.springframework.boot:spring-boot-dependencies:3.5.16')
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 azurefunctions {
