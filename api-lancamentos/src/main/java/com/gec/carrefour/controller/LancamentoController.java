@@ -34,7 +34,7 @@ import static com.gec.commons.XLog.getInstanceId;
  * <p>
  * Princípios de Design e Contratos de API:
  * <ul>
- *   <li><b>POST /v1/lancamentos:</b> Gravação imutável via estratégia Insert-First com validação de Idempotency-Key. Retorna HTTP 201 Created para novas transações e HTTP 200 OK para re-submissões idempotentes.</li>
+ *   <li><b>POST /v1/lancamentos:</b> Gravação imutável via estratégia Insert-First com validação de Idempotency-Key. Retorna HTTP 201 Created para novas transações e HTTP 409 CONFLIC para re-submissões idempotentes.</li>
  *   <li><b>GET /v1/lancamentos:</b> Consulta paginada do diário de lançamentos operacionais no Hot Tier (últimos 365 dias).</li>
  *   <li><b>Segurança & Rastreabilidade:</b> Suporte a cabeçalhos de rastreamento distribuído (X-Correlation-Id).</li>
  * </ul>
@@ -68,12 +68,12 @@ public class LancamentoController {
      * @param idempotencyKey Chave única de transação enviada no cabeçalho (obrigatória).
      * @param correlationId  Identificador opcional de rastreamento distribuído.
      * @param request        Payload de requisição contendo comercianteId, tipoLancamento, valor, moeda e descricao.
-     * @return ResponseEntity contendo o LancamentoResponse registrado. Retorna HTTP 201 Created para nova transação ou HTTP 200 OK para re-submissão.
+     * @return ResponseEntity contendo o LancamentoResponse registrado. Retorna HTTP 201 Created para nova transação ou HTTP 409 CONFLICT para re-submissão.
      */
     @PostMapping
     @Operation(
             summary = "Registrar lançamento financeiro",
-            description = "Grava um lançamento imutável. Retorna 201 Created para uma nova transação e 200 OK para uma re-submissão idempotente."
+            description = "Grava um lançamento imutável. Retorna 201 Created para uma nova transação e 409 CONFLICT para uma re-submissão idempotente."
     )
     public ResponseEntity<LancamentoResponse> registrarLancamento(
             @RequestHeader("Idempotency-Key") @NotBlank(message = "O cabeçalho Idempotency-Key é obrigatório.") String idempotencyKey,

@@ -2,13 +2,15 @@ package com.gec.carrefour.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
+import org.springframework.data.annotation.Immutable;
 
 import static com.azure.monitor.opentelemetry.autoconfigure.implementation.utils.IKeyMasker.mask;
 import static com.gec.commons.XLog.createLogger;
 import static com.gec.commons.XLog.getInstanceId;
 
+@Immutable
 @ConfigurationProperties(prefix = "cosmosdb")
-public class CosmosDbConfig {
+public final class CosmosDbConfig {
 
     public final int instanceId;
     public final String database;
@@ -59,7 +61,7 @@ public class CosmosDbConfig {
         log.debug("#{}, === end", instanceId);
     }
 
-    public static class Containers {
+    public static final class Containers {
         public final ContainerConfig lancamentos;
         public final ContainerConfig saldosDiarios;
 
@@ -72,7 +74,7 @@ public class CosmosDbConfig {
         }
     }
 
-    public static class ContainerConfig {
+    public static final class ContainerConfig {
         public final String container;
         public final String partition;
         public final Integer ttl;
