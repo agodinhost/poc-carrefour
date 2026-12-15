@@ -76,3 +76,16 @@ npx azurite --silent --location worker/build/azurite
 
 Copy `local.settings.sample.json` to `local.settings.json` and fill `SERVICEBUS_CONNECTION`,
 `COSMOSDB_ENDPOINT` and `COSMOSDB_KEY`. `local.settings.json` is ignored by git.
+
+## Deploy
+
+One command builds, creates the missing resources and publishes to the Function App:
+
+```bash
+./worker/scripts/deploy-worker.sh
+```
+
+The script uses `FUNCTION_APP` (default `poc-carrefour-worker`) and `RESOURCE_GROUP`
+(default `poc-carrefour-rg-dev`). You can change them with environment variables. The script
+removes `local.settings.json` from the package before the upload, because the keys belong to the
+Function App settings and must not go to the storage account.
