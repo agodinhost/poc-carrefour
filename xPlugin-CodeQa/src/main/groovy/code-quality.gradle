@@ -33,10 +33,6 @@ repositories {
     mavenCentral()
 }
 
-// Read tool versions and libraries from the shared catalog of this project.
-def catalog = project.extensions.getByType(VersionCatalogsExtension).named('libs')
-def catalogVersion = { String alias -> catalog.findVersion(alias).get().requiredVersion }
-def catalogLibrary = { String alias -> catalog.findLibrary(alias).get() }
 
 // --- Java: compiler, encoding and docs ---------------------------------------
 java {
@@ -67,7 +63,6 @@ tasks.withType(Javadoc).configureEach {
 
 // --- Checkstyle: style conventions -------------------------------------------
 checkstyle {
-    toolVersion = catalogVersion('checkstyle')
     configFile = new File(configDir, 'checkstyle.xml')
     ignoreFailures = false
 }
@@ -81,7 +76,6 @@ tasks.withType(Checkstyle).configureEach {
 
 // --- PMD: code smells --------------------------------------------------------
 pmd {
-    toolVersion = catalogVersion('pmd')
     ruleSetFiles = files(new File(configDir, 'pmd.xml'))
     // Do not add the default rule sets: only the rules from our file.
     ruleSets = []
@@ -97,21 +91,34 @@ tasks.withType(Pmd).configureEach {
 
 // --- SpotBugs + FindSecBugs: bug and security analysis -----------------------
 spotbugs {
-    toolVersion = catalogVersion('spotbugs')
     ignoreFailures = false
     effort = Effort.valueOf('MAX')             // more analysis, slower
     reportLevel = Confidence.valueOf('MEDIUM') // report medium and high priority findings
 }
 
-dependencies {
-    // FindSecBugs: SpotBugs plugin with security bug patterns.
-    spotbugsPlugins catalogLibrary('findsecbugsPlugin')
+// Tool versions and tool dependencies come from the project's shared catalog.
+// Configured after evaluation: the plugin is applied from the root project before
+// the subproject catalog extension is registered.
+project.afterEvaluate {
+    def catalog = project.extensions.getByType(VersionCatalogsExtension).named('libs')
+    def catalogVersion = { String alias -> catalog.findVersion(alias).get().requiredVersion }
+    def catalogLibrary = { String alias -> catalog.findLibrary(alias).get() }
 
-    // Annotations to suppress a single SpotBugs finding with a reason (@SuppressFBWarnings).
-    compileOnly catalogLibrary('spotbugsAnnotations')
+    checkstyle.toolVersion = catalogVersion('checkstyle')
+    pmd.toolVersion = catalogVersion('pmd')
+    spotbugs.toolVersion = catalogVersion('spotbugs')
+    jacoco.toolVersion = catalogVersion('jacoco')
 
-    // JUnit Platform launcher, needed by Gradle to run JUnit 5 tests.
-    testRuntimeOnly catalogLibrary('junitPlatformLauncher')
+    dependencies {
+        // FindSecBugs: SpotBugs plugin with security bug patterns.
+        spotbugsPlugins catalogLibrary('findsecbugsPlugin')
+
+        // Annotations to suppress a single SpotBugs finding with a reason (@SuppressFBWarnings).
+        compileOnly catalogLibrary('spotbugsAnnotations')
+
+        // JUnit Platform launcher, needed by Gradle to run JUnit 5 tests.
+        testRuntimeOnly catalogLibrary('junitPlatformLauncher')
+    }
 }
 
 tasks.withType(SpotBugsTask).configureEach {
@@ -123,7 +130,6 @@ tasks.withType(SpotBugsTask).configureEach {
 
 // --- JaCoCo: test coverage ---------------------------------------------------
 jacoco {
-    toolVersion = catalogVersion('jacoco')
 }
 
 tasks.withType(Test).configureEach {
