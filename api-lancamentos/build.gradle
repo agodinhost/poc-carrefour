@@ -9,6 +9,11 @@ dependencies {
     implementation project(':commons')
 
     implementation libs.springBootStarterWeb
+
+    // Jakarta Bean Validation (Hibernate Validator) for the DTO and controller parameter annotations.
+    // Declared here explicitly: spring-boot-starter-web does not bring the validation provider.
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
     implementation libs.springBootStarterActuator
 
     // appconfig - Loads configuration from Azure App Configuration as a Spring ConfigData import.

@@ -20,7 +20,7 @@ import java.util.Set;
  *   testImplementation 'org.glassfish:jakarta.el:4.0.2'
  * }</pre>
  */
-public final class ValidatorX {
+public final class XValidation {
 
   private static final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
