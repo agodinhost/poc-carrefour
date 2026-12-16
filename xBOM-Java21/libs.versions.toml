@@ -15,6 +15,12 @@ springdoc = "2.10.0"
 slf4j = "2.0.17"
 jakartaValidation = "3.1.1"
 jakartaEl = "4.0.2"
+checkstyle = "10.21.0"
+pmd = "7.6.0"
+spotbugs = "4.8.6"
+spotbugsGradlePlugin = "6.5.15"
+findsecbugs = "1.14.0"
+jacoco = "0.8.13"
 
 [libraries]
 springBootDependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "springBoot" }
@@ -22,6 +28,7 @@ springCloudAzureDependencies = { module = "com.azure.spring:spring-cloud-azure-d
 opentelemetryBom = { module = "io.opentelemetry:opentelemetry-bom", version.ref = "opentelemetry" }
 
 springBootStarterWeb = { module = "org.springframework.boot:spring-boot-starter-web" }
+springBootStarterValidation = { module = "org.springframework.boot:spring-boot-starter-validation" }
 springBootStarterActuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
 springBootStarterTest = { module = "org.springframework.boot:spring-boot-starter-test" }
 
@@ -47,7 +54,13 @@ jakartaAnnotationApi = { module = "jakarta.annotation:jakarta.annotation-api" }
 hibernateValidator = { module = "org.hibernate.validator:hibernate-validator" }
 jakartaEl = { module = "org.glassfish:jakarta.el", version.ref = "jakartaEl" }
 
+spotbugsGradlePlugin = { module = "com.github.spotbugs.snom:spotbugs-gradle-plugin", version.ref = "spotbugsGradlePlugin" }
+spotbugsAnnotations = { module = "com.github.spotbugs:spotbugs-annotations", version.ref = "spotbugs" }
+findsecbugsPlugin = { module = "com.h3xstream.findsecbugs:findsecbugs-plugin", version.ref = "findsecbugs" }
+junitPlatformLauncher = { module = "org.junit.platform:junit-platform-launcher" }
+
 [plugins]
 springBoot = { id = "org.springframework.boot", version.ref = "springBoot" }
 springDependencyManagement = { id = "io.spring.dependency-management", version.ref = "springDependencyManagement" }
 azureFunctions = { id = "com.microsoft.azure.azurefunctions", version.ref = "azureFunctionsPlugin" }
+springService = { id = "spring-service" }

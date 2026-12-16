@@ -13,6 +13,7 @@
 import com.github.spotbugs.snom.Confidence
 import com.github.spotbugs.snom.Effort
 import com.github.spotbugs.snom.SpotBugsTask
+import org.gradle.api.artifacts.VersionCatalogsExtension
 
 plugins {
     // Java build setup common to all modules.
@@ -31,6 +32,11 @@ def configDir = new File(qualityBuild.projectDir, 'config')
 repositories {
     mavenCentral()
 }
+
+// Read tool versions and libraries from the shared catalog of this project.
+def catalog = project.extensions.getByType(VersionCatalogsExtension).named('libs')
+def catalogVersion = { String alias -> catalog.findVersion(alias).get().requiredVersion }
+def catalogLibrary = { String alias -> catalog.findLibrary(alias).get() }
 
 // --- Java: compiler, encoding and docs ---------------------------------------
 java {
@@ -61,7 +67,7 @@ tasks.withType(Javadoc).configureEach {
 
 // --- Checkstyle: style conventions -------------------------------------------
 checkstyle {
-    toolVersion = '10.21.0'
+    toolVersion = catalogVersion('checkstyle')
     configFile = new File(configDir, 'checkstyle.xml')
     ignoreFailures = false
 }
@@ -75,7 +81,7 @@ tasks.withType(Checkstyle).configureEach {
 
 // --- PMD: code smells --------------------------------------------------------
 pmd {
-    toolVersion = '7.6.0'
+    toolVersion = catalogVersion('pmd')
     ruleSetFiles = files(new File(configDir, 'pmd.xml'))
     // Do not add the default rule sets: only the rules from our file.
     ruleSets = []
@@ -91,7 +97,7 @@ tasks.withType(Pmd).configureEach {
 
 // --- SpotBugs + FindSecBugs: bug and security analysis -----------------------
 spotbugs {
-    toolVersion = '4.8.6'
+    toolVersion = catalogVersion('spotbugs')
     ignoreFailures = false
     effort = Effort.valueOf('MAX')             // more analysis, slower
     reportLevel = Confidence.valueOf('MEDIUM') // report medium and high priority findings
@@ -99,13 +105,13 @@ spotbugs {
 
 dependencies {
     // FindSecBugs: SpotBugs plugin with security bug patterns.
-    spotbugsPlugins 'com.h3xstream.findsecbugs:findsecbugs-plugin:1.14.0'
+    spotbugsPlugins catalogLibrary('findsecbugsPlugin')
 
     // Annotations to suppress a single SpotBugs finding with a reason (@SuppressFBWarnings).
-    compileOnly 'com.github.spotbugs:spotbugs-annotations:4.8.6'
+    compileOnly catalogLibrary('spotbugsAnnotations')
 
     // JUnit Platform launcher, needed by Gradle to run JUnit 5 tests.
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly catalogLibrary('junitPlatformLauncher')
 }
 
 tasks.withType(SpotBugsTask).configureEach {
@@ -117,7 +123,7 @@ tasks.withType(SpotBugsTask).configureEach {
 
 // --- JaCoCo: test coverage ---------------------------------------------------
 jacoco {
-    toolVersion = '0.8.13'
+    toolVersion = catalogVersion('jacoco')
 }
 
 tasks.withType(Test).configureEach {

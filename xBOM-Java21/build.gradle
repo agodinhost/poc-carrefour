@@ -17,7 +17,7 @@ plugins {
 }
 
 group = 'com.gec'
-version = '1.0.1'
+version = '1.0.3'
 
 catalog {
     versionCatalog {
