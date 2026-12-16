@@ -1,8 +1,33 @@
 rootProject.name = 'poc-banco-carrefour'
 
+// Shared version catalog, published from xCatalog-Java21/ as a Maven artifact.
+// Local test:  ./gradlew -p xCatalog-Java21 publishToMavenLocal
+// Artifactory: ./gradlew -p xCatalog-Java21 publish
+dependencyResolutionManagement {
+    repositories {
+        mavenLocal()
+        // Corporation Artifactory (optional here; local test uses mavenLocal).
+        def artifactoryUrl = providers.gradleProperty('artifactoryUrl').orNull
+        if (artifactoryUrl) {
+            maven {
+                url = uri(artifactoryUrl)
+                credentials {
+                    username = providers.gradleProperty('artifactoryUser').orNull
+                    password = providers.gradleProperty('artifactoryPassword').orNull
+                }
+            }
+        }
+    }
+    versionCatalogs {
+        libs {
+            from('com.gec:xCatalog-Java21:1.0.0')
+        }
+    }
+}
+
 // Local build with the reusable code-quality convention plugin.
 // Applied to each module in build.gradle (subprojects block).
-includeBuild 'xCodeQuality'
+includeBuild 'xPlugin-CodeQa'
 
 // Shared library (package com.gec.commons), used by both applications.
 include 'commons'

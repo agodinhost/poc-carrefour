@@ -12,7 +12,7 @@ updates:
 
   # Build plugin dependencies.
   - package-ecosystem: gradle
-    directory: /xCodeQuality
+    directory: /xPlugin-CodeQa
     schedule:
       interval: weekly
     groups:

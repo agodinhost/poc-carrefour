@@ -3,7 +3,7 @@
 //
 // It imports the same two BOMs in every service module:
 //   OpenTelemetry BOM and Spring Cloud Azure BOM.
-// The versions come from the target project version catalog (gradle/libs.versions.toml).
+// The versions come from the target project version catalog (xCatalog-Java21/libs.versions.toml).
 
 import org.gradle.api.artifacts.VersionCatalogsExtension
 

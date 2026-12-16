@@ -3,8 +3,8 @@
 // Checkstyle, PMD, SpotBugs (with FindSecBugs) and JaCoCo.
 //
 // Tools:
-//   Checkstyle  -> style rules (formatting, imports, naming). Config: xCodeQuality/config/checkstyle.xml
-//   PMD         -> code smell rules (error prone patterns).   Config: xCodeQuality/config/pmd.xml
+//   Checkstyle  -> style rules (formatting, imports, naming). Config: xPlugin-CodeQa/config/checkstyle.xml
+//   PMD         -> code smell rules (error prone patterns).   Config: xPlugin-CodeQa/config/pmd.xml
 //   SpotBugs    -> bytecode bug detector. FindSecBugs is a SpotBugs plugin that adds security rules.
 //   JaCoCo      -> test coverage report.
 //
@@ -23,8 +23,8 @@ plugins {
     id 'jacoco'
 }
 
-// Folder with the tool config files, inside this included build (xCodeQuality/config).
-def qualityBuild = gradle.includedBuilds.find { it.name == 'xCodeQuality' }
+// Folder with the tool config files, inside this included build (xPlugin-CodeQa/config).
+def qualityBuild = gradle.includedBuilds.find { it.name == 'xPlugin-CodeQa' }
 def configDir = new File(qualityBuild.projectDir, 'config')
 
 // Dependencies come from Maven Central.

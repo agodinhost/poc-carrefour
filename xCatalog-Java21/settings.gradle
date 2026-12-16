@@ -1,0 +1,2 @@
+// Standalone build that publishes the shared version catalog (libs.versions.toml).
+rootProject.name = 'xCatalog-Java21'

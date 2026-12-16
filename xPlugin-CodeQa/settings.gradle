@@ -1,5 +1,5 @@
 // Included build with the reusable code-quality convention plugin.
-rootProject.name = 'xCodeQuality'
+rootProject.name = 'xPlugin-CodeQa'
 
 dependencyResolutionManagement {
     repositories {
@@ -10,7 +10,7 @@ dependencyResolutionManagement {
     // Read the target project version catalog, so plugin versions match the project.
     versionCatalogs {
         libs {
-            from(files('../gradle/libs.versions.toml'))
+            from(files('../xCatalog-Java21/libs.versions.toml'))
         }
     }
 }

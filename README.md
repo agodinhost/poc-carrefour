@@ -78,6 +78,7 @@ Alinhado aos padrões globais da indústria bancária:
 git clone --branch main --single-branch --depth 1 https://github.com/agodinhost/poc-carrefour.git
 
 cd poc-carrefour
+gradlew -p xCatalog-Java21 publishToMavenLocal   # publish the version catalog (xCatalog-Java21/libs.versions.toml) once
 gradlew clean build
 
 # para levantar a api de lancamentos:
