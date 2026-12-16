@@ -1,4 +1,4 @@
-# xCatalog-Java21
+# xBOM-Java21
 
 This folder holds the shared list of dependency and plugin versions for Java 21 projects.
 The file is `libs.versions.toml`.
@@ -10,14 +10,14 @@ Projects import the package as an external dependency. They do not copy the file
 Coordinates:
 
 ```text
-com.gec:xCatalog-Java21:1.0.0
+com.gec:xBOM-Java21:1.0.0
 ```
 
 - Group: `com.gec`
-- Artifact: `xCatalog-Java21`
+- Artifact: `xBOM-Java21`
 - Version: `1.0.0`
 
-Change the version in `xCatalog-Java21/build.gradle` when the catalog content changes.
+Change the version in `xBOM-Java21/build.gradle` when the catalog content changes.
 
 ---
 
@@ -40,7 +40,7 @@ Use a token instead of your password if Artifactory supports it.
 You can also pass the values on the command line for one build:
 
 ```bash
-./gradlew -p xCatalog-Java21 publish \
+./gradlew -p xBOM-Java21 publish \
   -PartifactoryUrl=https://artifactory.example.com/artifactory/libs-release \
   -PartifactoryUser=your-user \
   -PartifactoryPassword=your-token
@@ -51,12 +51,12 @@ You can also pass the values on the command line for one build:
 Run this from the project root:
 
 ```bash
-./gradlew -p xCatalog-Java21 publish
+./gradlew -p xBOM-Java21 publish
 ```
 
 The task does four things:
 
-1. Reads `xCatalog-Java21/libs.versions.toml`.
+1. Reads `xBOM-Java21/libs.versions.toml`.
 2. Generates the package files: `.toml`, `.pom` and `.module`.
 3. Uploads the files to Artifactory.
 4. Artifactory becomes the source for every consumer project.
@@ -69,10 +69,10 @@ This lets the build run on a machine without Artifactory access.
 To test the package on your machine only:
 
 ```bash
-./gradlew -p xCatalog-Java21 publishToMavenLocal
+./gradlew -p xBOM-Java21 publishToMavenLocal
 ```
 
-This copies the package to `~/.m2/repository/com/gec/xCatalog-Java21/1.0.0/`.
+This copies the package to `~/.m2/repository/com/gec/xBOM-Java21/1.0.0/`.
 It does not touch Artifactory and other people cannot see it.
 
 ---
@@ -98,7 +98,7 @@ dependencyResolutionManagement {
 
     versionCatalogs {
         libs {
-            from('com.gec:xCatalog-Java21:1.0.0')
+            from('com.gec:xBOM-Java21:1.0.0')
         }
     }
 }
@@ -228,10 +228,10 @@ dependencies {
 
 ## 4. Add a new dependency
 
-1. Open `xCatalog-Java21/libs.versions.toml`.
+1. Open `xBOM-Java21/libs.versions.toml`.
 2. Add the version to `[versions]`.
 3. Add the library to `[libraries]` with `version.ref`.
-4. Change the catalog version in `xCatalog-Java21/build.gradle` if needed.
+4. Change the catalog version in `xBOM-Java21/build.gradle` if needed.
 5. Publish to Artifactory again.
 
 ```toml
@@ -251,7 +251,7 @@ dependencies {
 In consumer projects, update the version in `settings.gradle` when you publish a new catalog version:
 
 ```groovy
-from('com.gec:xCatalog-Java21:1.1.0')
+from('com.gec:xBOM-Java21:1.1.0')
 ```
 
 ---
@@ -259,11 +259,11 @@ from('com.gec:xCatalog-Java21:1.1.0')
 ## 5. Changes in this repository
 
 This repository itself uses the same external package.
-`settings.gradle` imports `com.gec:xCatalog-Java21:1.0.0`.
+`settings.gradle` imports `com.gec:xBOM-Java21:1.0.0`.
 For local work, publish to the local Maven repository first:
 
 ```bash
-./gradlew -p xCatalog-Java21 publishToMavenLocal
+./gradlew -p xBOM-Java21 publishToMavenLocal
 ./gradlew check
 ```
 
@@ -272,7 +272,7 @@ repository before it runs `./gradlew check`.
 In a corporation CI, replace that step with publishing to Artifactory, or read the catalog
 from Artifactory directly.
 
-`xPlugin-CodeQa` is a separate included build. It reads `xCatalog-Java21/libs.versions.toml`
+`xPlugin-CodeQa` is a separate included build. It reads `xBOM-Java21/libs.versions.toml`
 from this repository so its BOM versions match the project.
 
 ---
@@ -283,7 +283,7 @@ from this repository so its BOM versions match the project.
 - **Never overwrite a published version.** Artifactory release repositories do not allow changes to an existing version. Publish a new version instead (`1.0.0`, `1.1.0`, `1.1.1`).
   If someone changed a version by mistake, bump the catalog version.
 - **Use one version number for the whole catalog.** The catalog is one package, so it has one version. Do not version each library separately in the package name.
-- **One source of truth.** Keep every version in `xCatalog-Java21/libs.versions.toml` only.
+- **One source of truth.** Keep every version in `xBOM-Java21/libs.versions.toml` only.
   Do not put version numbers in module `build.gradle` files.
 - **Use `version.ref`.** Write a version once in `[versions]` and point to it from `[libraries]`.
 - **Use `platform(...)` for a BOM.** Do not add a BOM as `implementation` by mistake.
@@ -301,9 +301,9 @@ from this repository so its BOM versions match the project.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `Could not find com.gec:xCatalog-Java21:1.0.0` | The catalog is not in Artifactory, or the repository URL or credentials are wrong. | Publish the catalog. Check the URL and your Artifactory user or token. |
+| `Could not find com.gec:xBOM-Java21:1.0.0` | The catalog is not in Artifactory, or the repository URL or credentials are wrong. | Publish the catalog. Check the URL and your Artifactory user or token. |
 | `401 Unauthorized` or `403 Forbidden` | Artifactory rejected the user or the token. | Check `artifactoryUser` and `artifactoryPassword`. Use a token with upload rights. |
-| The build still uses an old version | The consumer still points to an old version, or the publish task was not run. | Publish the catalog, then update `from('com.gec:xCatalog-Java21:...')` in consumer `settings.gradle`. |
+| The build still uses an old version | The consumer still points to an old version, or the publish task was not run. | Publish the catalog, then update `from('com.gec:xBOM-Java21:...')` in consumer `settings.gradle`. |
 | `Unresolved reference: libs` in a module | `settings.gradle` does not import the catalog. | Add the `versionCatalogs { libs { from(...) } }` block. |
 | A new alias does not exist | The alias is misspelled, or the consumer points to an old catalog version. | Check the alias in `libs.versions.toml`. Publish a new version. Update the consumer. |
-| `Cannot publish over existing version` | You tried to publish the same version again to a release repository. | Change the version in `xCatalog-Java21/build.gradle` and publish again. |
+| `Cannot publish over existing version` | You tried to publish the same version again to a release repository. | Change the version in `xBOM-Java21/build.gradle` and publish again. |

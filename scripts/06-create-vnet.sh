@@ -20,18 +20,18 @@ log "==> Resource Group: $RESOURCE_GROUP"
 
 log "==> Creating the Virtual Network (VNet) ..."
 az network vnet create \
-  --resource-group $RESOURCE_GROUP \
-  --name $VNET_NAME \
-  --address-prefixes $ADDRESS_PREFIX \
-  --subnet-name $SNET_APP_NAME \
-  --subnet-prefixes $SNET_APP_PREFIX
+  --resource-group "$RESOURCE_GROUP" \
+  --name "$VNET_NAME" \
+  --address-prefixes "$ADDRESS_PREFIX" \
+  --subnet-name "$SNET_APP_NAME" \
+  --subnet-prefixes "$SNET_APP_PREFIX"
 
 log "==> Creating the Private Endpoint Subnet ..."
 az network vnet subnet create \
-  --resource-group $RESOURCE_GROUP \
-  --vnet-name $VNET_NAME \
-  --name $SNET_PE_NAME \
-  --address-prefixes $SNET_PE_PREFIX
+  --resource-group "$RESOURCE_GROUP" \
+  --vnet-name "$VNET_NAME" \
+  --name "$SNET_PE_NAME" \
+  --address-prefixes "$SNET_PE_PREFIX"
 
 echo "=============================================================================="
 echo " DONE: Azure Virtual Network (VNet) '$VNET_NAME' and subnets '$SNET_APP_NAME' and '$SNET_PE_NAME' created successfully."

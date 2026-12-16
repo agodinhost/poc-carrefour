@@ -47,11 +47,10 @@ rg_create() {
     else
         printf ' DOES NOT EXISTS!'
         log "Creating Resource Group '${RESOURCE_GROUP}' in '${LOCATION}' ..."
-        az group create \
+        if ! az group create \
             --name "${RESOURCE_GROUP}" \
             --location "${LOCATION}" \
-            --output none
-        if [[ $? -ne 0 ]]; then
+            --output none; then
             error "Failed to create Resource Group '${RESOURCE_GROUP}' in '${LOCATION}'." >&2
         fi
         printf ' CREATED.'
@@ -115,5 +114,4 @@ appconfig_create() {
         fi
     done
     error "Failed to create App Configuration store '${STORE}' in '${LOCATION}'." >&2
-    return 1
 }

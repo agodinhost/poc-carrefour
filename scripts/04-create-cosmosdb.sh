@@ -21,9 +21,9 @@ else
     printf ' DOES NOT EXISTS!'
     log "Creating the Cosmos DB account '$COSMOSDB_ACCOUNT' ..."
     az cosmosdb create \
-      --name ${COSMOSDB_ACCOUNT} \
-      --resource-group ${RESOURCE_GROUP} \
-      --locations regionName=${LOCATION} failoverPriority=0 isZoneRedundant=False \
+      --name "${COSMOSDB_ACCOUNT}" \
+      --resource-group "${RESOURCE_GROUP}" \
+      --locations regionName="${LOCATION}" failoverPriority=0 isZoneRedundant=False \
       --capabilities EnableServerless \
       --default-consistency-level Session \
       --output none
@@ -41,9 +41,9 @@ else
     printf ' DOES NOT EXISTS!'
     log "Creating the Cosmos DB database '$COSMOSDB_NAME' ..."
     az cosmosdb sql database create \
-      --account-name ${COSMOSDB_ACCOUNT} \
-      --resource-group ${RESOURCE_GROUP} \
-      --name ${COSMOSDB_NAME} \
+      --account-name "${COSMOSDB_ACCOUNT}" \
+      --resource-group "${RESOURCE_GROUP}" \
+      --name "${COSMOSDB_NAME}" \
       --output none
     printf ' CREATED.'
 fi
@@ -61,10 +61,10 @@ else
     printf ' DOES NOT EXISTS!'
     log "Creating the Cosmos DB container '$COSMOSDB_CONTAINER' ..."
     az cosmosdb sql container create \
-      --account-name ${COSMOSDB_ACCOUNT} \
-      --resource-group ${RESOURCE_GROUP} \
-      --database-name ${COSMOSDB_NAME} \
-      --name ${COSMOSDB_CONTAINER} \
+      --account-name "${COSMOSDB_ACCOUNT}" \
+      --resource-group "${RESOURCE_GROUP}" \
+      --database-name "${COSMOSDB_NAME}" \
+      --name "${COSMOSDB_CONTAINER}" \
       --partition-key-path "/comercianteId" \
       --ttl 31536000 \
       --output none
@@ -84,10 +84,10 @@ else
     printf ' DOES NOT EXISTS!'
     log "Creating the Cosmos DB container '$COSMOSDB_CONTAINER' ..."
     az cosmosdb sql container create \
-      --account-name ${COSMOSDB_ACCOUNT} \
-      --resource-group ${RESOURCE_GROUP} \
-      --database-name ${COSMOSDB_NAME} \
-      --name ${COSMOSDB_CONTAINER} \
+      --account-name "${COSMOSDB_ACCOUNT}" \
+      --resource-group "${RESOURCE_GROUP}" \
+      --database-name "${COSMOSDB_NAME}" \
+      --name "${COSMOSDB_CONTAINER}" \
       --partition-key-path "/comercianteId" \
       --ttl 63072000 \
       --output none

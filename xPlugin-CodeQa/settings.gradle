@@ -10,7 +10,7 @@ dependencyResolutionManagement {
     // Read the target project version catalog, so plugin versions match the project.
     versionCatalogs {
         libs {
-            from(files('../xCatalog-Java21/libs.versions.toml'))
+            from(files('../xBOM-Java21/libs.versions.toml'))
         }
     }
 }

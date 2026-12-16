@@ -22,7 +22,26 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Publish version catalog
-        run: bash ./gradlew -p xCatalog-Java21 publishToMavenLocal
+        run: bash ./gradlew -p xBOM-Java21 publishToMavenLocal
 
       - name: Run checks
         run: bash ./gradlew check
+
+  shell-scripts:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install ShellCheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: Lint shell scripts
+        run: cd scripts && shellcheck *.sh tests/*.sh
+
+      - name: Check shell script syntax
+        run: for f in scripts/*.sh; do bash -n "$f"; done
+
+      - name: Run shell script tests
+        run: bash scripts/tests/azure-commons.test.sh

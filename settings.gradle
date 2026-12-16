@@ -1,8 +1,8 @@
 rootProject.name = 'poc-banco-carrefour'
 
-// Shared version catalog, published from xCatalog-Java21/ as a Maven artifact.
-// Local test:  ./gradlew -p xCatalog-Java21 publishToMavenLocal
-// Artifactory: ./gradlew -p xCatalog-Java21 publish
+// Shared version catalog, published from xBOM-Java21/ as a Maven artifact.
+// Local test:  ./gradlew -p xBOM-Java21 publishToMavenLocal
+// Artifactory: ./gradlew -p xBOM-Java21 publish
 dependencyResolutionManagement {
     repositories {
         mavenLocal()
@@ -20,7 +20,7 @@ dependencyResolutionManagement {
     }
     versionCatalogs {
         libs {
-            from('com.gec:xCatalog-Java21:1.0.0')
+            from('com.gec:xBOM-Java21:1.0.0')
         }
     }
 }

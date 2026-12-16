@@ -1,0 +1,10 @@
+# ShellCheck configuration for the scripts folder.
+# Run ShellCheck from this folder:  shellcheck *.sh
+# Online check: https://www.shellcheck.net
+
+# Every script in this folder is Bash.
+shell=bash
+
+# Follow 'source' calls, including "$(dirname "$0")/azure-commons.sh".
+external-sources=true
+source-path=SCRIPTDIR

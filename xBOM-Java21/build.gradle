@@ -1,14 +1,14 @@
 // Publishes the shared version catalog as a Maven artifact.
 //
 // Local test (copies the package to ~/.m2/repository):
-//   ./gradlew -p xCatalog-Java21 publishToMavenLocal
+//   ./gradlew -p xBOM-Java21 publishToMavenLocal
 //
 // Corporation Artifactory (set the three properties in ~/.gradle/gradle.properties
 // or pass them with -P; do not commit the password):
 //   artifactoryUrl=https://artifactory.example.com/artifactory/libs-release
 //   artifactoryUser=your-user
 //   artifactoryPassword=your-password-or-token
-//   ./gradlew -p xCatalog-Java21 publish
+//   ./gradlew -p xBOM-Java21 publish
 //
 // Change the version below when the catalog content changes.
 plugins {
@@ -28,7 +28,7 @@ catalog {
 publishing {
     publications {
         maven(MavenPublication) {
-            artifactId = 'xCatalog-Java21'
+            artifactId = 'xBOM-Java21'
             from components.versionCatalog
         }
     }

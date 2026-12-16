@@ -20,7 +20,7 @@ It also contains the `spring-service` plugin. Spring Boot modules apply it to im
 
 This repository also has:
 
-- `xCatalog-Java21/libs.versions.toml`: all dependency and plugin versions in one file. The `xCatalog-Java21/` folder publishes it as a Maven artifact (`com.gec:xCatalog-Java21`). Publish it with `./gradlew -p xCatalog-Java21 publishToMavenLocal` or to Artifactory; the project imports it as an external dependency.
+- `xBOM-Java21/libs.versions.toml`: all dependency and plugin versions in one file. The `xBOM-Java21/` folder publishes it as a Maven artifact (`com.gec:xBOM-Java21`). Publish it with `./gradlew -p xBOM-Java21 publishToMavenLocal` or to Artifactory; the project imports it as an external dependency.
 - `.github/workflows/ci.yml`: runs `./gradlew check` on every push and pull request.
 - `.github/dependabot.yml`: checks for new dependency versions every week.
 - Gradle build cache and parallel module builds in `gradle.properties`. Configuration cache is off because the Azure Functions plugin starts an external process at configuration time.
@@ -61,13 +61,13 @@ my-project/
     build.gradle
     src/main/groovy/code-quality.gradle
     src/main/groovy/spring-service.gradle
-  xCatalog-Java21/libs.versions.toml
+  xBOM-Java21/libs.versions.toml
   settings.gradle
   build.gradle
   app/build.gradle
 ```
 
-Keep the folder name `xPlugin-CodeQa`. The plugin finds its config files by this name. The included build also reads `xCatalog-Java21/libs.versions.toml` from the target project.
+Keep the folder name `xPlugin-CodeQa`. The plugin finds its config files by this name. The included build also reads `xBOM-Java21/libs.versions.toml` from the target project.
 
 ### Step 2: Include the build in `settings.gradle`
 
@@ -120,7 +120,7 @@ Remove from the modules:
 - `useJUnitPlatform()` in test tasks.
 - The JUnit launcher dependency.
 
-Put every dependency and plugin version in `xCatalog-Java21/libs.versions.toml`:
+Put every dependency and plugin version in `xBOM-Java21/libs.versions.toml`:
 
 ```toml
 [versions]
@@ -397,5 +397,5 @@ Do not set `ignoreFailures = true` in the plugin. Fix the findings in the code i
 - Use Gradle 8.14 or newer and Java 21.
 - `FindBugs` is discontinued. SpotBugs replaces it. FindSecBugs adds security rules to SpotBugs.
 - In Option A, keep the folder name `xPlugin-CodeQa`. In Option B, the folder name does not matter after publishing.
-- The `spring-service` plugin reads BOM versions from `xCatalog-Java21/libs.versions.toml`. Keep that file in the target project, also when you publish `code-quality`.
+- The `spring-service` plugin reads BOM versions from `xBOM-Java21/libs.versions.toml`. Keep that file in the target project, also when you publish `code-quality`.
 - Keep credentials out of `build.gradle` and out of the repository.

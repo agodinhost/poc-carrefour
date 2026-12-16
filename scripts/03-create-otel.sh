@@ -64,12 +64,11 @@ if [[ -n "${WORKSPACE_ID}" ]]; then
 else
     printf ' DOES NOT EXISTS!'
     log "Creating the Log Analytics WORKSPACE '${LOG_WORKSPACE_NAME}' ..."
-    az monitor log-analytics workspace create \
+    if ! az monitor log-analytics workspace create \
       --resource-group "${RESOURCE_GROUP}" \
       --workspace-name "${LOG_WORKSPACE_NAME}" \
       --location "${LOCATION}" \
-      --output none
-    if [[ $? -ne 0 ]]; then
+      --output none; then
         error "Failed to create the Log Analytics WORKSPACE '${LOG_WORKSPACE_NAME}' in '${LOCATION}'." >&2
     fi
     WORKSPACE_ID="$(az monitor log-analytics workspace show \
