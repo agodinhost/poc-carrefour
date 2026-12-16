@@ -8,5 +8,5 @@ group = 'com.gec'
 version = '1.0.0'
 
 dependencies {
-    implementation 'com.github.spotbugs.snom:spotbugs-gradle-plugin:6.2.0'
+    implementation 'com.github.spotbugs.snom:spotbugs-gradle-plugin:6.5.15'
 }
