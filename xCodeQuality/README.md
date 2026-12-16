@@ -11,10 +11,19 @@ It does this:
 - Adds Checkstyle (config: `config/checkstyle.xml`).
 - Adds PMD (config: `config/pmd.xml`).
 - Adds SpotBugs with the FindSecBugs plugin.
-- Adds JaCoCo for test coverage.
-- Runs JUnit Platform for all tests.
+- Adds JaCoCo for test coverage and fails when line coverage is below 90%.
+- Runs JUnit Platform for all tests and adds the JUnit launcher dependency.
 
 Plugin id: `code-quality`
+
+It also contains the `spring-service` plugin. Spring Boot modules apply it to import the shared OpenTelemetry and Spring Cloud Azure BOMs. The versions come from the project version catalog.
+
+This repository also has:
+
+- `gradle/libs.versions.toml`: all dependency and plugin versions in one file.
+- `.github/workflows/ci.yml`: runs `./gradlew check` on every push and pull request.
+- `.github/dependabot.yml`: checks for new dependency versions every week.
+- Gradle build cache and parallel module builds in `gradle.properties`. Configuration cache is off because the Azure Functions plugin starts an external process at configuration time.
 
 Tools and versions:
 
@@ -51,12 +60,14 @@ my-project/
     settings.gradle
     build.gradle
     src/main/groovy/code-quality.gradle
+    src/main/groovy/spring-service.gradle
+  gradle/libs.versions.toml
   settings.gradle
   build.gradle
   app/build.gradle
 ```
 
-Keep the folder name `xCodeQuality`. The plugin finds its config files by this name.
+Keep the folder name `xCodeQuality`. The plugin finds its config files by this name. The included build also reads `gradle/libs.versions.toml` from the target project.
 
 ### Step 2: Include the build in `settings.gradle`
 
@@ -96,7 +107,6 @@ Each module keeps only what is specific to it:
 
 - Spring Boot or Azure plugins.
 - Dependencies.
-- BOM imports (`dependencyManagement`).
 - Azure Functions settings.
 
 Remove from the modules:
@@ -108,23 +118,44 @@ Remove from the modules:
 - `repositories`.
 - `group` and `version`.
 - `useJUnitPlatform()` in test tasks.
+- The JUnit launcher dependency.
 
-Example module `build.gradle`:
+Put every dependency and plugin version in `gradle/libs.versions.toml`:
+
+```toml
+[versions]
+springBoot = "3.5.16"
+springDependencyManagement = "1.1.7"
+springCloudAzure = "6.6.0"
+opentelemetry = "1.58.0"
+
+[libraries]
+springBootStarterWeb = { module = "org.springframework.boot:spring-boot-starter-web" }
+springBootStarterTest = { module = "org.springframework.boot:spring-boot-starter-test" }
+
+[plugins]
+springBoot = { id = "org.springframework.boot", version.ref = "springBoot" }
+springDependencyManagement = { id = "io.spring.dependency-management", version.ref = "springDependencyManagement" }
+```
+
+Example Spring Boot service module `build.gradle`:
 
 ```groovy
 plugins {
-    id 'org.springframework.boot' version '3.5.16'
-    id 'io.spring.dependency-management' version '1.1.7'
+    alias(libs.plugins.springBoot)
+    alias(libs.plugins.springDependencyManagement)
+    id 'spring-service'
 }
 
 dependencies {
     implementation project(':commons')
-    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation libs.springBootStarterWeb
 
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation libs.springBootStarterTest
 }
 ```
+
+The `spring-service` plugin imports the OpenTelemetry and Spring Cloud Azure BOMs once for all service modules. It needs these catalog versions: `opentelemetry` and `springCloudAzure`. The `code-quality` plugin adds `testRuntimeOnly 'org.junit.platform:junit-platform-launcher'` to all modules.
 
 A module that uses the `api` configuration must still apply `java-library`:
 
@@ -137,7 +168,7 @@ plugins {
 ### Step 5: Run the checks
 
 ```bash
-# Run Checkstyle, PMD, SpotBugs, tests and JaCoCo for all modules.
+# Run Checkstyle, PMD, SpotBugs, tests, JaCoCo and the coverage limit check for all modules.
 ./gradlew check
 
 # Run the checks for one module only.
@@ -146,6 +177,8 @@ plugins {
 # Generate the JaCoCo coverage report for one module.
 ./gradlew :api-lancamentos:jacocoTestReport
 ```
+
+`check` fails when line coverage is below 90%. Change the limit in `xCodeQuality/src/main/groovy/code-quality.gradle` if needed.
 
 Reports are written to each module:
 
@@ -364,4 +397,5 @@ Do not set `ignoreFailures = true` in the plugin. Fix the findings in the code i
 - Use Gradle 8.14 or newer and Java 21.
 - `FindBugs` is discontinued. SpotBugs replaces it. FindSecBugs adds security rules to SpotBugs.
 - In Option A, keep the folder name `xCodeQuality`. In Option B, the folder name does not matter after publishing.
+- The `spring-service` plugin reads BOM versions from `gradle/libs.versions.toml`. Keep that file in the target project, also when you publish `code-quality`.
 - Keep credentials out of `build.gradle` and out of the repository.

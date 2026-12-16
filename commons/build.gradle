@@ -5,19 +5,18 @@ plugins {
 // Shared library (package com.gec.commons) used by api-lancamentos and change-feed.
 // It has no Spring dependency: only Jackson, SLF4J and the JDK.
 dependencies {
-    api 'com.fasterxml.jackson.core:jackson-annotations:2.18.3'
-    api 'com.fasterxml.jackson.core:jackson-databind:2.18.3'
-    api 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.3'
-    api 'com.fasterxml.jackson.module:jackson-module-blackbird:2.18.3'
-    api 'org.slf4j:slf4j-api:2.0.17'
+    api libs.jacksonAnnotations
+    api libs.jacksonDatabind
+    api libs.jacksonDatatypeJsr310
+    api libs.jacksonModuleBlackbird
+    api libs.slf4jApi
 
     // Bean Validation API, used by the domain classes.
-    api 'jakarta.validation:jakarta.validation-api:3.1.1'
+    api libs.jakartaValidationApi
 
-    testImplementation platform('org.springframework.boot:spring-boot-dependencies:3.5.16')
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testImplementation 'jakarta.annotation:jakarta.annotation-api'
-    testRuntimeOnly 'org.hibernate.validator:hibernate-validator'
-    testRuntimeOnly 'org.glassfish:jakarta.el:4.0.2'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation platform(libs.springBootDependencies)
+    testImplementation libs.springBootStarterTest
+    testImplementation libs.jakartaAnnotationApi
+    testRuntimeOnly libs.hibernateValidator
+    testRuntimeOnly libs.jakartaEl
 }

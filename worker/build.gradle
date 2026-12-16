@@ -1,6 +1,6 @@
 // Azure Function: listens to the Service Bus topic and adds each lançamento to the daily balance.
 plugins {
-    id 'com.microsoft.azure.azurefunctions' version '1.17.0'
+    alias(libs.plugins.azureFunctions)
 }
 
 dependencies {
@@ -8,15 +8,14 @@ dependencies {
     implementation project(':commons')
 
     // Azure Functions annotations (FunctionName, ServiceBusTopicTrigger, ...).
-    implementation 'com.microsoft.azure.functions:azure-functions-java-library:3.1.0'
+    implementation libs.azureFunctionsJavaLibrary
 
     // Cosmos DB SDK, to read and write the 'SaldosDiarios' container.
     // Same version that the other modules resolve.
-    implementation 'com.azure:azure-cosmos:4.83.0'
+    implementation libs.azureCosmos
 
-    testImplementation platform('org.springframework.boot:spring-boot-dependencies:3.5.16')
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation platform(libs.springBootDependencies)
+    testImplementation libs.springBootStarterTest
 }
 
 azurefunctions {
@@ -25,11 +24,11 @@ azurefunctions {
     appName = 'poc-carrefour-worker'
     pricingTier = 'Consumption'
     region = 'brazilsouth'
-    runtime {
+    runtime = {
         os = 'linux'
         javaVersion = '21'
     }
-    appSettings {
+    appSettings = {
         // The connection strings and keys are read from the Function App settings, not from this file.
         SERVICEBUS_TOPIC = 'topic-api-lancamentos'
         SERVICEBUS_WORKER_SUBSCRIPTION = 'subscription-worker-api-lancamentos'

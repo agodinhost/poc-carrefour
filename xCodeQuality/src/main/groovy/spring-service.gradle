@@ -1,0 +1,28 @@
+// Shared settings for Spring Boot service modules.
+// Apply it together with the Spring Boot and dependency-management plugins.
+//
+// It imports the same two BOMs in every service module:
+//   OpenTelemetry BOM and Spring Cloud Azure BOM.
+// The versions come from the target project version catalog (gradle/libs.versions.toml).
+
+import org.gradle.api.artifacts.VersionCatalogsExtension
+
+plugins.withId('io.spring.dependency-management') {
+    def catalog = project.extensions
+        .getByType(VersionCatalogsExtension)
+        .named('libs')
+
+    def otelVersion = catalog.findVersion('opentelemetry').get().requiredVersion
+    def azureVersion = catalog.findVersion('springCloudAzure').get().requiredVersion
+
+    dependencyManagement {
+        imports {
+            // Spring Boot 3.5 manages OpenTelemetry at 1.49, but the OTel Spring Boot starter
+            // 2.24 in spring-cloud-azure-starter-monitor 6.6.0 requires the 1.58 SDK line.
+            mavenBom "io.opentelemetry:opentelemetry-bom:${otelVersion}"
+
+            // Azure dependencies share one version line.
+            mavenBom "com.azure.spring:spring-cloud-azure-dependencies:${azureVersion}"
+        }
+    }
+}

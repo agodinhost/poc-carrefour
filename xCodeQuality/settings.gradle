@@ -6,4 +6,11 @@ dependencyResolutionManagement {
         mavenCentral()
         gradlePluginPortal()
     }
+
+    // Read the target project version catalog, so plugin versions match the project.
+    versionCatalogs {
+        libs {
+            from(files('../gradle/libs.versions.toml'))
+        }
+    }
 }

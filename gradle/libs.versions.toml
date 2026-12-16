@@ -1,0 +1,53 @@
+# Central list of dependency and plugin versions.
+# Change a version here and every module uses the new value.
+
+[versions]
+springBoot = "3.5.16"
+springDependencyManagement = "1.1.7"
+springCloudAzure = "6.6.0"
+opentelemetry = "1.58.0"
+azureFunctionsPlugin = "1.17.0"
+azureFunctionsJavaLibrary = "3.1.0"
+azureCosmos = "4.83.0"
+jackson = "2.18.3"
+logstash = "8.1"
+springdoc = "2.10.0"
+slf4j = "2.0.17"
+jakartaValidation = "3.1.1"
+jakartaEl = "4.0.2"
+
+[libraries]
+springBootDependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "springBoot" }
+springCloudAzureDependencies = { module = "com.azure.spring:spring-cloud-azure-dependencies", version.ref = "springCloudAzure" }
+opentelemetryBom = { module = "io.opentelemetry:opentelemetry-bom", version.ref = "opentelemetry" }
+
+springBootStarterWeb = { module = "org.springframework.boot:spring-boot-starter-web" }
+springBootStarterActuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
+springBootStarterTest = { module = "org.springframework.boot:spring-boot-starter-test" }
+
+springCloudAzureStarterAppconfigurationConfig = { module = "com.azure.spring:spring-cloud-azure-starter-appconfiguration-config" }
+springCloudAzureStarterMonitor = { module = "com.azure.spring:spring-cloud-azure-starter-monitor" }
+springCloudAzureStarterDataCosmos = { module = "com.azure.spring:spring-cloud-azure-starter-data-cosmos" }
+
+azureCosmos = { module = "com.azure:azure-cosmos", version.ref = "azureCosmos" }
+azureMessagingServicebus = { module = "com.azure:azure-messaging-servicebus" }
+azureFunctionsJavaLibrary = { module = "com.microsoft.azure.functions:azure-functions-java-library", version.ref = "azureFunctionsJavaLibrary" }
+
+logstashLogbackEncoder = { module = "net.logstash.logback:logstash-logback-encoder", version.ref = "logstash" }
+springdocOpenapiStarterWebmvcUi = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
+
+jacksonAnnotations = { module = "com.fasterxml.jackson.core:jackson-annotations", version.ref = "jackson" }
+jacksonDatabind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }
+jacksonDatatypeJsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310", version.ref = "jackson" }
+jacksonModuleBlackbird = { module = "com.fasterxml.jackson.module:jackson-module-blackbird", version.ref = "jackson" }
+slf4jApi = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
+
+jakartaValidationApi = { module = "jakarta.validation:jakarta.validation-api", version.ref = "jakartaValidation" }
+jakartaAnnotationApi = { module = "jakarta.annotation:jakarta.annotation-api" }
+hibernateValidator = { module = "org.hibernate.validator:hibernate-validator" }
+jakartaEl = { module = "org.glassfish:jakarta.el", version.ref = "jakartaEl" }
+
+[plugins]
+springBoot = { id = "org.springframework.boot", version.ref = "springBoot" }
+springDependencyManagement = { id = "io.spring.dependency-management", version.ref = "springDependencyManagement" }
+azureFunctions = { id = "com.microsoft.azure.azurefunctions", version.ref = "azureFunctionsPlugin" }

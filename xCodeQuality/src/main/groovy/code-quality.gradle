@@ -10,6 +10,8 @@
 //
 // FindBugs is not used: it is discontinued and replaced by SpotBugs.
 
+import com.github.spotbugs.snom.Confidence
+import com.github.spotbugs.snom.Effort
 import com.github.spotbugs.snom.SpotBugsTask
 
 plugins {
@@ -91,8 +93,8 @@ tasks.withType(Pmd).configureEach {
 spotbugs {
     toolVersion = '4.8.6'
     ignoreFailures = false
-    effort = 'max'          // more analysis, slower
-    reportLevel = 'medium'  // report medium and high priority findings
+    effort = Effort.valueOf('MAX')             // more analysis, slower
+    reportLevel = Confidence.valueOf('MEDIUM') // report medium and high priority findings
 }
 
 dependencies {
@@ -101,6 +103,9 @@ dependencies {
 
     // Annotations to suppress a single SpotBugs finding with a reason (@SuppressFBWarnings).
     compileOnly 'com.github.spotbugs:spotbugs-annotations:4.8.6'
+
+    // JUnit Platform launcher, needed by Gradle to run JUnit 5 tests.
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 tasks.withType(SpotBugsTask).configureEach {
@@ -126,4 +131,22 @@ tasks.withType(JacocoReport).configureEach {
         xml.required = true
         html.required = true
     }
+}
+
+// Coverage limit: fail the build when line coverage is below 90%.
+tasks.withType(JacocoCoverageVerification).configureEach {
+    dependsOn 'test'
+    violationRules {
+        rule {
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.90
+            }
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn tasks.withType(JacocoCoverageVerification)
 }
