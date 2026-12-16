@@ -8,13 +8,15 @@ import com.gec.carrefour.repository.SaldoConsolidadoRepository;
 import com.gec.commons.domain.Moeda;
 import com.gec.commons.domain.SaldoConsolidado;
 import com.gec.commons.domain.TipoLancamento;
+
+import org.slf4j.Logger;
+import org.springframework.stereotype.Service;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Optional;
-import org.slf4j.Logger;
-import org.springframework.stereotype.Service;
 
 /**
  * Serviço de aplicação para gestão do Saldo Consolidado Diário (Read Side / Financial Accounting).
@@ -61,7 +63,7 @@ public class SaldoConsolidadoService {
 
         Optional<SaldoConsolidado> saldoOpt = saldoRepository.findByIdAndComercianteId(id, comercianteId);
 
-        if (saldoOpt.isEmpty()) {
+        if(saldoOpt.isEmpty()) {
             log.info("Nenhum saldo encontrado para comercianteId: {} na data: {}. Retornando saldo zerado.", comercianteId, data);
             return new SaldoConsolidadoResponse(
                     comercianteId,

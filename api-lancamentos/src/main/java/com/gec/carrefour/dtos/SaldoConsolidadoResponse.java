@@ -1,8 +1,10 @@
 package com.gec.carrefour.dtos;
 
+import com.gec.commons.domain.Moeda;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gec.commons.domain.Moeda;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;

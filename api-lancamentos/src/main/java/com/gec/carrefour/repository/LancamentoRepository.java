@@ -1,18 +1,13 @@
 package com.gec.carrefour.repository;
 
+import com.gec.commons.domain.Lancamento;
+
 import com.azure.cosmos.CosmosContainer;
 import com.azure.cosmos.models.CosmosItemRequestOptions;
 import com.azure.cosmos.models.CosmosQueryRequestOptions;
 import com.azure.cosmos.models.PartitionKey;
 import com.azure.cosmos.models.SqlParameter;
 import com.azure.cosmos.models.SqlQuerySpec;
-import com.gec.commons.domain.Lancamento;
-import java.time.Instant;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
@@ -20,6 +15,13 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
+
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Repositório do container 'Lancamentos' no Azure Cosmos DB (Hot Tier / Write Side).
@@ -151,7 +153,7 @@ public class LancamentoRepository {
 
         final long offset = pageable.getOffset();
         final int limit = pageable.getPageSize();
-        if (offset < 0 || limit <= 0) {
+        if(offset < 0 || limit <= 0) {
             throw new IllegalArgumentException("Pageable inválido: offset=" + offset + ", limit=" + limit);
         }
 
@@ -168,7 +170,7 @@ public class LancamentoRepository {
         );
 
         final var conteudo = new java.util.ArrayList<Lancamento>();
-        for (Lancamento document : container.queryItems(pageSpec, options, Lancamento.class)) {
+        for(Lancamento document : container.queryItems(pageSpec, options, Lancamento.class)) {
             conteudo.add(document);
         }
 
@@ -187,7 +189,7 @@ public class LancamentoRepository {
     ) {
         final var countSpec = new SqlQuerySpec(SQL_TOTAL_PERIODO, parameters);
         final var iterator = container.queryItems(countSpec, options, Long.class).iterator();
-        if (!iterator.hasNext()) {
+        if(!iterator.hasNext()) {
             return 0L;
         }
         final Long total = iterator.next();

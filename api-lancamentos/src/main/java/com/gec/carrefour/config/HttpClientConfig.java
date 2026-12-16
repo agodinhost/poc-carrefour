@@ -36,7 +36,7 @@ public class HttpClientConfig {
         temp = builder
                 .additionalInterceptors((request, body, execution) -> {
                     String correlationId = MDC.get(CorrelationIdFilter.MDC_KEY);
-                    if (correlationId != null) {
+                    if(correlationId != null) {
                         request.getHeaders().set(CorrelationIdFilter.HEADER, correlationId);
                     }
                     return execution.execute(request, body);

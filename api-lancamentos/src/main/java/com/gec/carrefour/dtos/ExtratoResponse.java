@@ -1,6 +1,7 @@
 package com.gec.carrefour.dtos;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.List;
 
 /**

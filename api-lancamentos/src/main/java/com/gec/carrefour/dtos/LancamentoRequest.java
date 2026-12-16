@@ -1,14 +1,16 @@
 package com.gec.carrefour.dtos;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gec.commons.domain.Moeda;
 import com.gec.commons.domain.TipoLancamento;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import java.math.BigDecimal;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import java.math.BigDecimal;
 
 /**
  * DTO de requisição para registro de novo lançamento financeiro (POST /v1/lancamentos).

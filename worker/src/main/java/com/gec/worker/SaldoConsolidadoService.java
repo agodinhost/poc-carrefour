@@ -1,10 +1,12 @@
 package com.gec.worker;
 
-import com.azure.cosmos.CosmosException;
 import com.gec.commons.XJson;
 import com.gec.commons.domain.Lancamento;
 import com.gec.commons.domain.Moeda;
 import com.gec.commons.domain.SaldoConsolidado;
+
+import com.azure.cosmos.CosmosException;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;

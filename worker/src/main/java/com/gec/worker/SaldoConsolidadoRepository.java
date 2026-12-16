@@ -1,9 +1,11 @@
 package com.gec.worker;
 
+import com.gec.commons.domain.SaldoConsolidado;
+
 import com.azure.cosmos.CosmosException;
 import com.azure.cosmos.models.CosmosItemRequestOptions;
 import com.azure.cosmos.models.PartitionKey;
-import com.gec.commons.domain.SaldoConsolidado;
+
 import java.util.Objects;
 import java.util.Optional;
 

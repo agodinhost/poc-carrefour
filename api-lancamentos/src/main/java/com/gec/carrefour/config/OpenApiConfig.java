@@ -30,7 +30,7 @@ public class OpenApiConfig {
     public OpenApiConfig() {
         this.instanceId = getInstanceId(OpenApiConfig.class);
         this.log = createLogger(OpenApiConfig.class);
-        log.info("#{}", instanceId);
+        log.debug("#{}", instanceId);
     }
 
     /**
@@ -46,7 +46,7 @@ public class OpenApiConfig {
             @Value("${version:0.0.1-SNAPSHOT}") String applicationVersion
     ) {
         final OpenAPI openAPI;
-        log.debug("{}, creating the OpenAPI object ...", instanceId);
+        log.debug("#{}, creating the OpenAPI object ...", instanceId);
         openAPI = new OpenAPI().info(new Info()
                 .title("API de Lançamentos - " + applicationName)
                 .version(applicationVersion)
@@ -59,7 +59,7 @@ public class OpenApiConfig {
                         """)
                 .contact(new Contact().name("GEC"))
                 .license(new License().name("Proprietary")));
-        log.info("{}, OpenAPI object created.", instanceId);
+        log.info("#{}, OpenAPI object created.", instanceId);
         return openAPI;
     }
 }

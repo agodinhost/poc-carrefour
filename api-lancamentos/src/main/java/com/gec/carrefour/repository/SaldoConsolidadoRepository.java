@@ -1,18 +1,20 @@
 package com.gec.carrefour.repository;
 
+import com.gec.commons.domain.SaldoConsolidado;
+
 import com.azure.cosmos.CosmosContainer;
 import com.azure.cosmos.models.CosmosItemRequestOptions;
 import com.azure.cosmos.models.CosmosQueryRequestOptions;
 import com.azure.cosmos.models.PartitionKey;
 import com.azure.cosmos.models.SqlParameter;
 import com.azure.cosmos.models.SqlQuerySpec;
-import com.gec.commons.domain.SaldoConsolidado;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Repositório do container 'SaldosDiarios' no Azure Cosmos DB (Read Side / Financial Accounting).

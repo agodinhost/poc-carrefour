@@ -1,8 +1,9 @@
 package com.gec.commons;
 
+import org.slf4j.LoggerFactory;
+
 import java.util.HashMap;
 import java.util.Map;
-import org.slf4j.LoggerFactory;
 
 /**
  * <p>Utility class to centralize all Forecourt logger creation.</p>

@@ -9,13 +9,14 @@ import com.azure.cosmos.CosmosClientBuilder;
 import com.azure.cosmos.CosmosContainer;
 import com.azure.cosmos.CosmosDatabase;
 import com.azure.spring.data.cosmos.config.AbstractCosmosConfiguration;
-import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
 import org.slf4j.Logger;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
 
 //import com.circlek.ngrp.forecourt.health.ServiceState;
 

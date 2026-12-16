@@ -6,11 +6,9 @@ import static com.gec.commons.XLog.getInstanceId;
 import com.gec.carrefour.dtos.SaldoConsolidadoResponse;
 import com.gec.carrefour.service.SaldoConsolidadoService;
 import com.gec.commons.XDateBR;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.constraints.NotBlank;
-import java.time.LocalDate;
-import java.util.Objects;
 import org.slf4j.Logger;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +18,10 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.time.LocalDate;
+import java.util.Objects;
+import jakarta.validation.constraints.NotBlank;
 
 /**
  * Controller REST para o contexto de Saldo Consolidado Diário (Financial Accounting / Read Side).
@@ -74,7 +76,7 @@ public class SaldoConsolidadoController {
         SaldoConsolidadoResponse response = saldoConsolidadoService.consultarSaldoConsolidado(comercianteId, dataConsolidacao);
 
         HttpHeaders headers = new HttpHeaders();
-        if (correlationId != null && !correlationId.isBlank()) {
+        if(correlationId != null && !correlationId.isBlank()) {
             headers.add("X-Correlation-Id", correlationId.trim());
         }
         headers.add("X-Cache-Status", "HIT");

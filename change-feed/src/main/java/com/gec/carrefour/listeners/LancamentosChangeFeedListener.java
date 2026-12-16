@@ -3,6 +3,10 @@ package com.gec.carrefour.listeners;
 import static com.gec.commons.XLog.createLogger;
 import static com.gec.commons.XLog.getInstanceId;
 
+import com.gec.carrefour.config.CosmosDbConfig;
+import com.gec.carrefour.config.ServiceBusConfig;
+import com.gec.commons.domain.Lancamento;
+
 import com.azure.cosmos.ChangeFeedProcessor;
 import com.azure.cosmos.ChangeFeedProcessorBuilder;
 import com.azure.cosmos.CosmosAsyncClient;
@@ -12,20 +16,18 @@ import com.azure.messaging.servicebus.ServiceBusMessage;
 import com.azure.messaging.servicebus.ServiceBusSenderClient;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.gec.carrefour.config.CosmosDbConfig;
-import com.gec.carrefour.config.ServiceBusConfig;
-import com.gec.commons.domain.Lancamento;
-import jakarta.annotation.PreDestroy;
-import java.time.Duration;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import jakarta.annotation.PreDestroy;
 
 /**
  * <p>Leitor do Change Feed do container 'Lancamentos' do Azure Cosmos DB.

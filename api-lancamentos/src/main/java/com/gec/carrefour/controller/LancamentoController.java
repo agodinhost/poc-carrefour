@@ -8,15 +8,9 @@ import com.gec.carrefour.dtos.LancamentoRequest;
 import com.gec.carrefour.dtos.LancamentoResponse;
 import com.gec.carrefour.service.LancamentoService;
 import com.gec.commons.XDateBR;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import java.net.URI;
-import java.time.LocalDate;
-import java.util.Objects;
 import org.slf4j.Logger;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -29,6 +23,14 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.net.URI;
+import java.time.LocalDate;
+import java.util.Objects;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 
 /**
  * Controller REST unificado para o contexto de Controle de Lançamentos (Position Keeping / Write Side).
@@ -91,7 +93,7 @@ public class LancamentoController {
         LancamentoResponse result = lancamentoService.registrarLancamento(request, idempotencyKey);
 
         HttpHeaders headers = new HttpHeaders();
-        if (correlationId != null && !correlationId.isBlank()) {
+        if(correlationId != null && !correlationId.isBlank()) {
             headers.add(CORRELATION_ID_HEADER, correlationId.trim());
         }
 
@@ -136,7 +138,7 @@ public class LancamentoController {
         ExtratoResponse extrato = lancamentoService.consultarExtrato(comercianteId, inicio, fim, pagina, tamanhoPagina);
 
         HttpHeaders headers = new HttpHeaders();
-        if (correlationId != null && !correlationId.isBlank()) {
+        if(correlationId != null && !correlationId.isBlank()) {
             headers.add(CORRELATION_ID_HEADER, correlationId.trim());
         }
         headers.add("X-Cache-Status", "MISS");

@@ -4,9 +4,10 @@ import static com.gec.commons.XLog.createLogger;
 import static com.gec.commons.XLog.getInstanceId;
 
 import com.azure.spring.cloud.feature.management.FeatureManager;
-import java.util.Objects;
 import org.slf4j.Logger;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.Objects;
 
 @Configuration(proxyBeanMethods = false)
 public class FeatureFlags {

@@ -3,15 +3,11 @@ package com.gec.carrefour.config;
 import static com.gec.commons.XLog.createLogger;
 import static com.gec.commons.XLog.getInstanceId;
 
-import com.azure.cosmos.CosmosException;
 import com.gec.commons.exceptions.IdempotenciaConflitoException;
 import com.gec.commons.exceptions.RecursoNaoEncontradoException;
 import com.gec.commons.exceptions.RegraNegocioException;
-import jakarta.validation.ConstraintViolationException;
-import java.net.URI;
-import java.time.Instant;
-import java.util.HashMap;
-import java.util.Map;
+
+import com.azure.cosmos.CosmosException;
 import org.slf4j.Logger;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -22,6 +18,12 @@ import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.net.URI;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
+import jakarta.validation.ConstraintViolationException;
 
 /**
  * <p>Manipulador Global de Exceções em conformidade com a RFC 7807 (Problem Details).</p>
@@ -64,7 +66,7 @@ public class GlobalExceptionHandler {
         problemDetail.setProperty(TIMESTAMP, Instant.now());
 
         Map<String, String> fieldErrors = new HashMap<>();
-        for (FieldError error : ex.getBindingResult().getFieldErrors()) {
+        for(FieldError error : ex.getBindingResult().getFieldErrors()) {
             fieldErrors.put(error.getField(), error.getDefaultMessage());
         }
         problemDetail.setProperty("invalidParams", fieldErrors);
@@ -275,7 +277,7 @@ public class GlobalExceptionHandler {
     ) {
         Throwable current = throwable;
         while (current != null) {
-            if (targetClass.isInstance(current)) {
+            if(targetClass.isInstance(current)) {
                 return current;
             }
             current = current.getCause();

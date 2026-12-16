@@ -2,9 +2,11 @@ package com.gec.worker;
 
 import com.gec.commons.domain.Lancamento;
 import com.gec.commons.domain.SaldoConsolidado;
+
 import com.microsoft.azure.functions.ExecutionContext;
 import com.microsoft.azure.functions.annotation.FunctionName;
 import com.microsoft.azure.functions.annotation.ServiceBusTopicTrigger;
+
 import java.util.logging.Logger;
 
 /**

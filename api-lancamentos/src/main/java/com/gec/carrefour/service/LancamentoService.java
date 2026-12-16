@@ -3,7 +3,6 @@ package com.gec.carrefour.service;
 import static com.gec.commons.XLog.createLogger;
 import static com.gec.commons.XLog.getInstanceId;
 
-import com.azure.cosmos.CosmosException;
 import com.gec.carrefour.dtos.ExtratoResponse;
 import com.gec.carrefour.dtos.LancamentoRequest;
 import com.gec.carrefour.dtos.LancamentoResponse;
@@ -11,17 +10,20 @@ import com.gec.carrefour.repository.LancamentoRepository;
 import com.gec.commons.domain.Lancamento;
 import com.gec.commons.exceptions.IdempotenciaConflitoException;
 import com.gec.commons.exceptions.RegraNegocioException;
+
+import com.azure.cosmos.CosmosException;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.slf4j.Logger;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Objects;
-import org.slf4j.Logger;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.stereotype.Service;
 
 /**
  * Serviço de aplicação responsável pelo gerenciamento de Lançamentos Financeiros (Write Side / Position Keeping).
@@ -94,7 +96,7 @@ public class LancamentoService {
             return mapToResponse(salvo);
 
         } catch (CosmosException e) {
-            if (e.getStatusCode() == HTTP_CONFLICT) {
+            if(e.getStatusCode() == HTTP_CONFLICT) {
                 throw new IdempotenciaConflitoException("Conflito de chave de idempotência detectado no Cosmos DB.");
             }
             throw e;
@@ -151,19 +153,19 @@ public class LancamentoService {
      * @param request        Dados da requisição.
      */
     private void validar(String idempotencyKey, LancamentoRequest request) {
-        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+        if(idempotencyKey == null || idempotencyKey.isBlank()) {
             throw new RegraNegocioException("A chave de idempotência (id) é obrigatória para o lançamento.");
         }
-        if (request.comercianteId() == null || request.comercianteId().isBlank()) {
+        if(request.comercianteId() == null || request.comercianteId().isBlank()) {
             throw new RegraNegocioException("O ID do comerciante é obrigatório para o lançamento.");
         }
-        if (request.tipoLancamento() == null) {
+        if(request.tipoLancamento() == null) {
             throw new RegraNegocioException("O tipo de lançamento (CREDITO ou DEBITO) é obrigatório.");
         }
-        if (request.valor() == null || request.valor().compareTo(BigDecimal.ZERO) <= 0) {
+        if(request.valor() == null || request.valor().compareTo(BigDecimal.ZERO) <= 0) {
             throw new RegraNegocioException("O valor do lançamento deve ser maior que zero.");
         }
-        if (request.moeda() == null) {
+        if(request.moeda() == null) {
             throw new RegraNegocioException("A moeda da transação é obrigatória.");
         }
     }

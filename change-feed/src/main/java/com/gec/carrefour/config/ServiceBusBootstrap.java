@@ -4,12 +4,13 @@ import static com.gec.commons.XLog.createLogger;
 import static com.gec.commons.XLog.getInstanceId;
 
 import com.azure.messaging.servicebus.administration.ServiceBusAdministrationClient;
-import java.util.Objects;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
+
+import java.util.Objects;
 
 /**
  * <p>Azure Service Bus Bootstrap.
