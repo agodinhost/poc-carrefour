@@ -27,6 +27,19 @@ jobs:
       - name: Run checks
         run: bash ./gradlew check
 
+      # reports and test results.
+      - name: Upload Gradle Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-test-reports
+          path: |
+            **/build/reports/tests/**
+            **/build/reports/problems/**
+            **/build/test-results/**
+          retention-days: 7
+          if-no-files-found: warn
+
   shell-scripts:
     runs-on: ubuntu-latest
 
