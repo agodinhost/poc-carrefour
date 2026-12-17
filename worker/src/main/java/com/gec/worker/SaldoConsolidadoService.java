@@ -58,13 +58,13 @@ final class SaldoConsolidadoService {
      */
     SaldoConsolidado atualizar(Lancamento item) {
         Objects.requireNonNull(item, "item cannot be null");
-        if (item.getId() == null || item.getId().isBlank()) {
+        if(item.getId() == null || item.getId().isBlank()) {
             throw new IllegalArgumentException("event without id");
         }
-        if (item.getComercianteId() == null || item.getComercianteId().isBlank()) {
+        if(item.getComercianteId() == null || item.getComercianteId().isBlank()) {
             throw new IllegalArgumentException("event without comercianteId");
         }
-        if (item.getValor() == null || item.getValor().compareTo(BigDecimal.ZERO) <= 0) {
+        if(item.getValor() == null || item.getValor().compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("event from id=" + item.getId() + " without a positive valor");
         }
 
@@ -76,7 +76,7 @@ final class SaldoConsolidadoService {
         final var moeda = item.getMoeda() != null ? item.getMoeda() : Moeda.BRL;
 
         CosmosException lastFailure = null;
-        for (var attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+        for(var attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             final var current = repository.read(id, comercianteId);
             final var document = current
                     .map(SaldoConsolidadoRepository.Item::document)
@@ -91,7 +91,7 @@ final class SaldoConsolidadoService {
                     .subtract(valorOuZero(document.getTotalDebitos())));
 
             try {
-                if (current.isPresent()) {
+                if(current.isPresent()) {
                     repository.replace(document, current.get().etag());
                 } else {
                     repository.create(document);
@@ -99,7 +99,7 @@ final class SaldoConsolidadoService {
                 return document;
             } catch (CosmosException e) {
                 /* 409: another worker created the document; 412: another worker replaced it. */
-                if (e.getStatusCode() != 409 && e.getStatusCode() != 412) {
+                if(e.getStatusCode() != 409 && e.getStatusCode() != 412) {
                     throw e;
                 }
                 lastFailure = e;

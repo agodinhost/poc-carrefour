@@ -10,9 +10,11 @@ import com.gec.carrefour.config.GlobalExceptionHandler;
 import com.gec.carrefour.dtos.SaldoConsolidadoResponse;
 import com.gec.carrefour.service.SaldoConsolidadoService;
 import com.gec.commons.domain.Moeda;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

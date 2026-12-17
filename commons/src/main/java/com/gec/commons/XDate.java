@@ -113,7 +113,7 @@ public final class XDate {
      * @return the timestamp string without timezone and with microseconds; null if input is null/blank.
      */
     public static String formatOffsetToMicrosNoTz(String isoWithOffset) {
-        if (isoWithOffset == null || isoWithOffset.isBlank()) return null;
+        if(isoWithOffset == null || isoWithOffset.isBlank()) return null;
         OffsetDateTime odt = OffsetDateTime.parse(isoWithOffset, DateTimeFormatter.ISO_OFFSET_DATE_TIME);
         LocalDateTime ldt = odt.toLocalDateTime();
         return DTFMT_MICROS_NO_TZ.format(ldt);
@@ -123,30 +123,30 @@ public final class XDate {
      * <p>Return a detailed string with the complete elapsed time between two timestamps.</p>
      *
      * @param start LocalDateTime - the start timestamp.
-     * @param end LocalDateTime - the end timestamp.
+     * @param end   LocalDateTime - the end timestamp.
      * @return String - the detailed string.
      * @see <a href='https://stackoverflow.com/a/59119149/958131'>descriptive timing string</a>
      */
     public static String elapsedDetails(LocalDateTime start, LocalDateTime end) {
-        if (start == null || end == null) return null;
+        if(start == null || end == null) return null;
         /*
          * if the end time-of-day is earlier than the start time-of-day,
          * the next point in time with that time-of-day is one calendar day ahead
          * (the clock "wraps around" at midnight while advancing to it)
          */
         LocalDate startT = start.toLocalDate();
-        if (end.toLocalTime().isBefore(start.toLocalTime())) startT = startT.plusDays(1);
+        if(end.toLocalTime().isBefore(start.toLocalTime())) startT = startT.plusDays(1);
         final LocalDateTime startD = LocalDateTime.of(startT, end.toLocalTime());
         final Period p = Period.between(startD.toLocalDate(), end.toLocalDate());
         final Duration d = Duration.between(start, startD);
         final StringBuilder sb = new StringBuilder();
-        if (p.getYears() > 0) sb.append(p.getYears()).append('Y');
-        if (p.getMonths() > 0) sb.append(p.getMonths()).append('M');
-        if (p.getDays() > 0) sb.append(p.getDays()).append('D');
-        if (d.toHoursPart() > 0) sb.append(d.toHoursPart()).append('h');
-        if (d.toMinutesPart() > 0) sb.append(d.toMinutesPart()).append('m');
-        if (d.toSecondsPart() > 0) sb.append(d.toSecondsPart()).append('s');
-        if (d.toMillisPart() > 0) sb.append(d.toMillisPart()).append('u');
+        if(p.getYears() > 0) sb.append(p.getYears()).append('Y');
+        if(p.getMonths() > 0) sb.append(p.getMonths()).append('M');
+        if(p.getDays() > 0) sb.append(p.getDays()).append('D');
+        if(d.toHoursPart() > 0) sb.append(d.toHoursPart()).append('h');
+        if(d.toMinutesPart() > 0) sb.append(d.toMinutesPart()).append('m');
+        if(d.toSecondsPart() > 0) sb.append(d.toSecondsPart()).append('s');
+        if(d.toMillisPart() > 0) sb.append(d.toMillisPart()).append('u');
         return sb.toString();
     }
 
@@ -154,7 +154,7 @@ public final class XDate {
      * <p>Return a detailed string with the complete elapsed time between two epoc longs.</p>
      *
      * @param startEpoc long - the start epoc.
-     * @param endEpoc long - the end epoc.
+     * @param endEpoc   long - the end epoc.
      * @return String - the detailed string.
      */
     public static String elapsedDetails(long startEpoc, long endEpoc) {
@@ -167,12 +167,12 @@ public final class XDate {
      * <p>Return a long with the elapsed secs between two timestamps.</p>
      *
      * @param start Temporal - the start timestamp.
-     * @param end Temporal - the end timestamp.
+     * @param end   Temporal - the end timestamp.
      * @return long - the elapsed secs.
      */
     public static long elapsedSecs(Temporal start, Temporal end) {
         final long secs;
-        if (start == null || end == null) {
+        if(start == null || end == null) {
             secs = 0;
         } else {
             secs = Duration.between(start, end).toSeconds();
@@ -184,7 +184,7 @@ public final class XDate {
      * <p>Return a long with the elapsed secs between two epoc longs.</p>
      *
      * @param startEpoc long - the start epoc.
-     * @param endEpoc long - the end epoc.
+     * @param endEpoc   long - the end epoc.
      * @return long - the elapsed secs.
      */
     public static long elapsedSecs(long startEpoc, long endEpoc) {
@@ -229,7 +229,7 @@ public final class XDate {
      * <p>Get the duration type from a value / time unit.</p>
      *
      * @param value - the value of the duration.
-     * @param unit - the time unit of the duration.
+     * @param unit  - the time unit of the duration.
      * @return the duration type.
      */
     public static Duration getDuration(long value, TimeUnit unit) {
@@ -246,7 +246,7 @@ public final class XDate {
      * <p>Get the millis from a value / time unit.</p>
      *
      * @param value - the value.
-     * @param unit - the time unit of the value.
+     * @param unit  - the time unit of the value.
      * @return the millis.
      */
     public static long getMillis(long value, TimeUnit unit) {

@@ -9,21 +9,21 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public abstract class StaticLogCounter implements UseStaticLog {
 
-  /**
-   * <p>Public instance id, based on count.</p>
-   */
-  public final int instanceId;
+    /**
+     * <p>Public instance id, based on count.</p>
+     */
+    public final int instanceId;
 
-  /**
-   * <p>Internal instances counter.</p>
-   */
-  private static final AtomicInteger counter = new AtomicInteger(0);
+    /**
+     * <p>Internal instances counter.</p>
+     */
+    private static final AtomicInteger counter = new AtomicInteger(0);
 
-  /**
-   * <p>Protected constructor.</p>
-   */
-  protected StaticLogCounter() {
-    this.instanceId = counter.incrementAndGet();
-    LOG.info("#{}", instanceId);
-  }
+    /**
+     * <p>Protected constructor.</p>
+     */
+    protected StaticLogCounter() {
+        this.instanceId = counter.incrementAndGet();
+        LOG.info("#{}", instanceId);
+    }
 }

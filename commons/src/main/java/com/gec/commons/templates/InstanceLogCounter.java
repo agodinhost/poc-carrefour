@@ -13,45 +13,45 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public abstract class InstanceLogCounter {
 
-  /**
-   * <p>Public instance id, based on count.</p>
-   */
-  public final int instanceId;
+    /**
+     * <p>Public instance id, based on count.</p>
+     */
+    public final int instanceId;
 
-  /**
-   * <p>Protected instance log.</p>
-   */
-  protected final Logger log;
+    /**
+     * <p>Protected instance log.</p>
+     */
+    protected final Logger log;
 
-  /**
-   * <p>info guard.</p>
-   */
-  protected final boolean info;
+    /**
+     * <p>info guard.</p>
+     */
+    protected final boolean info;
 
-  /**
-   * <p>debug guard.</p>
-   */
-  protected final boolean debug;
+    /**
+     * <p>debug guard.</p>
+     */
+    protected final boolean debug;
 
-  /**
-   * <p>trace guard.</p>
-   */
-  protected final boolean trace;
+    /**
+     * <p>trace guard.</p>
+     */
+    protected final boolean trace;
 
-  /**
-   * <p>Internal instances counter.</p>
-   */
-  private static final AtomicInteger counter = new AtomicInteger(0);
+    /**
+     * <p>Internal instances counter.</p>
+     */
+    private static final AtomicInteger counter = new AtomicInteger(0);
 
-  /**
-   * <p>Default Constructor.</p>
-   */
-  public InstanceLogCounter() {
-    log = createLogger(getClass());
-    info = log.isInfoEnabled();
-    debug = log.isDebugEnabled();
-    trace = log.isTraceEnabled();
-    instanceId = counter.incrementAndGet();
-    log.info("#{}", instanceId);
-  }
+    /**
+     * <p>Default Constructor.</p>
+     */
+    public InstanceLogCounter() {
+        log = createLogger(getClass());
+        info = log.isInfoEnabled();
+        debug = log.isDebugEnabled();
+        trace = log.isTraceEnabled();
+        instanceId = counter.incrementAndGet();
+        log.info("#{}", instanceId);
+    }
 }

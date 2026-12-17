@@ -11,24 +11,24 @@ import java.lang.invoke.MethodHandles;
  */
 public interface UseStaticLog {
 
-  /**
-   * <p>Static log.</p>
-   */
-  Logger LOG = createLogger(MethodHandles.lookup().lookupClass());
+    /**
+     * <p>Static log.</p>
+     */
+    Logger LOG = createLogger(MethodHandles.lookup().lookupClass());
 
-  /**
-   * <p>info guard.</p>
-   */
-  boolean INFO = LOG.isInfoEnabled();
+    /**
+     * <p>info guard.</p>
+     */
+    boolean INFO = LOG.isInfoEnabled();
 
-  /**
-   * <p>debug guard.</p>
-   */
-  boolean DEBUG = LOG.isDebugEnabled();
+    /**
+     * <p>debug guard.</p>
+     */
+    boolean DEBUG = LOG.isDebugEnabled();
 
-  /**
-   * <p>trace guard.</p>
-   */
-  boolean TRACE = LOG.isTraceEnabled();
+    /**
+     * <p>trace guard.</p>
+     */
+    boolean TRACE = LOG.isTraceEnabled();
 
 }

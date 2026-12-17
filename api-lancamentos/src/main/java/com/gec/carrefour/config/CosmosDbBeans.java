@@ -82,8 +82,8 @@ public class CosmosDbBeans extends AbstractCosmosConfiguration {
                 /* Direct mode is more resilient to transient network issues than Gateway mode. */
                 .directMode()
                 .contentResponseOnWriteEnabled(false);
-                /* We are using the consistency level defined in the cosmosdb creation */
-                //.consistencyLevel(ConsistencyLevel.EVENTUAL);
+        /* We are using the consistency level defined in the cosmosdb creation */
+        //.consistencyLevel(ConsistencyLevel.EVENTUAL);
     }
 
     /**

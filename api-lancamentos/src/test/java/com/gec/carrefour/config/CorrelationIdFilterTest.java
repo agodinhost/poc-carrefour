@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import jakarta.servlet.FilterChain;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
@@ -37,7 +38,7 @@ class CorrelationIdFilterTest {
         request.addHeader(CorrelationIdFilter.HEADER, "   ");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        filter.doFilter(request, response, (req, res) -> { });
+        filter.doFilter(request, response, (req, res) -> {});
 
         String header = response.getHeader(CorrelationIdFilter.HEADER);
         assertThat(header).isNotBlank();

@@ -38,12 +38,12 @@ final class CosmosDb {
      */
     static CosmosDb get() {
         var current = instance;
-        if (current == null) {
+        if(current == null) {
             synchronized (LOCK) {
                 current = instance;
-                if (current == null) {
+                if(current == null) {
                     final var settings = CosmosDbSettings.fromEnvironment();
-                    if (!settings.isConfigured()) {
+                    if(!settings.isConfigured()) {
                         throw new IllegalStateException(
                                 "Cosmos DB is not configured: set COSMOSDB_CONNECTION or COSMOSDB_ENDPOINT + COSMOSDB_KEY.");
                     }

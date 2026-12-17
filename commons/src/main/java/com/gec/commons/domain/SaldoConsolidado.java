@@ -114,7 +114,7 @@ public final class SaldoConsolidado {
      * @return String no formato "{comercianteId}_{dataConsolidacao}".
      */
     public static String gerarIdDocumento(String comercianteId, LocalDate dataConsolidacao) {
-        if (comercianteId == null || dataConsolidacao == null) {
+        if(comercianteId == null || dataConsolidacao == null) {
             throw new IllegalArgumentException("ComercianteId e DataConsolidacao não podem ser nulos.");
         }
         return comercianteId.trim() + "_" + dataConsolidacao;
@@ -131,14 +131,14 @@ public final class SaldoConsolidado {
      * @param valor          Valor monetário a ser acumulado.
      */
     public void acumularOperacao(TipoLancamento tipoLancamento, BigDecimal valor) {
-        if (tipoLancamento == null || valor == null || valor.compareTo(BigDecimal.ZERO) <= 0) {
+        if(tipoLancamento == null || valor == null || valor.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Tipo de lançamento e valor positivo são obrigatórios para acumular saldo.");
         }
 
-        if (TipoLancamento.CREDITO.equals(tipoLancamento)) {
+        if(TipoLancamento.CREDITO.equals(tipoLancamento)) {
             this.totalCreditos = valorOuZero(this.totalCreditos).add(valor);
             this.saldoFinal = valorOuZero(this.saldoFinal).add(valor);
-        } else if (TipoLancamento.DEBITO.equals(tipoLancamento)) {
+        } else if(TipoLancamento.DEBITO.equals(tipoLancamento)) {
             this.totalDebitos = valorOuZero(this.totalDebitos).add(valor);
             this.saldoFinal = valorOuZero(this.saldoFinal).subtract(valor);
         }

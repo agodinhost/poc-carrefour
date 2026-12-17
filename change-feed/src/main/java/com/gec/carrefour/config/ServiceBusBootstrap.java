@@ -49,17 +49,17 @@ public class ServiceBusBootstrap {
      */
     @EventListener(ApplicationReadyEvent.class)
     public void onReady() {
-        if (!config.enabled) {
+        if(!config.enabled) {
             log.info("#{}, service bus disabled, nothing to do.", instanceId);
             return;
         }
-        if (!config.isConfigured()) {
+        if(!config.isConfigured()) {
             log.warn("#{}, service bus not configured: connectionString and topic are required.", instanceId);
             return;
         }
 
         /* ONLY for local use! (ALWAYS false on dev, hml and prd) */
-        if (config.create) {
+        if(config.create) {
             createResources();
         }
     }
@@ -69,7 +69,7 @@ public class ServiceBusBootstrap {
             final var admin = adminProvider.getObject();
 
             log.info("#{}, creating Service Bus Topic '{}' ... ", instanceId, config.topic);
-            if (!admin.getTopicExists(config.topic)) {
+            if(!admin.getTopicExists(config.topic)) {
                 admin.createTopic(config.topic);
             }
             log.info("#{}, Service Bus Topic '{}' ready.", instanceId, config.topic);

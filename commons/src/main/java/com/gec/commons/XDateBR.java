@@ -39,12 +39,12 @@ public final class XDateBR {
      * @throws RegraNegocioException se o valor não puder ser interpretado como uma data válida.
      */
     public static LocalDate parse(String valor, String nomeParametro) {
-        if (valor == null || valor.isBlank()) {
+        if(valor == null || valor.isBlank()) {
             throw new RegraNegocioException("O parâmetro '{}' é obrigatório e deve estar no formato dd/MM/yyyy.", nomeParametro);
         }
 
         Matcher matcher = PADRAO.matcher(valor);
-        if (matcher.matches()) {
+        if(matcher.matches()) {
             int dia = Integer.parseInt(matcher.group(1));
             int mes = Integer.parseInt(matcher.group(2));
             int ano = Integer.parseInt(matcher.group(3));

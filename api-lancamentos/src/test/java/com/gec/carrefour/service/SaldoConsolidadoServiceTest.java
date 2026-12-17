@@ -11,11 +11,13 @@ import com.gec.carrefour.repository.SaldoConsolidadoRepository;
 import com.gec.commons.domain.Moeda;
 import com.gec.commons.domain.SaldoConsolidado;
 import com.gec.commons.domain.TipoLancamento;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

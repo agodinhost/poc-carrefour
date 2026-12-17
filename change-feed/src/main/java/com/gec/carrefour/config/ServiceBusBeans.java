@@ -55,7 +55,7 @@ public class ServiceBusBeans {
     public ServiceBusSenderClient serviceBusSender() {
         final var name = config.topic;
         final ServiceBusSenderClient senderClient;
-        if (!config.connectionString.isBlank()) {
+        if(!config.connectionString.isBlank()) {
             log.debug("#{}, ***** getting service bus sender for topic {}, using connectionString ...", instanceId, name);
             senderClient = new ServiceBusClientBuilder()
                     .connectionString(config.connectionString)
@@ -63,7 +63,7 @@ public class ServiceBusBeans {
                     .topicName(name)
                     .buildClient();
 
-        } else if (!config.endpoint.isBlank()) {
+        } else if(!config.endpoint.isBlank()) {
             log.debug("#{}, ***** getting service bus sender for topic {}, using endpoint ...", instanceId, name);
             senderClient = new ServiceBusClientBuilder()
                     .credential(
@@ -88,13 +88,13 @@ public class ServiceBusBeans {
     @Lazy
     public ServiceBusAdministrationClient serviceBusAdministrationClient() {
         final ServiceBusAdministrationClient adminClient;
-        if (!config.connectionString.isBlank()) {
+        if(!config.connectionString.isBlank()) {
             log.debug("#{}, ***** getting service bus administration client reference, using connectionString ...", instanceId);
             adminClient = new ServiceBusAdministrationClientBuilder()
                     .connectionString(config.connectionString)
                     .buildClient();
 
-        } else if (!config.endpoint.isBlank()) {
+        } else if(!config.endpoint.isBlank()) {
             log.debug("#{}, ***** getting service bus administration client reference, using endpoint ...", instanceId);
             adminClient = new ServiceBusAdministrationClientBuilder()
                     .credential(

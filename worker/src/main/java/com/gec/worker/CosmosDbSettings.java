@@ -3,11 +3,11 @@ package com.gec.worker;
 /**
  * <p>Cosmos DB settings read from the Function App settings (environment variables).
  * <p><p>Values:
- *     <ol>{@code COSMOSDB_CONNECTION} - full connection string; used when it is not blank.</ol>
- *     <ol>{@code COSMOSDB_ENDPOINT} - account endpoint, used with {@code COSMOSDB_KEY}.</ol>
- *     <ol>{@code COSMOSDB_KEY} - account key, used with {@code COSMOSDB_ENDPOINT}.</ol>
- *     <ol>{@code COSMOSDB_DATABASE} - database name, default 'API-Lancamentos'.</ol>
- *     <ol>{@code COSMOSDB_SALDOS_CONTAINER} - saldo container, default 'SaldosDiarios'.</ol>
+ * <ol>{@code COSMOSDB_CONNECTION} - full connection string; used when it is not blank.</ol>
+ * <ol>{@code COSMOSDB_ENDPOINT} - account endpoint, used with {@code COSMOSDB_KEY}.</ol>
+ * <ol>{@code COSMOSDB_KEY} - account key, used with {@code COSMOSDB_ENDPOINT}.</ol>
+ * <ol>{@code COSMOSDB_DATABASE} - database name, default 'API-Lancamentos'.</ol>
+ * <ol>{@code COSMOSDB_SALDOS_CONTAINER} - saldo container, default 'SaldosDiarios'.</ol>
  */
 final class CosmosDbSettings {
 
@@ -89,16 +89,16 @@ final class CosmosDbSettings {
      * Reads one pair of the connection string, e.g. 'AccountEndpoint=https://...;AccountKey=...;'.
      */
     private String partOfConnectionString(String name) {
-        if (connectionString == null) {
+        if(connectionString == null) {
             return null;
         }
-        for (final var pair : connectionString.split(";")) {
+        for(final var pair : connectionString.split(";")) {
             final var separator = pair.indexOf('=');
-            if (separator <= 0) {
+            if(separator <= 0) {
                 continue;
             }
             final var pairName = pair.substring(0, separator).trim();
-            if (name.equalsIgnoreCase(pairName)) {
+            if(name.equalsIgnoreCase(pairName)) {
                 final var value = pair.substring(separator + 1).trim();
                 return value.isEmpty() ? null : value;
             }
@@ -107,7 +107,7 @@ final class CosmosDbSettings {
     }
 
     private static String clean(String value) {
-        if (value == null) {
+        if(value == null) {
             return null;
         }
         final var trimmed = value.trim();

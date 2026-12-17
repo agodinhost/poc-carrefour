@@ -30,11 +30,11 @@ public enum TipoLancamento {
 
     @JsonCreator
     public static TipoLancamento fromValor(String value) {
-        if (value == null || value.isBlank()) {
+        if(value == null || value.isBlank()) {
             return null;
         }
-        for (TipoLancamento tipo : values()) {
-            if (tipo.valor.equalsIgnoreCase(value.trim())) {
+        for(TipoLancamento tipo : values()) {
+            if(tipo.valor.equalsIgnoreCase(value.trim())) {
                 return tipo;
             }
         }

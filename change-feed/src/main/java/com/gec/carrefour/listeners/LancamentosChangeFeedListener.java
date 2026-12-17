@@ -89,7 +89,7 @@ public class LancamentosChangeFeedListener {
      */
     @EventListener(ApplicationReadyEvent.class)
     public void onReady() {
-        if (!enabled) {
+        if(!enabled) {
             log.info("#{}, change feed desligado.", instanceId);
             return;
         }
@@ -136,13 +136,13 @@ public class LancamentosChangeFeedListener {
      * @param nodes documentos novos ou alterados.
      */
     void onChanges(List<JsonNode> nodes) {
-        if (nodes == null || nodes.isEmpty()) {
+        if(nodes == null || nodes.isEmpty()) {
             return;
         }
 
         log.info("#{}, change feed: {} lançamento(s) recebido(s).", instanceId, nodes.size());
-        for (JsonNode node : nodes) {
-            if (node == null) {
+        for(JsonNode node : nodes) {
+            if(node == null) {
                 continue;
             }
             try {
@@ -171,7 +171,7 @@ public class LancamentosChangeFeedListener {
      * @param node JSON original do documento.
      */
     private void publish(Lancamento item, JsonNode node) {
-        if (!serviceBusConfig.enabled || !serviceBusConfig.isConfigured()) {
+        if(!serviceBusConfig.enabled || !serviceBusConfig.isConfigured()) {
             return;
         }
         try {
@@ -194,7 +194,7 @@ public class LancamentosChangeFeedListener {
     @PreDestroy
     public void onShutdown() {
         final var current = this.processor;
-        if (current == null) {
+        if(current == null) {
             return;
         }
         log.info("#{}, parando change feed ...", instanceId);

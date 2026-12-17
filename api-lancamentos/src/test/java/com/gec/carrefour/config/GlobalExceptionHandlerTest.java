@@ -5,15 +5,18 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.azure.cosmos.CosmosException;
+
 import com.gec.commons.exceptions.IdempotenciaConflitoException;
 import com.gec.commons.exceptions.RecursoNaoEncontradoException;
 import com.gec.commons.exceptions.RegraNegocioException;
+
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.MethodParameter;

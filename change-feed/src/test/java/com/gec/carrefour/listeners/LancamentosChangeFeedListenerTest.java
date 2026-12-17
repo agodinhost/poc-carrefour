@@ -20,12 +20,15 @@ import com.azure.messaging.servicebus.ServiceBusMessage;
 import com.azure.messaging.servicebus.ServiceBusSenderClient;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import com.gec.carrefour.config.CosmosDbConfig;
 import com.gec.carrefour.config.ServiceBusConfig;
 import com.gec.commons.XJson;
+
 import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.List;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

@@ -28,44 +28,44 @@ import com.fasterxml.jackson.module.blackbird.BlackbirdModule;
  */
 public final class XJson {
 
-  private static ObjectMapper lastOm;
+    private static ObjectMapper lastOm;
 
-  /**
-   * <p>Private singleton constructor.</p>
-   */
-  private XJson() {
-    /* private constructor, should not be instantiated! */
-  }
+    /**
+     * <p>Private singleton constructor.</p>
+     */
+    private XJson() {
+        /* private constructor, should not be instantiated! */
+    }
 
-  /**
-   * <p>Object Mapper creation and setup.</p>
-   */
-  private static ObjectMapper createObjectMapper() {
+    /**
+     * <p>Object Mapper creation and setup.</p>
+     */
+    private static ObjectMapper createObjectMapper() {
 
-    final ObjectMapper nom = new ObjectMapper();
+        final ObjectMapper nom = new ObjectMapper();
 
-    nom.registerModules(
-      /* use the Blackbird module, for faster serialization. */
-      new BlackbirdModule(),
-      /* use the Java timestamps format. */
-      new JavaTimeModule()
-    );
-    nom.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        nom.registerModules(
+                /* use the Blackbird module, for faster serialization. */
+                new BlackbirdModule(),
+                /* use the Java timestamps format. */
+                new JavaTimeModule()
+        );
+        nom.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
-    /* DO NOT FAIL ON UNKNOWN EXTRA PROPERTIES! */
-    nom.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        /* DO NOT FAIL ON UNKNOWN EXTRA PROPERTIES! */
+        nom.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-    /* DO NOT SERIALIZE EMPTY VALUES! */
-    nom.setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
+        /* DO NOT SERIALIZE EMPTY VALUES! */
+        nom.setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
 
-    return nom;
-  }
+        return nom;
+    }
 
-  /**
-   * <p>Get the object mapper.</p>
-   */
-  public static ObjectMapper getObjectMapper() {
-    if (lastOm == null) lastOm = createObjectMapper();
-    return lastOm.copy();
-  }
+    /**
+     * <p>Get the object mapper.</p>
+     */
+    public static ObjectMapper getObjectMapper() {
+        if(lastOm == null) lastOm = createObjectMapper();
+        return lastOm.copy();
+    }
 }

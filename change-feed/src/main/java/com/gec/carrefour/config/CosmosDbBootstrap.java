@@ -59,7 +59,7 @@ public class CosmosDbBootstrap {
      */
     @EventListener(ApplicationReadyEvent.class)
     public void onReady() {
-        if (!config.createIfNotExists) return;
+        if(!config.createIfNotExists) return;
 
         log.info("creating CosmosDb Database '{}' ... ", config.database);
         final var throughput = ThroughputProperties.createAutoscaledThroughput(config.autoscaleMaxThroughput);
@@ -85,7 +85,7 @@ public class CosmosDbBootstrap {
             CosmosDatabase database,
             String leaseContainerName
     ) {
-        if (leaseContainerName == null || leaseContainerName.isBlank()) return;
+        if(leaseContainerName == null || leaseContainerName.isBlank()) return;
 
         log.info("creating CosmosDb Container '{}' ... ", leaseContainerName);
         database.createContainerIfNotExists(containerDefaults(leaseContainerName, "/id", null));
@@ -94,7 +94,7 @@ public class CosmosDbBootstrap {
 
     @PreDestroy
     public void onShutdown() {
-        if (!config.createIfNotExists) return;
+        if(!config.createIfNotExists) return;
 
         log.info("dropping cosmos db database and containers ... ");
         // ...

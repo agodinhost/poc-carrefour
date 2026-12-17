@@ -30,11 +30,11 @@ public enum Moeda {
 
     @JsonCreator
     public static Moeda fromCodigo(String value) {
-        if (value == null || value.isBlank()) {
+        if(value == null || value.isBlank()) {
             return null;
         }
-        for (Moeda m : values()) {
-            if (m.codigo.equalsIgnoreCase(value.trim())) {
+        for(Moeda m : values()) {
+            if(m.codigo.equalsIgnoreCase(value.trim())) {
                 return m;
             }
         }

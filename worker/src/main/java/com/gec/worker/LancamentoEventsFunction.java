@@ -46,8 +46,7 @@ public class LancamentoEventsFunction {
                     topicName = "%SERVICEBUS_TOPIC%",
                     subscriptionName = "%SERVICEBUS_WORKER_SUBSCRIPTION%",
                     connection = "SERVICEBUS_CONNECTION"
-            )
-            final String message,
+            ) final String message,
             final ExecutionContext context
     ) {
         final Logger log = context.getLogger();
@@ -55,7 +54,7 @@ public class LancamentoEventsFunction {
 
         log.info("#" + invocationId + ", change-feed event received, size=" + (message == null ? 0 : message.length()));
 
-        if (message == null || message.isBlank()) {
+        if(message == null || message.isBlank()) {
             log.warning("#" + invocationId + ", empty message, nothing to do.");
             return;
         }

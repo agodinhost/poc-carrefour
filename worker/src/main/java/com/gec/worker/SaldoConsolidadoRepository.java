@@ -43,7 +43,7 @@ final class SaldoConsolidadoRepository {
                     .readItem(id, new PartitionKey(comercianteId), SaldoConsolidado.class);
             return Optional.of(new Item(response.getItem(), response.getETag()));
         } catch (CosmosException e) {
-            if (e.getStatusCode() == HTTP_NOT_FOUND) {
+            if(e.getStatusCode() == HTTP_NOT_FOUND) {
                 return Optional.empty();
             }
             throw e;
@@ -71,7 +71,7 @@ final class SaldoConsolidadoRepository {
      */
     void replace(SaldoConsolidado document, String etag) {
         final var options = new CosmosItemRequestOptions();
-        if (etag != null && !etag.isBlank()) {
+        if(etag != null && !etag.isBlank()) {
             options.setIfMatchETag(etag);
         }
         db.saldosContainer().replaceItem(
