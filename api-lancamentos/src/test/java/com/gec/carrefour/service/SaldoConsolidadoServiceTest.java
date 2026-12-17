@@ -12,12 +12,6 @@ import com.gec.commons.domain.Moeda;
 import com.gec.commons.domain.SaldoConsolidado;
 import com.gec.commons.domain.TipoLancamento;
 
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.util.Optional;
-import java.util.concurrent.atomic.AtomicReference;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,6 +21,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
+
 @DisplayName("SaldoConsolidadoService unit tests")
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -34,13 +34,11 @@ import org.mockito.quality.Strictness;
 @SuppressWarnings("PMD.AvoidDuplicateLiterals")
 class SaldoConsolidadoServiceTest {
 
+    private static final LocalDate DATA = LocalDate.of(2026, 12, 13);
     @Mock
     private SaldoConsolidadoRepository saldoRepository;
-
     @InjectMocks
     private SaldoConsolidadoService service;
-
-    private static final LocalDate DATA = LocalDate.of(2026, 12, 13);
 
     private SaldoConsolidado documento(String id) {
         return new SaldoConsolidado(id, "merchant-1", DATA,

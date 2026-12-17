@@ -4,19 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.azure.cosmos.CosmosException;
-
 import com.gec.commons.exceptions.IdempotenciaConflitoException;
 import com.gec.commons.exceptions.RecursoNaoEncontradoException;
 import com.gec.commons.exceptions.RegraNegocioException;
 
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.ConstraintViolationException;
-import jakarta.validation.Path;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
+import com.azure.cosmos.CosmosException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.MethodParameter;
@@ -28,6 +20,13 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Path;
 
 @DisplayName("GlobalExceptionHandler tests")
 class GlobalExceptionHandlerTest {

@@ -2,9 +2,15 @@ package com.gec.carrefour.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.azure.cosmos.CosmosContainer;
-
 import com.gec.commons.domain.Lancamento;
+
+import com.azure.cosmos.CosmosContainer;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Repository;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
@@ -12,13 +18,6 @@ import java.lang.reflect.Parameter;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Optional;
-
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Repository;
 
 @DisplayName("LancamentoRepository Cosmos SDK contract")
 class LancamentoRepositoryTest {

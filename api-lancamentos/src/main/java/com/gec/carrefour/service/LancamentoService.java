@@ -53,6 +53,13 @@ public class LancamentoService {
     }
 
     /**
+     * Removes line breaks from values that come from the request, to avoid CRLF injection in logs.
+     */
+    private static String sanitizarLog(String valor) {
+        return valor == null ? null : valor.replace("\r", "_").replace("\n", "_");
+    }
+
+    /**
      * Registra um novo lançamento financeiro utilizando a estratégia otimizada Insert-First.
      * <p>
      * 1. Valida as regras de negócio antes de montar o documento {@link Lancamento}.<br>
@@ -168,13 +175,6 @@ public class LancamentoService {
         if(request.moeda() == null) {
             throw new RegraNegocioException("A moeda da transação é obrigatória.");
         }
-    }
-
-    /**
-     * Removes line breaks from values that come from the request, to avoid CRLF injection in logs.
-     */
-    private static String sanitizarLog(String valor) {
-        return valor == null ? null : valor.replace("\r", "_").replace("\n", "_");
     }
 
     private LancamentoResponse mapToResponse(Lancamento doc) {

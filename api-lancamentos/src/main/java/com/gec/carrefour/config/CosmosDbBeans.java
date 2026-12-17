@@ -3,7 +3,6 @@ package com.gec.carrefour.config;
 import static com.gec.commons.XLog.createLogger;
 import static com.gec.commons.XLog.getInstanceId;
 
-import com.azure.cosmos.ConsistencyLevel;
 import com.azure.cosmos.CosmosClient;
 import com.azure.cosmos.CosmosClientBuilder;
 import com.azure.cosmos.CosmosContainer;

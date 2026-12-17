@@ -19,15 +19,6 @@ public enum TipoLancamento {
         this.descricao = descricao;
     }
 
-    @JsonValue
-    public String getValor() {
-        return valor;
-    }
-
-    public String getDescricao() {
-        return descricao;
-    }
-
     @JsonCreator
     public static TipoLancamento fromValor(String value) {
         if(value == null || value.isBlank()) {
@@ -39,5 +30,14 @@ public enum TipoLancamento {
             }
         }
         throw new IllegalArgumentException("Tipo de lançamento inválido. Deve ser 'CREDITO' ou 'DEBITO': " + value);
+    }
+
+    @JsonValue
+    public String getValor() {
+        return valor;
+    }
+
+    public String getDescricao() {
+        return descricao;
     }
 }

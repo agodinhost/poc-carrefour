@@ -9,8 +9,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.azure.cosmos.CosmosException;
-
 import com.gec.carrefour.dtos.ExtratoResponse;
 import com.gec.carrefour.dtos.LancamentoRequest;
 import com.gec.carrefour.dtos.LancamentoResponse;
@@ -18,15 +16,8 @@ import com.gec.carrefour.repository.LancamentoRepository;
 import com.gec.commons.domain.Lancamento;
 import com.gec.commons.domain.Moeda;
 import com.gec.commons.domain.TipoLancamento;
-import com.gec.commons.exceptions.RecursoNaoEncontradoException;
 
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
-import java.util.List;
-import java.util.Optional;
-
+import com.azure.cosmos.CosmosException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,6 +28,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+
 @DisplayName("LancamentoService unit tests")
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -44,13 +41,11 @@ import org.mockito.quality.Strictness;
 @SuppressWarnings("PMD.AvoidDuplicateLiterals")
 class LancamentoServiceTest {
 
+    private static final Instant DATA = Instant.parse("2026-12-13T10:15:30Z");
     @Mock
     private LancamentoRepository lancamentoRepository;
-
     @InjectMocks
     private LancamentoService service;
-
-    private static final Instant DATA = Instant.parse("2026-12-13T10:15:30Z");
 
     private LancamentoRequest request() {
         return new LancamentoRequest("merchant-1", TipoLancamento.CREDITO,

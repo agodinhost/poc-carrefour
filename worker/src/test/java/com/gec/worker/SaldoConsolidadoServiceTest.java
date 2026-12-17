@@ -11,12 +11,16 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.azure.cosmos.CosmosException;
-
 import com.gec.commons.domain.Lancamento;
 import com.gec.commons.domain.Moeda;
 import com.gec.commons.domain.SaldoConsolidado;
 import com.gec.commons.domain.TipoLancamento;
+
+import com.azure.cosmos.CosmosException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -24,11 +28,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.logging.Logger;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 
 @DisplayName("worker SaldoConsolidadoService tests")
 // Test fixture values repeat on purpose.

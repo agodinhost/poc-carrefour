@@ -8,7 +8,6 @@ import com.azure.spring.cloud.feature.management.FeatureManager;
 import io.swagger.v3.oas.models.OpenAPI;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.ResponseEntity;
 import reactor.core.publisher.Mono;
 
 @DisplayName("Simple configuration beans tests")

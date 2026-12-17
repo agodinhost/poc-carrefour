@@ -19,15 +19,6 @@ public enum Moeda {
         this.descricao = descricao;
     }
 
-    @JsonValue
-    public String getCodigo() {
-        return codigo;
-    }
-
-    public String getDescricao() {
-        return descricao;
-    }
-
     @JsonCreator
     public static Moeda fromCodigo(String value) {
         if(value == null || value.isBlank()) {
@@ -39,5 +30,14 @@ public enum Moeda {
             }
         }
         throw new IllegalArgumentException("Código de moeda inválido conforme ISO 4217: " + value);
+    }
+
+    @JsonValue
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public String getDescricao() {
+        return descricao;
     }
 }

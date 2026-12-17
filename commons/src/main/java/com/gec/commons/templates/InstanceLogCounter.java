@@ -14,34 +14,29 @@ import java.util.concurrent.atomic.AtomicInteger;
 public abstract class InstanceLogCounter {
 
     /**
+     * <p>Internal instances counter.</p>
+     */
+    private static final AtomicInteger counter = new AtomicInteger(0);
+    /**
      * <p>Public instance id, based on count.</p>
      */
     public final int instanceId;
-
     /**
      * <p>Protected instance log.</p>
      */
     protected final Logger log;
-
     /**
      * <p>info guard.</p>
      */
     protected final boolean info;
-
     /**
      * <p>debug guard.</p>
      */
     protected final boolean debug;
-
     /**
      * <p>trace guard.</p>
      */
     protected final boolean trace;
-
-    /**
-     * <p>Internal instances counter.</p>
-     */
-    private static final AtomicInteger counter = new AtomicInteger(0);
 
     /**
      * <p>Default Constructor.</p>

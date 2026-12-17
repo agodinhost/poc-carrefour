@@ -107,8 +107,8 @@
     </module>
     <module name="WhitespaceAfter">
       <property name="tokens"
-        value="COMMA, SEMI, TYPECAST, LITERAL_IF, LITERAL_ELSE,
-                    LITERAL_WHILE, LITERAL_DO, LITERAL_FOR, DO_WHILE"/>
+        value="COMMA, SEMI, TYPECAST, LITERAL_ELSE,
+                    LITERAL_WHILE, LITERAL_DO, DO_WHILE"/>
     </module>
     <module name="WhitespaceAround">
       <property name="allowEmptyConstructors" value="true"/>
@@ -121,7 +121,7 @@
         value="ASSIGN, BAND, BAND_ASSIGN, BOR, BOR_ASSIGN, BSR, BSR_ASSIGN, BXOR,
                     BXOR_ASSIGN, COLON, DIV, DIV_ASSIGN, DO_WHILE, EQUAL, GE, GT, LAMBDA, LAND,
                     LCURLY, LE, LITERAL_CATCH, LITERAL_DO, LITERAL_ELSE, LITERAL_FINALLY,
-                    LITERAL_FOR, LITERAL_IF, LITERAL_RETURN, LITERAL_SWITCH, LITERAL_SYNCHRONIZED,
+                    LITERAL_RETURN, LITERAL_SWITCH, LITERAL_SYNCHRONIZED,
                     LITERAL_TRY, LITERAL_WHILE, LOR, LT, MINUS, MINUS_ASSIGN, MOD, MOD_ASSIGN,
                     NOT_EQUAL, PLUS, PLUS_ASSIGN, QUESTION, RCURLY, SL, SLIST, SL_ASSIGN, SR,
                     SR_ASSIGN, STAR, STAR_ASSIGN, LITERAL_ASSERT, TYPE_EXTENSION_AND"/>
@@ -263,16 +263,18 @@
     <module name="VariableDeclarationUsageDistance"/>
 
     <module name="AvoidStarImport"/>
+    <!-- Import order matches the IntelliJ "Organize Imports" layout:
+           1. static imports
+           2. com.gec.* (corporate imports)
+           3. all other imports
+           4. java.*
+           5. javax.*
+           6. jakarta.*
+         Each group is separated by one blank line and sorted alphabetically.
+    -->
     <module name="ImportOrder">
-      <!--
-        Import order matches the IntelliJ "Organize Imports" layout:
-          1. static imports
-          2. com.gec.* (corporate imports)
-          3. all other imports
-          4. java.*, javax.* and jakarta.*
-        Each group is separated by one blank line and sorted alphabetically.
-      -->
-      <property name="groups" value="/^com\.gec\./,*,/^(java|javax|jakarta)\./"/>
+      <property name="groups"
+                value="/^com\.gec\./,*,/^(java|javax|jakarta)\./"/>
       <property name="ordered" value="true"/>
       <property name="separated" value="true"/>
       <property name="option" value="top"/>

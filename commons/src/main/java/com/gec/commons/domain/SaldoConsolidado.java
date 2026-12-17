@@ -120,6 +120,10 @@ public final class SaldoConsolidado {
         return comercianteId.trim() + "_" + dataConsolidacao;
     }
 
+    private static BigDecimal valorOuZero(BigDecimal valor) {
+        return valor != null ? valor : BigDecimal.ZERO;
+    }
+
     /**
      * Acumula um novo lançamento no saldo diário consolidado.
      * <p>
@@ -144,10 +148,6 @@ public final class SaldoConsolidado {
         }
 
         this.ultimaAtualizacao = Instant.now();
-    }
-
-    private static BigDecimal valorOuZero(BigDecimal valor) {
-        return valor != null ? valor : BigDecimal.ZERO;
     }
 
     public String getId() {

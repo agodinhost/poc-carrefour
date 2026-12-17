@@ -10,14 +10,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 public abstract class StaticLogCounter implements UseStaticLog {
 
     /**
-     * <p>Public instance id, based on count.</p>
-     */
-    public final int instanceId;
-
-    /**
      * <p>Internal instances counter.</p>
      */
     private static final AtomicInteger counter = new AtomicInteger(0);
+    /**
+     * <p>Public instance id, based on count.</p>
+     */
+    public final int instanceId;
 
     /**
      * <p>Protected constructor.</p>

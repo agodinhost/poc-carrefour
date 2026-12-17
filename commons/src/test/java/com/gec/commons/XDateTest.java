@@ -26,6 +26,33 @@ import java.util.concurrent.TimeUnit;
 @SuppressWarnings("PMD.AvoidDuplicateLiterals")
 public class XDateTest {
 
+    private static boolean hasThreeMillisecondsDigits(String result) {
+        int pointIndex = result.indexOf('.');
+        if(pointIndex == -1 || result.length() < pointIndex + 4) {
+            return false;
+        }
+        String millis = result.substring(pointIndex + 1, pointIndex + 4);
+        return millis.length() == 3;
+    }
+
+    private static String formatEpochRangeElapsedDetails(LocalDateTime start, LocalDateTime end) {
+        long epochStart = start.toInstant(ZoneId.systemDefault().getRules().getOffset(start))
+                .toEpochMilli();
+        long epochEnd = end.toInstant(ZoneId.systemDefault().getRules().getOffset(end))
+                .toEpochMilli();
+
+        return XDate.elapsedDetails(epochStart, epochEnd);
+    }
+
+    private static long formatEpochRangeElapsedSec(Temporal start, Temporal end) {
+        ZonedDateTime zonedStart = LocalDateTime.from(start).atZone(ZoneId.systemDefault());
+        long epochStart = zonedStart.toInstant().toEpochMilli();
+        ZonedDateTime zonedEnd = LocalDateTime.from(end).atZone(ZoneId.systemDefault());
+        long epochEnd = zonedEnd.toInstant().toEpochMilli();
+
+        return XDate.elapsedSecs(epochStart, epochEnd);
+    }
+
     @Test
     @DisplayName("XDate should have only static members")
     public void shouldHaveOnlyStaticMembers() {
@@ -239,32 +266,5 @@ public class XDateTest {
         assertEquals("2025-08-06T17:05:10.000000", XDate.formatOffsetToMicrosNoTz("2025-08-06T17:05:10-07:00"));
         assertEquals("2025-08-06T23:59:59.000000", XDate.formatOffsetToMicrosNoTz("2025-08-06T23:59:59+02:00"));
         assertEquals("2025-08-06T13:00:00.000000", XDate.formatOffsetToMicrosNoTz("2025-08-06T13:00:00Z"));
-    }
-
-    private static boolean hasThreeMillisecondsDigits(String result) {
-        int pointIndex = result.indexOf('.');
-        if(pointIndex == -1 || result.length() < pointIndex + 4) {
-            return false;
-        }
-        String millis = result.substring(pointIndex + 1, pointIndex + 4);
-        return millis.length() == 3;
-    }
-
-    private static String formatEpochRangeElapsedDetails(LocalDateTime start, LocalDateTime end) {
-        long epochStart = start.toInstant(ZoneId.systemDefault().getRules().getOffset(start))
-                .toEpochMilli();
-        long epochEnd = end.toInstant(ZoneId.systemDefault().getRules().getOffset(end))
-                .toEpochMilli();
-
-        return XDate.elapsedDetails(epochStart, epochEnd);
-    }
-
-    private static long formatEpochRangeElapsedSec(Temporal start, Temporal end) {
-        ZonedDateTime zonedStart = LocalDateTime.from(start).atZone(ZoneId.systemDefault());
-        long epochStart = zonedStart.toInstant().toEpochMilli();
-        ZonedDateTime zonedEnd = LocalDateTime.from(end).atZone(ZoneId.systemDefault());
-        long epochEnd = zonedEnd.toInstant().toEpochMilli();
-
-        return XDate.elapsedSecs(epochStart, epochEnd);
     }
 }

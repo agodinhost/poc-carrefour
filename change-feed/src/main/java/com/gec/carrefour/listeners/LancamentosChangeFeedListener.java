@@ -85,6 +85,19 @@ public class LancamentosChangeFeedListener {
     }
 
     /**
+     * Nome do host do processador. Precisa ser único por instância: os leases guardam este nome.
+     *
+     * @see <a href="https://learn.microsoft.com/azure/cosmos-db/change-feed-processor">Change feed processor</a>
+     */
+    private static String buildHostName(String prefix) {
+        final var base = (prefix == null || prefix.isBlank()) ? "host-lancamentos" : prefix;
+        /* App Service expõe um id único por instância. Fora dele, um id aleatório resolve. */
+        final var instance = System.getenv("WEBSITE_INSTANCE_ID");
+        final var suffix = (instance == null || instance.isBlank()) ? UUID.randomUUID().toString() : instance;
+        return base + "-" + suffix;
+    }
+
+    /**
      * Inicia a escuta do Change Feed. Uma falha aqui fica no log e não derruba a aplicação.
      */
     @EventListener(ApplicationReadyEvent.class)
@@ -205,18 +218,5 @@ public class LancamentosChangeFeedListener {
             log.warn("#{}, falha ao parar change feed: {}", instanceId, e.getMessage());
         }
         this.processor = null;
-    }
-
-    /**
-     * Nome do host do processador. Precisa ser único por instância: os leases guardam este nome.
-     *
-     * @see <a href="https://learn.microsoft.com/azure/cosmos-db/change-feed-processor">Change feed processor</a>
-     */
-    private static String buildHostName(String prefix) {
-        final var base = (prefix == null || prefix.isBlank()) ? "host-lancamentos" : prefix;
-        /* App Service expõe um id único por instância. Fora dele, um id aleatório resolve. */
-        final var instance = System.getenv("WEBSITE_INSTANCE_ID");
-        final var suffix = (instance == null || instance.isBlank()) ? UUID.randomUUID().toString() : instance;
-        return base + "-" + suffix;
     }
 }

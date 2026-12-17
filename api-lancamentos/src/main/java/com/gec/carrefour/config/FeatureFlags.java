@@ -12,14 +12,13 @@ import java.util.Objects;
 @Configuration(proxyBeanMethods = false)
 public class FeatureFlags {
 
-    public final int instanceId;
-    private final Logger log;
-    private final FeatureManager featureManager;
-
     /**
      * <p>Feature Flags list.</p>
      */
     private static final String FEAT_CACHE_ENABLED = "cache.enabled";
+    public final int instanceId;
+    private final Logger log;
+    private final FeatureManager featureManager;
 
     /**
      * <p>DI Constructor.</p>

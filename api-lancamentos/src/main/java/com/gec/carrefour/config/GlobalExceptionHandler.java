@@ -50,6 +50,20 @@ public class GlobalExceptionHandler {
         log.info("#{}", instanceId);
     }
 
+    private static Throwable findCause(
+            Throwable throwable,
+            Class<? extends Throwable> targetClass
+    ) {
+        Throwable current = throwable;
+        while (current != null) {
+            if(targetClass.isInstance(current)) {
+                return current;
+            }
+            current = current.getCause();
+        }
+        return null;
+    }
+
     /**
      * Tratamento de erros de validação do corpo da requisição (@Valid @RequestBody).
      */
@@ -251,6 +265,8 @@ public class GlobalExceptionHandler {
         return problemDetail;
     }
 
+    // ---
+
     /**
      * Captura genérica para erros internos não tratados (HTTP 500).
      */
@@ -267,22 +283,6 @@ public class GlobalExceptionHandler {
         problemDetail.setProperty(TIMESTAMP, Instant.now());
 
         return problemDetail;
-    }
-
-    // ---
-
-    private static Throwable findCause(
-            Throwable throwable,
-            Class<? extends Throwable> targetClass
-    ) {
-        Throwable current = throwable;
-        while (current != null) {
-            if(targetClass.isInstance(current)) {
-                return current;
-            }
-            current = current.getCause();
-        }
-        return null;
     }
 
 }
