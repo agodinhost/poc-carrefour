@@ -13,15 +13,15 @@ import org.junit.jupiter.api.Test;
  */
 public class XJsonTest {
 
-  @Test
-  @DisplayName("XJson should have only static members")
-  public void shouldHaveOnlyStaticMembers() {
-    hasOnlyStaticMembers(XJson.class, false);
-  }
+    @Test
+    @DisplayName("XJson should have only static members")
+    public void shouldHaveOnlyStaticMembers() {
+        hasOnlyStaticMembers(XJson.class, false);
+    }
 
-  @Test
-  public void getObjectMapperTest() {
-    ObjectMapper om = getObjectMapper();
-    assertNotNull(om, "om should not be null");
-  }
+    @Test
+    public void getObjectMapperTest() {
+        ObjectMapper om = getObjectMapper();
+        assertNotNull(om, "om should not be null");
+    }
 }

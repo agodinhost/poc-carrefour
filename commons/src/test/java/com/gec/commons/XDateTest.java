@@ -7,6 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -15,8 +18,6 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.temporal.Temporal;
 import java.util.concurrent.TimeUnit;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 
 /**
  * <p>XDate utilities tests.</p>
@@ -242,7 +243,7 @@ public class XDateTest {
 
     private static boolean hasThreeMillisecondsDigits(String result) {
         int pointIndex = result.indexOf('.');
-        if (pointIndex == -1 || result.length() < pointIndex + 4) {
+        if(pointIndex == -1 || result.length() < pointIndex + 4) {
             return false;
         }
         String millis = result.substring(pointIndex + 1, pointIndex + 4);
