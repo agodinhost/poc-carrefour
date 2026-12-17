@@ -73,6 +73,11 @@ tasks.withType(Checkstyle).configureEach {
         xml.required = true
         html.required = true
     }
+    // The config sets severity=warning, so violations count as warnings.
+    // Allow 0 warnings: any violation fails the task and is shown on every build.
+    // Without this, the task succeeds and Gradle marks it UP-TO-DATE or caches it,
+    // so later builds show no violations.
+    maxWarnings = 0
 }
 
 // --- PMD: code smells --------------------------------------------------------
