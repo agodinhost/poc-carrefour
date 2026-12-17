@@ -12,7 +12,7 @@ import static org.mockito.Mockito.when;
 
 import com.gec.carrefour.config.CosmosDbConfig;
 import com.gec.carrefour.config.ServiceBusConfig;
-import com.gec.commons.XJson;
+import com.gec.commons.XObjMapper;
 
 import com.azure.cosmos.ChangeFeedProcessor;
 import com.azure.cosmos.CosmosAsyncClient;
@@ -38,7 +38,7 @@ import java.util.List;
 @SuppressWarnings({"PMD.AvoidDuplicateLiterals", "PMD.AvoidAccessibilityAlteration"})
 class LancamentosChangeFeedListenerTest {
 
-    private static final ObjectMapper MAPPER = XJson.getObjectMapper();
+    private static final ObjectMapper MAPPER = XObjMapper.getInstance();
 
     private CosmosDbConfig cosmosConfig() {
         CosmosDbConfig.ContainerConfig lancamentos = new CosmosDbConfig.ContainerConfig(

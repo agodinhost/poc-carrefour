@@ -1,6 +1,6 @@
 package com.gec.worker;
 
-import com.gec.commons.XJson;
+import com.gec.commons.XObjMapper;
 import com.gec.commons.domain.Lancamento;
 import com.gec.commons.domain.Moeda;
 import com.gec.commons.domain.SaldoConsolidado;
@@ -120,7 +120,7 @@ final class SaldoConsolidadoService {
      * @throws java.io.IOException when the body is not valid JSON for the model.
      */
     static Lancamento parse(String message) throws java.io.IOException {
-        return XJson.getObjectMapper().readValue(message, Lancamento.class);
+        return XObjMapper.getInstance().readValue(message, Lancamento.class);
     }
 
     private static BigDecimal valorOuZero(BigDecimal valor) {

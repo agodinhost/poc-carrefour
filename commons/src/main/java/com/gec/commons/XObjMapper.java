@@ -24,16 +24,17 @@ import com.fasterxml.jackson.module.blackbird.BlackbirdModule;
  *   // Jackson json core e databind support libraries.
  *   api 'com.fasterxml.jackson.core:jackson-databind:2.18.3'
  *   api 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.3'
+ *   api 'com.fasterxml.jackson.module:jackson-module-blackbird:2.18.3'
  * }</pre>
  */
-public final class XJson {
+public final class XObjMapper {
 
     private static ObjectMapper lastOm;
 
     /**
      * <p>Private singleton constructor.</p>
      */
-    private XJson() {
+    private XObjMapper() {
         /* private constructor, should not be instantiated! */
     }
 
@@ -42,29 +43,32 @@ public final class XJson {
      */
     private static ObjectMapper createObjectMapper() {
 
-        final ObjectMapper nom = new ObjectMapper();
+        final ObjectMapper om = new ObjectMapper();
 
-        nom.registerModules(
+        //TODO: should we check for jackson into the classpath? no, the ObjectMapper itself is already a jackson ompl object.
+        //TODO: there is anything else that should be in the class path?
+
+        om.registerModules(
                 /* use the Blackbird module, for faster serialization. */
                 new BlackbirdModule(),
                 /* use the Java timestamps format. */
                 new JavaTimeModule()
         );
-        nom.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        om.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
         /* DO NOT FAIL ON UNKNOWN EXTRA PROPERTIES! */
-        nom.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        om.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
         /* DO NOT SERIALIZE EMPTY VALUES! */
-        nom.setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
+        om.setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
 
-        return nom;
+        return om;
     }
 
     /**
      * <p>Get the object mapper.</p>
      */
-    public static ObjectMapper getObjectMapper() {
+    public static ObjectMapper getInstance() {
         if(lastOm == null) lastOm = createObjectMapper();
         return lastOm.copy();
     }

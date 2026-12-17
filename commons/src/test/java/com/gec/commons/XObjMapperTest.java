@@ -1,7 +1,7 @@
 package com.gec.commons;
 
 import static com.gec.assist.XClass.hasOnlyStaticMembers;
-import static com.gec.commons.XJson.getObjectMapper;
+import static com.gec.commons.XObjMapper.getInstance;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -9,19 +9,19 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * <p>XJson utilities tests.</p>
+ * <p>XObjMapper utilities tests.</p>
  */
-public class XJsonTest {
+public class XObjMapperTest {
 
     @Test
-    @DisplayName("XJson should have only static members")
+    @DisplayName("XObjMapper should have only static members")
     public void shouldHaveOnlyStaticMembers() {
-        hasOnlyStaticMembers(XJson.class, false);
+        hasOnlyStaticMembers(XObjMapper.class, false);
     }
 
     @Test
     public void getObjectMapperTest() {
-        ObjectMapper om = getObjectMapper();
+        ObjectMapper om = getInstance();
         assertNotNull(om, "om should not be null");
     }
 }

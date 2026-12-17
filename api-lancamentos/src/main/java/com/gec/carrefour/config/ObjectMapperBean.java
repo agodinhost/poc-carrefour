@@ -1,6 +1,6 @@
 package com.gec.carrefour.config;
 
-import static com.gec.commons.XJson.getObjectMapper;
+import static com.gec.commons.XObjMapper.getInstance;
 import static com.gec.commons.XLog.createLogger;
 import static com.gec.commons.XLog.getInstanceId;
 
@@ -33,7 +33,7 @@ public class ObjectMapperBean {
         this.instanceId = getInstanceId(ObjectMapperBean.class);
         this.log = createLogger(ObjectMapperBean.class);
         log.debug("#{}, creating object mapper ...", instanceId);
-        this.om = getObjectMapper();
+        this.om = getInstance();
         log.info("#{}, object mapper created.", instanceId);
     }
 

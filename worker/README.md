@@ -6,7 +6,7 @@ change-feed event to the daily consolidated balance in the Cosmos DB container `
 - Topic trigger: `lancamento-events` (`ServiceBusTopicTrigger`).
 - Subscription: `subscription-worker-api-lancamentos`.
 - The message body is the Lancamento document as JSON. The function reads it with the
-  `commons` library (`XJson`, `com.gec.commons.domain.Lancamento`).
+  `commons` library (`XObjMapper`, `com.gec.commons.domain.Lancamento`).
 
 ## What the function does
 
