@@ -189,7 +189,7 @@ Reports are written to each module:
 <module>/build/reports/pmd/test.html
 <module>/build/reports/spotbugs/main.html
 <module>/build/reports/spotbugs/test.html
-<module>/build/reports/jacoco/test/html/index.html
+<module>/build/reports/jacoco/index.html
 ```
 
 ---

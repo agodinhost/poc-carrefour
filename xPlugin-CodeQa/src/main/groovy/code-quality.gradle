@@ -70,7 +70,7 @@ checkstyle {
 
 tasks.withType(Checkstyle).configureEach {
     reports {
-        xml.required = true
+        xml.required = false
         html.required = true
     }
     // The config sets severity=warning, so violations count as warnings.
@@ -90,7 +90,7 @@ pmd {
 
 tasks.withType(Pmd).configureEach {
     reports {
-        xml.required = true
+        xml.required = false
         html.required = true
     }
 }
@@ -166,7 +166,7 @@ project.afterEvaluate {
 
 tasks.withType(SpotBugsTask).configureEach {
     reports {
-        xml.required = true
+        xml.required = false
         html.required = true
     }
 }
@@ -178,13 +178,15 @@ jacoco {
 tasks.withType(Test).configureEach {
     useJUnitPlatform()
     finalizedBy 'jacocoTestReport'
+    reports.junitXml.required = false
 }
 
 tasks.withType(JacocoReport).configureEach {
     dependsOn 'test'
     reports {
-        xml.required = true
+        xml.required = false
         html.required = true
+        html.outputLocation.set(layout.buildDirectory.dir('reports/jacoco'))
     }
 }
 

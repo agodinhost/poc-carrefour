@@ -36,9 +36,11 @@ jobs:
         with:
           name: gradle-test-reports
           path: |
+            **/build/reports/checkstyle/**
+            **/build/reports/jacoco/**
+            **/build/reports/pmd/**
+            **/build/reports/spotbugs/**
             **/build/reports/tests/**
-            **/build/reports/problems/**
-            **/build/test-results/**
           retention-days: 7
           if-no-files-found: warn
 
