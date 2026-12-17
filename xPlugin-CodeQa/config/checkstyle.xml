@@ -267,15 +267,14 @@
            1. static imports
            2. com.gec.* (corporate imports)
            3. all other imports
-           4. java.*
-           5. javax.*
-           6. jakarta.*
-         Each group is separated by one blank line and sorted alphabetically.
+           4. java.*, javax.*, jakarta.*
+         Each group is separated by one blank line. Intra-group sorting is off because the
+         java, javax and jakarta imports share one block, in that order (not lexicographic).
     -->
     <module name="ImportOrder">
       <property name="groups"
                 value="/^com\.gec\./,*,/^(java|javax|jakarta)\./"/>
-      <property name="ordered" value="true"/>
+      <property name="ordered" value="false"/>
       <property name="separated" value="true"/>
       <property name="option" value="top"/>
       <property name="sortStaticImportsAlphabetically" value="true"/>
