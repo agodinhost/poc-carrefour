@@ -14,6 +14,7 @@ dependencies {
     // Declared here explicitly: spring-boot-starter-web does not bring the validation provider.
     implementation libs.springBootStarterValidation
 
+    // actuator - for health check.
     implementation libs.springBootStarterActuator
 
     // appconfig - Loads configuration from Azure App Configuration as a Spring ConfigData import.

@@ -9,7 +9,6 @@ error() { printf '\n\tERROR: %s' "$*" >&2; exit 1; }
 warn() { printf '\n\tWARNING: %s' "$*" >&2; }
 log() { printf '\n==> %s' "$*"; }
 
-LOCATION="${AZURE_LOCATION:-brazilsouth}"
 ENVIRONMENT="${1:-${AZURE_ENVIRONMENT:-dev}}"
 [[ -z "${ENVIRONMENT}" ]] && ENVIRONMENT=dev
 case "${ENVIRONMENT}" in
@@ -19,6 +18,10 @@ case "${ENVIRONMENT}" in
         error "Error: invalid environment '$ENVIRONMENT'." >&2
         ;;
 esac
+
+LOCATION="${AZURE_LOCATION:-brazilsouth}"
+PRICE_TIER="${PRICE_TIER:-Free}"
+
 # resource name = APP_NAME + resource-type + ENVIRONMENT
 APP_NAME="${APP_NAME:-poc-carrefour}"
 RESOURCE_GROUP="${RESOURCE_GROUP:-${APP_NAME}-rg-${ENVIRONMENT}}"
@@ -59,6 +62,8 @@ rg_create() {
 
 # ---------------------------------------------------------------------------
 
+# sku = standard OU premium, não tem free tier.
+# pago conforme o uso.
 create_keyvault() {
   CUR_ENV=$1
   KEYVAULT_NAME="${APP_NAME}-keyvault-${CUR_ENV}"
@@ -67,6 +72,7 @@ create_keyvault() {
     --name "${KEYVAULT_NAME}" \
     --resource-group "${RESOURCE_GROUP}" \
     --location "${LOCATION}" \
+	--sku standard \
     --enable-rbac-authorization true \
     --tags \
       app_name="${APP_NAME}" \
@@ -92,18 +98,21 @@ appconfig_purge_soft_deleted() {
     return 1
 }
 
+# sku = free, standard OU premium.
+# --sku free - the cheapeast tier, throwaway store
+# --sku standard - enables labels with more than a handful of keys and is the
+# cheapest tier that fits normal use; switch to 'free' for a throwaway store.
+# standard = pago mais ou menos por dias - no standard 2 semanas de uso batem +- R$ 100,00.
 appconfig_create() {
     local max_retries=12
     local retry_delay=10
     for ((i=1; i<=max_retries; i++)); do
         log "Creating the App Configuration store '${STORE}' in '${LOCATION}' (attempt ${i}/${max_retries}) ..."
-        # --sku standard enables labels with more than a handful of keys and is the
-        # cheapest tier that fits normal use; switch to 'free' for a throwaway store.
         if az appconfig create \
             --name "${STORE}" \
             --resource-group "${RESOURCE_GROUP}" \
             --location "${LOCATION}" \
-            --sku standard \
+			--sku "${PRICE_TIER}" \
             --output none; then
             printf ' CREATED.'
             return 0

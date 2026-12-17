@@ -24,6 +24,7 @@ else
       --name "${COSMOSDB_ACCOUNT}" \
       --resource-group "${RESOURCE_GROUP}" \
       --locations regionName="${LOCATION}" failoverPriority=0 isZoneRedundant=False \
+      --enable-free-tier true \
       --capabilities EnableServerless \
       --default-consistency-level Session \
       --output none

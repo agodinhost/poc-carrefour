@@ -13,6 +13,7 @@
 import com.github.spotbugs.snom.Confidence
 import com.github.spotbugs.snom.Effort
 import com.github.spotbugs.snom.SpotBugsTask
+import org.gradle.api.artifacts.ProjectDependency
 import org.gradle.api.artifacts.VersionCatalogsExtension
 
 plugins {
@@ -118,6 +119,43 @@ project.afterEvaluate {
 
         // JUnit Platform launcher, needed by Gradle to run JUnit 5 tests.
         testRuntimeOnly catalogLibrary('junitPlatformLauncher')
+    }
+
+    // --- BOM restriction ----------------------------------------------------
+    // Every direct dependency of a module must be listed in the shared BOM
+    // (xBOM-Java21/libs.versions.toml). A module may only reference catalog
+    // entries with 'libs.<alias>'. Project dependencies are also allowed.
+    // Transitive dependencies are not checked: they come from Maven and
+    // cannot be listed in the catalog.
+    def allowedLibraries = [] as Set
+    catalog.libraryAliases.each { String alias ->
+        def dep = catalog.findLibrary(alias).get().get()
+        allowedLibraries << "${dep.module.group}:${dep.module.name}"
+    }
+
+    project.configurations.configureEach { configuration ->
+        // Skip the tool configurations created by this plugin: their tool jars are
+        // part of the quality tooling, not application libraries.
+        if (['spotbugs', 'checkstyle', 'pmd', 'jacoco'].any {
+            configuration.name == it || configuration.name.startsWith(it)
+        }) {
+            return
+        }
+        configuration.dependencies.all { dependency ->
+            if (dependency instanceof ProjectDependency) {
+                return
+            }
+            def coordinate = "${dependency.group}:${dependency.name}"
+            if (!allowedLibraries.contains(coordinate)) {
+                throw new GradleException(
+                    "Dependency '${dependency.group}:${dependency.name}" +
+                    "${dependency.version ? ":${dependency.version}" : ''}' " +
+                    "declared in configuration '${configuration.name}' of project '${project.path}' " +
+                    "is not listed in the shared BOM (xBOM-Java21/libs.versions.toml). " +
+                    "Add it to the BOM catalog and use 'libs.<alias>' in the build script. " +
+                    "Do not declare libraries with hardcoded coordinates.")
+            }
+        }
     }
 }
 

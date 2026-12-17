@@ -79,9 +79,11 @@ public class CosmosDbBeans extends AbstractCosmosConfiguration {
         return new CosmosClientBuilder()
                 .endpoint(config.endpoint)
                 .key(config.key)
-                .gatewayMode()
-                .contentResponseOnWriteEnabled(false)
-                .consistencyLevel(ConsistencyLevel.EVENTUAL);
+                /* Direct mode is more resilient to transient network issues than Gateway mode. */
+                .directMode()
+                .contentResponseOnWriteEnabled(false);
+                /* We are using the consistency level defined in the cosmosdb creation */
+                //.consistencyLevel(ConsistencyLevel.EVENTUAL);
     }
 
     /**
@@ -106,10 +108,10 @@ public class CosmosDbBeans extends AbstractCosmosConfiguration {
                 .endpoint(config.endpoint)
                 .key(config.key)
                 /* Direct mode is more resilient to transient network issues than Gateway mode. */
-                /* direct mode is raising errors! */
-                .gatewayMode()
+                .directMode()
                 .contentResponseOnWriteEnabled(false)
-                .consistencyLevel(ConsistencyLevel.EVENTUAL)
+                /* We are using the consistency level defined in the cosmosdb creation. */
+                //.consistencyLevel(ConsistencyLevel.EVENTUAL)
                 .buildClient();
         log.info("#{}, cosmos client reference resolved.", instanceId);
         return client;
