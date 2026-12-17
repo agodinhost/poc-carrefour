@@ -1,7 +1,7 @@
 package com.gec.commons;
 
 import static com.gec.assist.XClass.hasOnlyStaticMembers;
-import static com.gec.commons.XObjMapper.getInstance;
+import static com.gec.commons.XObjMapper.createObjectMapper;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,8 +20,9 @@ public class XObjMapperTest {
     }
 
     @Test
-    public void getObjectMapperTest() {
-        ObjectMapper om = getInstance();
+    @DisplayName("XObjMapper createObjectMapper returns a configured mapper")
+    public void createObjectMapperTest() {
+        ObjectMapper om = createObjectMapper();
         assertNotNull(om, "om should not be null");
     }
 }

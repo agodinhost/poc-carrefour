@@ -120,7 +120,7 @@ final class SaldoConsolidadoService {
      * @throws java.io.IOException when the body is not valid JSON for the model.
      */
     static Lancamento parse(String message) throws java.io.IOException {
-        return XObjMapper.getInstance().readValue(message, Lancamento.class);
+        return XObjMapper.createObjectMapper().readValue(message, Lancamento.class);
     }
 
     private static BigDecimal valorOuZero(BigDecimal valor) {

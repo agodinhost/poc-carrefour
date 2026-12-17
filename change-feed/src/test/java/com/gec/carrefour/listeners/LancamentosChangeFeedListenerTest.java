@@ -38,7 +38,7 @@ import java.util.List;
 @SuppressWarnings({"PMD.AvoidDuplicateLiterals", "PMD.AvoidAccessibilityAlteration"})
 class LancamentosChangeFeedListenerTest {
 
-    private static final ObjectMapper MAPPER = XObjMapper.getInstance();
+    private static final ObjectMapper MAPPER = XObjMapper.createObjectMapper();
 
     private CosmosDbConfig cosmosConfig() {
         CosmosDbConfig.ContainerConfig lancamentos = new CosmosDbConfig.ContainerConfig(
