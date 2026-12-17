@@ -184,6 +184,7 @@ tasks.withType(Test).configureEach {
 
 tasks.withType(JacocoReport).configureEach {
     dependsOn 'test'
+    finalizedBy 'reportsIndex'
     reports {
         xml.required = false
         html.required = true
@@ -205,6 +206,66 @@ tasks.withType(JacocoCoverageVerification).configureEach {
     }
 }
 
+// --- Reports index: one page with links to all HTML reports ------------------
+// Writes <module>/build/reports/index.html after the quality tasks run.
+tasks.register('reportsIndex') {
+    group = 'verification'
+    description = 'Writes build/reports/index.html with links to all module reports.'
+
+    def reportsDir = layout.buildDirectory.dir('reports')
+    outputs.file(reportsDir.map { it.file('index.html') })
+
+    mustRunAfter tasks.withType(Checkstyle), tasks.withType(Pmd), tasks.withType(SpotBugsTask), tasks.withType(Test), tasks.withType(JacocoReport)
+
+    doLast {
+        def baseDir = reportsDir.get().asFile
+        baseDir.mkdirs()
+        // Only list the report entry files, not every generated detail page.
+        def skip = ['jacoco-sessions.html'] as Set
+        def groups = [:] as LinkedHashMap
+        baseDir.listFiles()?.each { folder ->
+            if (!folder.isDirectory()) {
+                return
+            }
+            def files = folder.listFiles()
+                    ?.findAll { it.isFile() && it.name.endsWith('.html') && !skip.contains(it.name) }
+                    ?.collect { "${folder.name}/${it.name}" }
+                    ?.sort()
+            if (files) {
+                groups[folder.name] = files
+            }
+        }
+        def escape = { String text ->
+            text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
+        }
+        def title = "Code quality reports - ${project.name}"
+        def html = new StringBuilder()
+        html.append('<!DOCTYPE html>\n<html lang="en">\n<head>\n')
+        html.append('<meta charset="UTF-8">\n')
+        html.append("<title>${escape(title)}</title>\n")
+        html.append('<style>body{font-family:system-ui,sans-serif;margin:2rem;line-height:1.5}')
+        html.append('h1{font-size:1.5rem}h2{font-size:1.1rem;margin-top:1.5rem}')
+        html.append('ul{margin:.25rem 0 0;padding-left:1.25rem}a{color:#0b5cad}</style>\n')
+        html.append('</head>\n<body>\n')
+        html.append("<h1>${escape(title)}</h1>\n")
+        if (groups.isEmpty()) {
+            html.append('<p>No reports found.</p>\n')
+        } else {
+            groups.keySet().sort().each { folder ->
+                html.append("<h2>${escape(folder)}</h2>\n<ul>\n")
+                groups[folder].each { rel ->
+                    def name = rel.substring(rel.lastIndexOf('/') + 1)
+                    html.append("<li><a href=\"${escape(rel)}\">${escape(name)}</a></li>\n")
+                }
+                html.append('</ul>\n')
+            }
+        }
+        html.append('</body>\n</html>\n')
+        new File(baseDir, 'index.html').setText(html.toString(), 'UTF-8')
+    }
+}
+
 tasks.named('check') {
     dependsOn tasks.withType(JacocoCoverageVerification)
+    finalizedBy 'reportsIndex'
 }

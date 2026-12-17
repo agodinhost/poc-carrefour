@@ -190,6 +190,8 @@ Reports are written to each module:
 <module>/build/reports/spotbugs/main.html
 <module>/build/reports/spotbugs/test.html
 <module>/build/reports/jacoco/index.html
+<module>/build/reports/tests/index.html
+<module>/build/reports/index.html   # links to all reports of the module
 ```
 
 ---
