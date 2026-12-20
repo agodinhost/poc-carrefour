@@ -20,7 +20,7 @@ dependencyResolutionManagement {
     }
     versionCatalogs {
         libs {
-            from('com.gec:xBOM-Java21:1.0.3')
+            from('com.gec:xBOM-Java21:1.0.4')
         }
     }
 }
