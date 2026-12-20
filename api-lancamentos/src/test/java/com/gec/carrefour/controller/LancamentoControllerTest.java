@@ -1,5 +1,6 @@
 package com.gec.carrefour.controller;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -126,6 +127,18 @@ class LancamentoControllerTest {
                 .andExpect(jsonPath("$.pagina").value(1))
                 .andExpect(jsonPath("$.totalRegistros").value(1))
                 .andExpect(jsonPath("$.itens[0].lancamentoId").value("idem-1"));
+    }
+
+    @Test
+    void deveRetornar400QuandoTipoLancamentoEnumInvalido() throws Exception {
+        mockMvc.perform(post("/v1/lancamentos")
+                        .header("Idempotency-Key", "idem-1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"comercianteId\":\"merchant-1\",\"tipoLancamento\":\"TRANSFERENCIA\",\"valor\":100.50,\"moeda\":\"BRL\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Invalid JSON document"))
+                .andExpect(jsonPath("$.detail").value(containsString("TRANSFERENCIA")))
+                .andExpect(jsonPath("$.detail").value(containsString("CREDITO, DEBITO")));
     }
 
     @Test

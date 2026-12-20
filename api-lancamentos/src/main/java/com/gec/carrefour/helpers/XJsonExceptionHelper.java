@@ -5,9 +5,9 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
+import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
 
 import java.util.Arrays;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 public final class XJsonExceptionHelper {
@@ -38,6 +38,9 @@ public final class XJsonExceptionHelper {
              */
             if(cause instanceof InvalidFormatException ex) {
                 return getInvalidFormatDetail(ex);
+            }
+            if(cause instanceof ValueInstantiationException ex && isEnumType(ex)) {
+                return getInvalidEnumCreatorDetail(ex);
             }
             if(cause instanceof UnrecognizedPropertyException ex) {
                 return getUnknownPropertyDetail(ex);
@@ -82,23 +85,76 @@ public final class XJsonExceptionHelper {
     private static String getInvalidEnumDetail(
             InvalidFormatException exception
     ) {
-        final var field = exception.getPath().stream()
-                .map(JsonMappingException.Reference::getFieldName)
-                .filter(Objects::nonNull)
-                .collect(Collectors.joining("."));
+        return buildInvalidEnumDetail(
+                exception.getTargetType(),
+                getFieldPath(exception),
+                String.valueOf(exception.getValue())
+        );
+    }
 
-        final var allowedValues = Arrays.stream(
-                        exception.getTargetType().getEnumConstants()
-                )
+    /**
+     * Builds a descriptive error message for an invalid enum value rejected
+     * by a {@code @JsonCreator} factory method.
+     * <p>
+     * When an enum has a {@code @JsonCreator} that throws
+     * {@link IllegalArgumentException} (for example {@code Moeda.fromCodigo}),
+     * Jackson wraps it in a {@link ValueInstantiationException} instead of an
+     * {@link InvalidFormatException}. The raw value is taken from the cause message.
+     *
+     * @param exception the Jackson value instantiation exception.
+     * @return the invalid field, received value and allowed values.
+     */
+    private static String getInvalidEnumCreatorDetail(
+            ValueInstantiationException exception
+    ) {
+        return buildInvalidEnumDetail(
+                exception.getType().getRawClass(),
+                getFieldPath(exception),
+                extractReceivedValue(exception)
+        );
+    }
+
+    private static boolean isEnumType(
+            ValueInstantiationException exception
+    ) {
+        return exception.getType() != null && exception.getType().isEnumType();
+    }
+
+    private static String buildInvalidEnumDetail(
+            Class<?> enumType,
+            String field,
+            String receivedValue
+    ) {
+        final var allowedValues = Arrays.stream(enumType.getEnumConstants())
                 .map(value -> ((Enum<?>) value).name())
                 .collect(Collectors.joining(", "));
 
         return String.format(
                 "Invalid value '%s' for field '%s'. Allowed values: [%s].",
-                exception.getValue(),
+                receivedValue,
                 field,
                 allowedValues
         );
+    }
+
+    /**
+     * Extracts the rejected raw value from the message of the creator exception.
+     * The enum creators format their message as {@code "...: <value>"}.
+     */
+    private static String extractReceivedValue(
+            ValueInstantiationException exception
+    ) {
+        Throwable cause = exception.getCause();
+        if(cause == null || cause.getMessage() == null) {
+            return exception.getOriginalMessage();
+        }
+
+        String message = cause.getMessage();
+        int separator = message.lastIndexOf(": ");
+        if(separator >= 0 && separator + 2 < message.length()) {
+            return message.substring(separator + 2).trim();
+        }
+        return message.trim();
     }
 
     /**
