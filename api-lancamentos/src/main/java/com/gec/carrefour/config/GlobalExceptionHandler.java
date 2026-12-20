@@ -1,5 +1,6 @@
 package com.gec.carrefour.config;
 
+import static com.gec.carrefour.helpers.XJsonExceptionHelper.getUserFriendlyDetail;
 import static com.gec.commons.XLog.createLogger;
 import static com.gec.commons.XLog.getInstanceId;
 
@@ -18,10 +19,14 @@ import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.net.URI;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import jakarta.validation.ConstraintViolationException;
 
@@ -50,20 +55,6 @@ public class GlobalExceptionHandler {
         log.info("#{}", instanceId);
     }
 
-    private static Throwable findCause(
-            Throwable throwable,
-            Class<? extends Throwable> targetClass
-    ) {
-        Throwable current = throwable;
-        while (current != null) {
-            if(targetClass.isInstance(current)) {
-                return current;
-            }
-            current = current.getCause();
-        }
-        return null;
-    }
-
     /**
      * Tratamento de erros de validação do corpo da requisição (@Valid @RequestBody).
      */
@@ -71,7 +62,7 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
         log.warn("Erro de validação no corpo da requisição: {}", ex.getMessage());
 
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+        var problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 "Um ou mais campos da requisição possuem valores inválidos."
         );
@@ -79,13 +70,36 @@ public class GlobalExceptionHandler {
         problemDetail.setType(URI.create("urn:problem-type:bad-request"));
         problemDetail.setProperty(TIMESTAMP, Instant.now());
 
-        Map<String, String> fieldErrors = new HashMap<>();
+        /* list all errors */
+        Map<String, List<String>> fieldErrors = new LinkedHashMap<>();
         for(FieldError error : ex.getBindingResult().getFieldErrors()) {
-            fieldErrors.put(error.getField(), error.getDefaultMessage());
+            fieldErrors
+                    .computeIfAbsent(
+                            error.getField(),
+                            key -> new ArrayList<>()
+                    )
+                    .add(error.getDefaultMessage());
         }
         problemDetail.setProperty("invalidParams", fieldErrors);
 
         return problemDetail;
+    }
+
+    /**
+     * Handles invalid request parameter types.
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail handleMethodArgumentTypeMismatch(
+            MethodArgumentTypeMismatchException ex
+    ) {
+        var problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "Invalid value for parameter '%s'.".formatted(ex.getName())
+        );
+        problem.setTitle("Invalid Request Parameter");
+        problem.setType(URI.create("urn:problem-type:invalid-parameter"));
+        problem.setProperty(TIMESTAMP, Instant.now());
+        return problem;
     }
 
     /**
@@ -95,7 +109,7 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleConstraintViolation(ConstraintViolationException ex) {
         log.warn("Erro de violação de restrição em parâmetro: {}", ex.getMessage());
 
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+        var problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 "Um ou mais parâmetros da requisição violam as restrições definidas."
         );
@@ -119,14 +133,13 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleMissingRequestHeader(MissingRequestHeaderException ex) {
         log.warn("Cabeçalho obrigatório ausente: {}", ex.getHeaderName());
 
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+        var problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 String.format("O cabeçalho obrigatório '%s' não foi informado na requisição.", ex.getHeaderName())
         );
         problemDetail.setTitle("Cabeçalho Obrigatório Ausente");
         problemDetail.setType(URI.create("urn:problem-type:missing-header"));
         problemDetail.setProperty(TIMESTAMP, Instant.now());
-
         return problemDetail;
     }
 
@@ -134,7 +147,7 @@ public class GlobalExceptionHandler {
      * Tratamento de ausência de parâmetro de query obrigatório.
      */
     @ExceptionHandler(MissingServletRequestParameterException.class)
-    public ProblemDetail handleMissingParameter(MissingServletRequestParameterException ex) {
+    public ProblemDetail handleMissingServletRequestParameter(MissingServletRequestParameterException ex) {
         log.warn("Parâmetro de query obrigatório ausente: {}", ex.getParameterName());
 
         var problemDetail = ProblemDetail.forStatusAndDetail(
@@ -144,7 +157,6 @@ public class GlobalExceptionHandler {
         problemDetail.setTitle("Parâmetro de Busca Ausente");
         problemDetail.setType(URI.create("urn:problem-type:missing-parameter"));
         problemDetail.setProperty(TIMESTAMP, Instant.now());
-
         return problemDetail;
     }
 
@@ -155,12 +167,12 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
         log.warn("Request body com JSON inválido.");
 
-        final ProblemDetail problemDetail;
-        problemDetail = ProblemDetail.forStatusAndDetail(
+        var problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
-                "The request body contains malformed or invalid JSON.");
+                getUserFriendlyDetail(ex));
         problemDetail.setTitle("Invalid JSON document");
         problemDetail.setType(URI.create("urn:problem-type:invalid-json"));
+        problemDetail.setProperty(TIMESTAMP, Instant.now());
         return problemDetail;
     }
 
@@ -171,14 +183,13 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleRecursoNaoEncontrado(RecursoNaoEncontradoException ex) {
         log.info("Recurso não encontrado: {}", ex.getMessage());
 
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+        var problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.NOT_FOUND,
                 ex.getMessage()
         );
         problemDetail.setTitle("Recurso Não Encontrado");
         problemDetail.setType(URI.create("urn:problem-type:not-found"));
         problemDetail.setProperty(TIMESTAMP, Instant.now());
-
         return problemDetail;
     }
 
@@ -189,14 +200,13 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleRegraNegocio(RegraNegocioException ex) {
         log.warn("Regra de negócio violada: {}", ex.getMessage());
 
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+        var problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.UNPROCESSABLE_ENTITY,
                 ex.getMessage()
         );
         problemDetail.setTitle("Regra de Negócio Violada");
         problemDetail.setType(URI.create("urn:problem-type:unprocessable-entity"));
         problemDetail.setProperty(TIMESTAMP, Instant.now());
-
         return problemDetail;
     }
 
@@ -207,14 +217,13 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleIdempotenciaConflito(IdempotenciaConflitoException ex) {
         log.warn("Conflito de idempotência: {}", ex.getMessage());
 
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+        var problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT,
                 ex.getMessage()
         );
         problemDetail.setTitle("Conflito de Idempotência");
         problemDetail.setType(URI.create("urn:problem-type:conflict"));
         problemDetail.setProperty(TIMESTAMP, Instant.now());
-
         return problemDetail;
     }
 
@@ -232,16 +241,28 @@ public class GlobalExceptionHandler {
 
         switch (ex.getStatusCode()) {
             case 409:
+                /* TODO: já tenho um handler tratando o Idempotent key - não deveria tratar aqui novamente.
+                 * O handler de CosmosException deve tratar apenas erros de infraestrutura não traduzidos.
+                 */
                 status = HttpStatus.CONFLICT;
                 title = "Conflito de Registro no Cosmos DB";
                 typeUri = "urn:problem-type:cosmos-conflict";
                 break;
             case 429:
+                /* TODO: distinção comum:
+                 * - 429 da sua API: o cliente ultrapassou um limite estabelecido pela API.
+                 * - 429 do Cosmos DB: sua infraestrutura ficou temporariamente sem capacidade para executar a operação.
+                 * Para o segundo caso, eu consideraria responder 503 Service Unavailable, após esgotar as tentativas de
+                 * recuperação, porque o cliente não necessariamente violou qualquer limite.
+                 * Também consideraria um cabeçalho Retry-After quando houver uma estimativa confiável de espera.
+                 */
                 status = HttpStatus.TOO_MANY_REQUESTS;
                 title = "Limite de Capacidade Excedido (Rate Limit)";
                 typeUri = "urn:problem-type:rate-limit-exceeded";
                 break;
             case 404:
+                /* TODO: estou retornando 404 automaticamente sem saber exatamente quem falhou.
+                 */
                 status = HttpStatus.NOT_FOUND;
                 title = "Documento Não Encontrado no Cosmos DB";
                 typeUri = "urn:problem-type:cosmos-not-found";
@@ -253,7 +274,7 @@ public class GlobalExceptionHandler {
                 break;
         }
 
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+        var problemDetail = ProblemDetail.forStatusAndDetail(
                 status,
                 String.format("Falha na operação NoSQL do Cosmos DB (Código Azure: %d).", ex.getStatusCode())
         );
@@ -261,7 +282,6 @@ public class GlobalExceptionHandler {
         problemDetail.setType(URI.create(typeUri));
         problemDetail.setProperty(TIMESTAMP, Instant.now());
         problemDetail.setProperty("cosmosSubStatusCode", ex.getSubStatusCode());
-
         return problemDetail;
     }
 
@@ -274,14 +294,13 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleGenericException(Exception ex) {
         log.error("Erro interno inesperado no servidor: ", ex);
 
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+        var problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "Ocorreu um erro interno inesperado no servidor. Por favor, tente novamente ou contate a equipe técnica."
         );
         problemDetail.setTitle("Erro Interno do Servidor");
         problemDetail.setType(URI.create("urn:problem-type:internal-server-error"));
         problemDetail.setProperty(TIMESTAMP, Instant.now());
-
         return problemDetail;
     }
 

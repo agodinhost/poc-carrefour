@@ -1,8 +1,8 @@
 package com.gec.carrefour.config;
 
-import static com.gec.commons.XObjMapper.createObjectMapper;
 import static com.gec.commons.XLog.createLogger;
 import static com.gec.commons.XLog.getInstanceId;
+import static com.gec.commons.XObjMapper.createObjectMapper;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -24,7 +24,6 @@ public class ObjectMapperBean {
 
     public final int instanceId;
     private final Logger log;
-    private final ObjectMapper om;
 
     /**
      * <p>DI Constructor.</p>
@@ -32,13 +31,15 @@ public class ObjectMapperBean {
     public ObjectMapperBean() {
         this.instanceId = getInstanceId(ObjectMapperBean.class);
         this.log = createLogger(ObjectMapperBean.class);
-        log.debug("#{}, creating object mapper ...", instanceId);
-        this.om = createObjectMapper();
-        log.info("#{}, object mapper created.", instanceId);
+        log.info("#{}", instanceId);
     }
 
     @Bean("objectMapper")
     public ObjectMapper objectMapper() {
-        return om.copy();
+        final ObjectMapper objMapper;
+        log.debug("#{}, creating the Object Mapper ...", instanceId);
+        objMapper = createObjectMapper();
+        log.info("#{}, Object Mapper created.", instanceId);
+        return objMapper;
     }
 }

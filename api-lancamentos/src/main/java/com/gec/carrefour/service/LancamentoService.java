@@ -160,6 +160,8 @@ public class LancamentoService {
      * @param request        Dados da requisição.
      */
     private void validar(String idempotencyKey, LancamentoRequest request) {
+        //TODO: remove the validation below, it's already done via Jakarta Validation.
+
         if(idempotencyKey == null || idempotencyKey.isBlank()) {
             throw new RegraNegocioException("A chave de idempotência (id) é obrigatória para o lançamento.");
         }

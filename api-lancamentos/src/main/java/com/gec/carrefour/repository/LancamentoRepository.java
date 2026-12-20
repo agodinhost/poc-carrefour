@@ -175,7 +175,6 @@ public class LancamentoRepository {
         }
 
         final long total = contar(parameters, options);
-
         return new PageImpl<>(
                 conteudo,
                 PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()),

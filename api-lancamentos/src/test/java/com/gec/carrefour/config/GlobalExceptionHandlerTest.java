@@ -23,6 +23,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -44,8 +45,19 @@ class GlobalExceptionHandlerTest {
 
         assertThat(pd.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
         assertThat(pd.getTitle()).isEqualTo("Erro de Validação de Dados");
-        assertThat((Map<String, String>) pd.getProperties().get("invalidParams"))
-                .containsEntry("valor", "inválido");
+
+        /* Ensure the response contains additional properties. */
+        Map<String, Object> properties =
+                Objects.requireNonNull(pd.getProperties());
+
+        assertThat(properties)
+                .containsKey("invalidParams");
+
+        /* Validate the field errors returned by the handler. */
+        assertThat(properties.get("invalidParams"))
+                .isEqualTo(Map.of(
+                        "valor", List.of("inválido")
+                ));
     }
 
     @Test
@@ -86,7 +98,7 @@ class GlobalExceptionHandlerTest {
         MissingServletRequestParameterException ex =
                 new MissingServletRequestParameterException("data", "String");
 
-        ProblemDetail pd = handler.handleMissingParameter(ex);
+        ProblemDetail pd = handler.handleMissingServletRequestParameter(ex);
 
         assertThat(pd.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
         assertThat(pd.getDetail()).contains("data");
