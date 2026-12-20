@@ -49,7 +49,7 @@ public class GlobalExceptionHandler {
     private final Logger log;
 
     /**
-     * <p>DI Constructor.</p>
+     * <p>Construtor para injeção de dependência.</p>
      */
     public GlobalExceptionHandler() {
         this.instanceId = getInstanceId(GlobalExceptionHandler.class);
@@ -60,14 +60,14 @@ public class GlobalExceptionHandler {
     /**
      * Tratamento de erros de validação do corpo da requisição (@Valid @RequestBody).
      * <p>
-     * Catch: {@link MethodArgumentNotValidException}, raised when a {@code @Valid @RequestBody}
-     * fails Jakarta Bean Validation (for example {@code @NotBlank}, {@code @NotNull}, {@code @DecimalMin}).
+     * Captura: {@link MethodArgumentNotValidException}, lançada quando um {@code @Valid @RequestBody}
+     * falha na validação do Jakarta Bean Validation (por exemplo {@code @NotBlank}, {@code @NotNull}, {@code @DecimalMin}).
      * </p>
-     * <p>Example request body (blank {@code comercianteId}, zero {@code valor}):</p>
+     * <p>Exemplo de corpo da requisição ({@code comercianteId} em branco, {@code valor} zero):</p>
      * <pre>{@code
      * {"comercianteId": "", "tipoLancamento": "CREDITO", "valor": 0, "moeda": "BRL"}
      * }</pre>
-     * <p>Example response (HTTP 400):</p>
+     * <p>Exemplo de resposta (HTTP 400):</p>
      * <pre>{@code
      * {
      *   "type": "urn:problem-type:bad-request",
@@ -94,7 +94,7 @@ public class GlobalExceptionHandler {
         problemDetail.setType(URI.create("urn:problem-type:bad-request"));
         problemDetail.setProperty(TIMESTAMP, Instant.now());
 
-        /* list all errors */
+        /* lista todos os erros */
         Map<String, List<String>> fieldErrors = new LinkedHashMap<>();
         for(FieldError error : ex.getBindingResult().getFieldErrors()) {
             fieldErrors
@@ -110,15 +110,15 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Handles invalid request parameter types.
+     * Tratamento de tipos inválidos em parâmetros da requisição.
      * <p>
-     * Catch: {@link MethodArgumentTypeMismatchException}, raised when a query or path
-     * parameter cannot be converted to the controller parameter type (for example
-     * {@code int pagina} receives {@code "abc"}, or an enum parameter receives an
-     * unknown value). When the target type is an enum, the response lists the allowed values.
+     * Captura: {@link MethodArgumentTypeMismatchException}, lançada quando um parâmetro de query ou path
+     * não pode ser convertido para o tipo do parâmetro do controller (por exemplo
+     * {@code int pagina} recebe {@code "abc"}, ou um parâmetro enum recebe um
+     * valor desconhecido). Quando o tipo esperado é um enum, a resposta lista os valores permitidos.
      * </p>
-     * <p>Example: {@code GET /v1/lancamentos?pagina=abc} (expected {@code int}).</p>
-     * <p>Example response (HTTP 400):</p>
+     * <p>Exemplo: {@code GET /v1/lancamentos?pagina=abc} (esperado {@code int}).</p>
+     * <p>Exemplo de resposta (HTTP 400):</p>
      * <pre>{@code
      * {
      *   "type": "urn:problem-type:invalid-parameter",
@@ -128,7 +128,7 @@ public class GlobalExceptionHandler {
      *   "timestamp": "2026-12-20T12:00:00Z"
      * }
      * }</pre>
-     * <p>Example with an enum parameter (expected {@code Moeda}):</p>
+     * <p>Exemplo com um parâmetro enum (esperado {@code Moeda}):</p>
      * <pre>{@code
      * {
      *   "detail": "Invalid value 'BTC' for parameter 'moeda'. Allowed values: [BRL, USD, EUR]."
@@ -152,8 +152,8 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Builds the detail message for a parameter type mismatch.
-     * Adds the allowed values when the expected type is an enum.
+     * Monta a mensagem de detalhe para um tipo de parâmetro incompatível.
+     * Adiciona os valores permitidos quando o tipo esperado é um enum.
      */
     private String buildTypeMismatchDetail(MethodArgumentTypeMismatchException ex) {
         Class<?> requiredType = ex.getRequiredType();
@@ -170,13 +170,13 @@ public class GlobalExceptionHandler {
     /**
      * Tratamento de erros de validação de restrições em parâmetros (@Validated / ConstraintViolationException).
      * <p>
-     * Catch: {@link ConstraintViolationException}, raised when a {@code @Validated}
-     * controller parameter breaks a constraint (for example {@code @Min(1)} on
-     * {@code pagina}, {@code @Max(100)} on {@code tamanhoPagina}, or {@code @NotBlank}
-     * on {@code comercianteId}).
+     * Captura: {@link ConstraintViolationException}, lançada quando um parâmetro
+     * {@code @Validated} do controller quebra uma restrição (por exemplo {@code @Min(1)} em
+     * {@code pagina}, {@code @Max(100)} em {@code tamanhoPagina}, ou {@code @NotBlank}
+     * em {@code comercianteId}).
      * </p>
-     * <p>Example: {@code GET /v1/lancamentos?...&pagina=0}.</p>
-     * <p>Example response (HTTP 400):</p>
+     * <p>Exemplo: {@code GET /v1/lancamentos?...&pagina=0}.</p>
+     * <p>Exemplo de resposta (HTTP 400):</p>
      * <pre>{@code
      * {
      *   "type": "urn:problem-type:bad-request",
@@ -214,11 +214,11 @@ public class GlobalExceptionHandler {
     /**
      * Tratamento de ausência de cabeçalho obrigatório (ex: Idempotency-Key).
      * <p>
-     * Catch: {@link MissingRequestHeaderException}, raised when a required
-     * {@code @RequestHeader} is not sent.
+     * Captura: {@link MissingRequestHeaderException}, lançada quando um
+     * {@code @RequestHeader} obrigatório não é enviado.
      * </p>
-     * <p>Example: {@code POST /v1/lancamentos} without the {@code Idempotency-Key} header.</p>
-     * <p>Example response (HTTP 400):</p>
+     * <p>Exemplo: {@code POST /v1/lancamentos} sem o cabeçalho {@code Idempotency-Key}.</p>
+     * <p>Exemplo de resposta (HTTP 400):</p>
      * <pre>{@code
      * {
      *   "type": "urn:problem-type:missing-header",
@@ -246,11 +246,11 @@ public class GlobalExceptionHandler {
     /**
      * Tratamento de ausência de parâmetro de query obrigatório.
      * <p>
-     * Catch: {@link MissingServletRequestParameterException}, raised when a required
-     * {@code @RequestParam} is not sent.
+     * Captura: {@link MissingServletRequestParameterException}, lançada quando um
+     * {@code @RequestParam} obrigatório não é enviado.
      * </p>
-     * <p>Example: {@code GET /v1/lancamentos} without the {@code comercianteId} parameter.</p>
-     * <p>Example response (HTTP 400):</p>
+     * <p>Exemplo: {@code GET /v1/lancamentos} sem o parâmetro {@code comercianteId}.</p>
+     * <p>Exemplo de resposta (HTTP 400):</p>
      * <pre>{@code
      * {
      *   "type": "urn:problem-type:missing-parameter",
@@ -278,13 +278,13 @@ public class GlobalExceptionHandler {
     /**
      * Tratamento de request body com JSON inválido.
      * <p>
-     * Catch: {@link HttpMessageNotReadableException}, raised when the request body cannot
-     * be read or parsed. This includes malformed JSON, wrong field types, unknown properties,
-     * and invalid enum values (both default enum parsing and enums with a {@code @JsonCreator}).
-     * The detail message is built by
+     * Captura: {@link HttpMessageNotReadableException}, lançada quando o corpo da requisição não pode
+     * ser lido ou interpretado. Isso inclui JSON malformado, tipos de campo incorretos, propriedades desconhecidas
+     * e valores de enum inválidos (tanto no parse padrão de enum quanto em enums com {@code @JsonCreator}).
+     * A mensagem de detalhe é montada por
      * {@link com.gec.carrefour.helpers.XJsonExceptionHelper#getUserFriendlyDetail(Throwable)}.
      * </p>
-     * <p>Example with an invalid enum value (HTTP 400):</p>
+     * <p>Exemplo com valor de enum inválido (HTTP 400):</p>
      * <pre>{@code
      * {"comercianteId": "m1", "tipoLancamento": "TRANSFERENCIA", "valor": 10, "moeda": "BRL", "descricao": "venda"}
      * }</pre>
@@ -297,11 +297,11 @@ public class GlobalExceptionHandler {
      *   "timestamp": "2026-12-20T12:00:00Z"
      * }
      * }</pre>
-     * <p>Example with invalid currency:</p>
+     * <p>Exemplo com moeda inválida:</p>
      * <pre>{@code
      * {"detail": "Invalid value 'BTC' for field 'moeda'. Allowed values: [BRL, USD, EUR]."}
      * }</pre>
-     * <p>Example with malformed JSON (missing brace):</p>
+     * <p>Exemplo com JSON malformado (chave ausente):</p>
      * <pre>{@code
      * {"comercianteId": "m1", "tipoLancamento": "CREDITO"
      * }</pre>
@@ -325,12 +325,12 @@ public class GlobalExceptionHandler {
     /**
      * Tratamento de Recurso Não Encontrado (HTTP 404).
      * <p>
-     * Catch: {@link RecursoNaoEncontradoException}, thrown by the service layer when a
-     * requested record does not exist.
+     * Captura: {@link RecursoNaoEncontradoException}, lançada pela camada de serviço quando um
+     * registro solicitado não existe.
      * </p>
-     * <p>Example: {@code GET /v1/saldos/consolidado?comercianteId=unknown&data=2026-12-13}
-     * and the service throws {@code new RecursoNaoEncontradoException("Saldo não encontrado para o comerciante unknown.")}.</p>
-     * <p>Example response (HTTP 404):</p>
+     * <p>Exemplo: {@code GET /v1/saldos/consolidado?comercianteId=unknown&data=2026-12-13}
+     * e o serviço lança {@code new RecursoNaoEncontradoException("Saldo não encontrado para o comerciante unknown.")}.</p>
+     * <p>Exemplo de resposta (HTTP 404):</p>
      * <pre>{@code
      * {
      *   "type": "urn:problem-type:not-found",
@@ -358,12 +358,12 @@ public class GlobalExceptionHandler {
     /**
      * Tratamento de Regra de Negócio Violada (HTTP 422).
      * <p>
-     * Catch: {@link RegraNegocioException}, thrown by the service layer when the input
-     * has a valid shape but breaks a business rule.
+     * Captura: {@link RegraNegocioException}, lançada pela camada de serviço quando a entrada
+     * tem formato válido mas quebra uma regra de negócio.
      * </p>
-     * <p>Example: a debit that would make the balance negative. The service throws
+     * <p>Exemplo: um débito que deixaria o saldo negativo. O serviço lança
      * {@code new RegraNegocioException("Saldo insuficiente para o lançamento.")}.</p>
-     * <p>Example response (HTTP 422):</p>
+     * <p>Exemplo de resposta (HTTP 422):</p>
      * <pre>{@code
      * {
      *   "type": "urn:problem-type:unprocessable-entity",
@@ -391,13 +391,13 @@ public class GlobalExceptionHandler {
     /**
      * Tratamento de Conflito de Idempotência (HTTP 409).
      * <p>
-     * Catch: {@link IdempotenciaConflitoException}, thrown when an
-     * {@code Idempotency-Key} was already used with a different payload or result.
+     * Captura: {@link IdempotenciaConflitoException}, lançada quando uma
+     * {@code Idempotency-Key} já foi usada com um payload ou resultado diferente.
      * </p>
-     * <p>Example: {@code POST /v1/lancamentos} reuses an {@code Idempotency-Key} that is
-     * already stored for another transaction. The service throws
+     * <p>Exemplo: {@code POST /v1/lancamentos} reutiliza uma {@code Idempotency-Key} que já
+     * está armazenada para outra transação. O serviço lança
      * {@code new IdempotenciaConflitoException("Chave de idempotência já utilizada.")}.</p>
-     * <p>Example response (HTTP 409):</p>
+     * <p>Exemplo de resposta (HTTP 409):</p>
      * <pre>{@code
      * {
      *   "type": "urn:problem-type:conflict",
@@ -425,16 +425,16 @@ public class GlobalExceptionHandler {
     /**
      * Tratamento padronizado para exceções de infraestrutura do Azure Cosmos DB.
      * <p>
-     * Catch: {@link CosmosException}, thrown by the Cosmos DB SDK for infrastructure
-     * failures. The HTTP status is mapped from the Cosmos status code:
+     * Captura: {@link CosmosException}, lançada pelo SDK do Cosmos DB para falhas de
+     * infraestrutura. O status HTTP é mapeado a partir do status code do Cosmos:
      * </p>
      * <ul>
-     *   <li>{@code 409} - conflict: HTTP 409, {@code urn:problem-type:cosmos-conflict}.</li>
-     *   <li>{@code 429} - rate limit / capacity: HTTP 429, {@code urn:problem-type:rate-limit-exceeded}.</li>
-     *   <li>{@code 404} - document not found: HTTP 404, {@code urn:problem-type:cosmos-not-found}.</li>
-     *   <li>any other code - HTTP 500, {@code urn:problem-type:cosmos-error}.</li>
+     *   <li>{@code 409} - conflito: HTTP 409, {@code urn:problem-type:cosmos-conflict}.</li>
+     *   <li>{@code 429} - rate limit / capacidade: HTTP 429, {@code urn:problem-type:rate-limit-exceeded}.</li>
+     *   <li>{@code 404} - documento não encontrado: HTTP 404, {@code urn:problem-type:cosmos-not-found}.</li>
+     *   <li>qualquer outro código - HTTP 500, {@code urn:problem-type:cosmos-error}.</li>
      * </ul>
-     * <p>Example: a Cosmos conflict (status code 409, sub-status code 1001):</p>
+     * <p>Exemplo: um conflito no Cosmos (status code 409, sub-status code 1001):</p>
      * <pre>{@code
      * {
      *   "type": "urn:problem-type:cosmos-conflict",
@@ -506,13 +506,13 @@ public class GlobalExceptionHandler {
     /**
      * Captura genérica para erros internos não tratados (HTTP 500).
      * <p>
-     * Catch: any {@link Exception} that is not matched by a more specific handler
-     * above (for example a {@link NullPointerException} or an unchecked error from a
-     * dependency). The real cause is logged, and the response stays generic so internal
-     * details are not exposed to the client.
+     * Captura: qualquer {@link Exception} que não seja tratada por um handler mais específico
+     * acima (por exemplo uma {@link NullPointerException} ou um erro não verificado de uma
+     * dependência). A causa real é registrada no log, e a resposta permanece genérica para que
+     * detalhes internos não sejam expostos ao cliente.
      * </p>
-     * <p>Example: the service throws {@code new IllegalStateException("boom")}.</p>
-     * <p>Example response (HTTP 500):</p>
+     * <p>Exemplo: o serviço lança {@code new IllegalStateException("boom")}.</p>
+     * <p>Exemplo de resposta (HTTP 500):</p>
      * <pre>{@code
      * {
      *   "type": "urn:problem-type:internal-server-error",
