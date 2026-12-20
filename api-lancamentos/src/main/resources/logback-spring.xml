@@ -11,7 +11,7 @@
     <springProfile name="local">
         <appender name="TEXT" class="ch.qos.logback.core.ConsoleAppender">
             <encoder>
-                <pattern>%d{HHmmss.SSS} %highlight(%.-1level) %thread, %logger{36} cId=%X{correlationId}: %msg%n
+                <pattern>%d{HHmmss.SSS} %highlight(%.-1level) %thread@%X{correlationId}, %logger{36}: %msg%n
                 </pattern>
                 <!-- <pattern>%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern> -->
             </encoder>
