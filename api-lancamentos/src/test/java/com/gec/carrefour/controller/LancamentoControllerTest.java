@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.gec.carrefour.config.CorrelationIdFilter;
 import com.gec.carrefour.config.GlobalExceptionHandler;
 import com.gec.carrefour.dtos.ExtratoResponse;
 import com.gec.carrefour.dtos.LancamentoRequest;
@@ -55,6 +56,7 @@ class LancamentoControllerTest {
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .setMessageConverters(new MappingJackson2HttpMessageConverter(objectMapper))
+                .addFilters(new CorrelationIdFilter())
                 .build();
     }
 
@@ -133,12 +135,14 @@ class LancamentoControllerTest {
     void deveRetornar400QuandoTipoLancamentoEnumInvalido() throws Exception {
         mockMvc.perform(post("/v1/lancamentos")
                         .header("Idempotency-Key", "idem-1")
+                        .header("X-Correlation-Id", "trace-err")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"comercianteId\":\"merchant-1\",\"tipoLancamento\":\"TRANSFERENCIA\",\"valor\":100.50,\"moeda\":\"BRL\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.title").value("Invalid JSON document"))
                 .andExpect(jsonPath("$.detail").value(containsString("TRANSFERENCIA")))
-                .andExpect(jsonPath("$.detail").value(containsString("CREDITO, DEBITO")));
+                .andExpect(jsonPath("$.detail").value(containsString("CREDITO, DEBITO")))
+                .andExpect(jsonPath("$.properties.correlationId").value("trace-err"));
     }
 
     @Test

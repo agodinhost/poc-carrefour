@@ -13,8 +13,12 @@ import com.gec.commons.exceptions.RegraNegocioException;
 
 import com.azure.cosmos.CosmosException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.slf4j.MDC;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -35,13 +39,51 @@ import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Path;
 
 @DisplayName("GlobalExceptionHandler tests")
+@SuppressWarnings("PMD.AvoidDuplicateLiterals")
 class GlobalExceptionHandlerTest {
 
+    private static final String CORRELATION_ID = "trace-test";
+
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
+
+    @BeforeEach
+    void setUp() {
+        MDC.put(CorrelationIdFilter.MDC_KEY, CORRELATION_ID);
+    }
+
+    @AfterEach
+    void tearDown() {
+        MDC.clear();
+    }
 
     private static void assertHasTimestamp(ProblemDetail pd) {
         Map<String, Object> properties = Objects.requireNonNull(pd.getProperties());
         assertThat(properties).containsKey("timestamp");
+        assertThat(properties).containsEntry("correlationId", CORRELATION_ID);
+    }
+
+    /* ------------------------------------------------------------------
+     * correlationId no ProblemDetail
+     * ------------------------------------------------------------------ */
+
+    @Test
+    void deveIncluirCorrelationIdNoProblemDetail() {
+        MDC.put(CorrelationIdFilter.MDC_KEY, "trace-123");
+
+        ProblemDetail pd = handler.handleRegraNegocio(new RegraNegocioException("regra"));
+
+        assertThat(pd.getProperties()).containsEntry("correlationId", "trace-123");
+    }
+
+    @Test
+    void deveOmitirCorrelationIdQuandoAusenteNoMdc() {
+        MDC.clear();
+
+        ProblemDetail pd = handler.handleRegraNegocio(new RegraNegocioException("regra"));
+
+        assertThat(Objects.requireNonNull(pd.getProperties()))
+                .containsKey("timestamp")
+                .doesNotContainKey("correlationId");
     }
 
     /* ------------------------------------------------------------------
@@ -104,6 +146,10 @@ class GlobalExceptionHandlerTest {
      * ------------------------------------------------------------------ */
 
     @Test
+    @SuppressFBWarnings(
+            value = "NP_NONNULL_PARAM_VIOLATION",
+            justification = "Null is intentionally passed to verify validation behavior."
+    )
     void deveTratarTipoDeParametroInvalido() {
         MethodArgumentTypeMismatchException ex =
                 new MethodArgumentTypeMismatchException("abc", Integer.class, "pagina", null, null);
@@ -118,6 +164,10 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    @SuppressFBWarnings(
+            value = "NP_NONNULL_PARAM_VIOLATION",
+            justification = "Null is intentionally passed to verify validation behavior."
+    )
     void deveTratarEnumInvalidoEmParametro() {
         MethodArgumentTypeMismatchException ex =
                 new MethodArgumentTypeMismatchException("BTC", Moeda.class, "moeda", null, null);

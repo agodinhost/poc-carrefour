@@ -10,6 +10,7 @@ import com.gec.commons.exceptions.RegraNegocioException;
 
 import com.azure.cosmos.CosmosException;
 import org.slf4j.Logger;
+import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -39,11 +40,14 @@ import jakarta.validation.ConstraintViolationException;
  * <p>Sobre a anotação @ResponseStatus(HttpStatus.x) - exceções tratadas no RestControllerAdvice/ExceptionHandler
  * com ProblemDetail não devem levar essa anotação. Resumindo: ou você anota a exceção e não a trata aqui OU você a
  * trata aqui e não inclui a anotação.</p>
+ * <p>Sempre que houver um correlationId no MDC (preenchido pelo {@link CorrelationIdFilter}),
+ * ele é incluído na resposta como a propriedade {@code correlationId} do ProblemDetail.</p>
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final String TIMESTAMP = "timestamp";
+    private static final String CORRELATION_ID = "correlationId";
 
     public final int instanceId;
     private final Logger log;
@@ -105,6 +109,7 @@ public class GlobalExceptionHandler {
                     .add(error.getDefaultMessage());
         }
         problemDetail.setProperty("invalidParams", fieldErrors);
+        addCorrelationId(problemDetail);
 
         return problemDetail;
     }
@@ -148,6 +153,7 @@ public class GlobalExceptionHandler {
         problem.setTitle("Invalid Request Parameter");
         problem.setType(URI.create("urn:problem-type:invalid-parameter"));
         problem.setProperty(TIMESTAMP, Instant.now());
+        addCorrelationId(problem);
         return problem;
     }
 
@@ -207,6 +213,7 @@ public class GlobalExceptionHandler {
                 violations.put(violation.getPropertyPath().toString(), violation.getMessage())
         );
         problemDetail.setProperty("invalidParams", violations);
+        addCorrelationId(problemDetail);
 
         return problemDetail;
     }
@@ -240,6 +247,7 @@ public class GlobalExceptionHandler {
         problemDetail.setTitle("Cabeçalho Obrigatório Ausente");
         problemDetail.setType(URI.create("urn:problem-type:missing-header"));
         problemDetail.setProperty(TIMESTAMP, Instant.now());
+        addCorrelationId(problemDetail);
         return problemDetail;
     }
 
@@ -272,6 +280,7 @@ public class GlobalExceptionHandler {
         problemDetail.setTitle("Parâmetro de Busca Ausente");
         problemDetail.setType(URI.create("urn:problem-type:missing-parameter"));
         problemDetail.setProperty(TIMESTAMP, Instant.now());
+        addCorrelationId(problemDetail);
         return problemDetail;
     }
 
@@ -284,10 +293,12 @@ public class GlobalExceptionHandler {
      * A mensagem de detalhe é montada por
      * {@link com.gec.carrefour.helpers.XJsonExceptionHelper#getUserFriendlyDetail(Throwable)}.
      * </p>
+     *
      * <p>Exemplo com valor de enum inválido (HTTP 400):</p>
      * <pre>{@code
      * {"comercianteId": "m1", "tipoLancamento": "TRANSFERENCIA", "valor": 10, "moeda": "BRL", "descricao": "venda"}
      * }</pre>
+     *
      * <pre>{@code
      * {
      *   "type": "urn:problem-type:invalid-json",
@@ -297,14 +308,18 @@ public class GlobalExceptionHandler {
      *   "timestamp": "2026-12-20T12:00:00Z"
      * }
      * }</pre>
+     *
      * <p>Exemplo com moeda inválida:</p>
      * <pre>{@code
      * {"detail": "Invalid value 'BTC' for field 'moeda'. Allowed values: [BRL, USD, EUR]."}
      * }</pre>
+     *
      * <p>Exemplo com JSON malformado (chave ausente):</p>
      * <pre>{@code
-     * {"comercianteId": "m1", "tipoLancamento": "CREDITO"
+     * {"comercianteId": "m1", "tipoLancamento": "CREDITO"}
      * }</pre>
+     *
+     * <p>Resposta:</p>
      * <pre>{@code
      * {"detail": "Malformed JSON document."}
      * }</pre>
@@ -319,6 +334,7 @@ public class GlobalExceptionHandler {
         problemDetail.setTitle("Invalid JSON document");
         problemDetail.setType(URI.create("urn:problem-type:invalid-json"));
         problemDetail.setProperty(TIMESTAMP, Instant.now());
+        addCorrelationId(problemDetail);
         return problemDetail;
     }
 
@@ -352,6 +368,7 @@ public class GlobalExceptionHandler {
         problemDetail.setTitle("Recurso Não Encontrado");
         problemDetail.setType(URI.create("urn:problem-type:not-found"));
         problemDetail.setProperty(TIMESTAMP, Instant.now());
+        addCorrelationId(problemDetail);
         return problemDetail;
     }
 
@@ -385,6 +402,7 @@ public class GlobalExceptionHandler {
         problemDetail.setTitle("Regra de Negócio Violada");
         problemDetail.setType(URI.create("urn:problem-type:unprocessable-entity"));
         problemDetail.setProperty(TIMESTAMP, Instant.now());
+        addCorrelationId(problemDetail);
         return problemDetail;
     }
 
@@ -419,6 +437,7 @@ public class GlobalExceptionHandler {
         problemDetail.setTitle("Conflito de Idempotência");
         problemDetail.setType(URI.create("urn:problem-type:conflict"));
         problemDetail.setProperty(TIMESTAMP, Instant.now());
+        addCorrelationId(problemDetail);
         return problemDetail;
     }
 
@@ -498,6 +517,7 @@ public class GlobalExceptionHandler {
         problemDetail.setType(URI.create(typeUri));
         problemDetail.setProperty(TIMESTAMP, Instant.now());
         problemDetail.setProperty("cosmosSubStatusCode", ex.getSubStatusCode());
+        addCorrelationId(problemDetail);
         return problemDetail;
     }
 
@@ -534,7 +554,19 @@ public class GlobalExceptionHandler {
         problemDetail.setTitle("Erro Interno do Servidor");
         problemDetail.setType(URI.create("urn:problem-type:internal-server-error"));
         problemDetail.setProperty(TIMESTAMP, Instant.now());
+        addCorrelationId(problemDetail);
         return problemDetail;
     }
 
+    /**
+     * Adiciona o correlationId ao ProblemDetail quando presente no MDC.
+     * O {@link CorrelationIdFilter} preenche o MDC com o valor enviado em {@code X-Correlation-Id}
+     * ou com um UUID gerado quando o cabeçalho não é informado.
+     */
+    private static void addCorrelationId(ProblemDetail problemDetail) {
+        String correlationId = MDC.get(CorrelationIdFilter.MDC_KEY);
+        if(correlationId != null && !correlationId.isBlank()) {
+            problemDetail.setProperty(CORRELATION_ID, correlationId);
+        }
+    }
 }

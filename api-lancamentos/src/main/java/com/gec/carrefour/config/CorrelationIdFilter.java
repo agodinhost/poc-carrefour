@@ -39,6 +39,8 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
         String correlationId = request.getHeader(HEADER);
         if(correlationId == null || correlationId.isBlank()) {
             correlationId = UUID.randomUUID().toString();
+        } else {
+            correlationId = correlationId.trim();
         }
         MDC.put(MDC_KEY, correlationId);
         response.setHeader(HEADER, correlationId);

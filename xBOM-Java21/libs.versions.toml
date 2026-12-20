@@ -18,6 +18,7 @@ jakartaEl = "4.0.2"
 checkstyle = "10.21.0"
 pmd = "7.6.0"
 spotbugs = "4.8.6"
+spotbugsAnnotations = "4.10.5"
 spotbugsGradlePlugin = "6.5.15"
 findsecbugs = "1.14.0"
 jacoco = "0.8.13"
@@ -55,7 +56,7 @@ hibernateValidator = { module = "org.hibernate.validator:hibernate-validator" }
 jakartaEl = { module = "org.glassfish:jakarta.el", version.ref = "jakartaEl" }
 
 spotbugsGradlePlugin = { module = "com.github.spotbugs.snom:spotbugs-gradle-plugin", version.ref = "spotbugsGradlePlugin" }
-spotbugsAnnotations = { module = "com.github.spotbugs:spotbugs-annotations", version.ref = "spotbugs" }
+spotbugsAnnotations = { module = "com.github.spotbugs:spotbugs-annotations", version.ref = "spotbugsAnnotations" }
 findsecbugsPlugin = { module = "com.h3xstream.findsecbugs:findsecbugs-plugin", version.ref = "findsecbugs" }
 junitPlatformLauncher = { module = "org.junit.platform:junit-platform-launcher" }
 
