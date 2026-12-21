@@ -95,4 +95,21 @@ public final class XString {
         }
         return props;
     }
+
+    /**
+     * Returns the first non-blank value.
+     *
+     * @param values candidate values in priority order.
+     * @return the first non-blank value, or null if none exists.
+     */
+    public static String firstNonBlank(
+            String... values
+    ) {
+        for(String value : values) {
+            if(value != null && !value.isBlank()) {
+                return value.strip();
+            }
+        }
+        return null;
+    }
 }
