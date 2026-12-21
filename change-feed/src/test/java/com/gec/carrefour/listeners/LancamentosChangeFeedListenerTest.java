@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Answers.RETURNS_SELF;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -15,6 +16,7 @@ import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.withSettings;
 
 import com.gec.carrefour.config.CosmosDbConfig;
+import com.gec.carrefour.config.RuntimeConfig;
 import com.gec.carrefour.config.ServiceBusConfig;
 import com.gec.commons.XObjMapper;
 
@@ -48,9 +50,13 @@ class LancamentosChangeFeedListenerTest {
 
     private CosmosDbConfig cosmosConfig() {
         CosmosDbConfig.ContainerConfig lancamentos = new CosmosDbConfig.ContainerConfig(
-                "Lancamentos", "/comercianteId", 365, "Lancamentos-leases", "host");
+                "Lancamentos", "/comercianteId", 365, "Lancamentos-leases");
         return new CosmosDbConfig("API-Lancamentos", "c2VjcmV0", "https://localhost:8081",
                 4000, false, new CosmosDbConfig.Containers(lancamentos));
+    }
+
+    private RuntimeConfig runtimeConfig() {
+        return new RuntimeConfig("Windows 11", "replica-1", "host-1", "comp-1");
     }
 
     private ServiceBusConfig serviceBusConfig(boolean enabled, String connection, String topic) {
@@ -64,8 +70,8 @@ class LancamentosChangeFeedListenerTest {
             ObjectProvider<ServiceBusSenderClient> senderProvider,
             ServiceBusConfig serviceBus,
             boolean enabled) {
-        return new LancamentosChangeFeedListener(cosmos, clientProvider, senderProvider,
-                serviceBus, MAPPER, enabled);
+        return new LancamentosChangeFeedListener(runtimeConfig(), cosmos, clientProvider,
+                serviceBus, senderProvider, MAPPER, enabled);
     }
 
     private JsonNode node(String json) throws Exception {
@@ -83,17 +89,24 @@ class LancamentosChangeFeedListenerTest {
         ObjectProvider<CosmosAsyncClient> cp = mock(ObjectProvider.class);
         ObjectProvider<ServiceBusSenderClient> sp = mock(ObjectProvider.class);
         ServiceBusConfig sb = serviceBusConfig(false, "conn", "topic");
+        RuntimeConfig rc = runtimeConfig();
 
+        assertThatThrownBy(() -> new LancamentosChangeFeedListener(
+                null, cosmosConfig(), cp, sb, sp, MAPPER, false))
+                .isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> listener(null, cp, sp, sb, false))
                 .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> listener(cosmosConfig(), null, sp, sb, false))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> listener(cosmosConfig(), cp, null, sb, false))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> listener(cosmosConfig(), cp, sp, null, false))
+        assertThatThrownBy(() -> new LancamentosChangeFeedListener(
+                rc, cosmosConfig(), null, sb, sp, MAPPER, false))
                 .isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> new LancamentosChangeFeedListener(
-                cosmosConfig(), cp, sp, sb, null, false))
+                rc, cosmosConfig(), cp, null, sp, MAPPER, false))
+                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> new LancamentosChangeFeedListener(
+                rc, cosmosConfig(), cp, sb, null, MAPPER, false))
+                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> new LancamentosChangeFeedListener(
+                rc, cosmosConfig(), cp, sb, sp, null, false))
                 .isInstanceOf(NullPointerException.class);
     }
 
@@ -154,29 +167,6 @@ class LancamentosChangeFeedListenerTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
-    void construtorDeveAceitarHostnameNuloOuEmBranco() {
-        CosmosDbConfig.ContainerConfig semHost = new CosmosDbConfig.ContainerConfig(
-                "Lancamentos", "/comercianteId", 365, "Lancamentos-leases", null);
-        CosmosDbConfig.ContainerConfig hostBranco = new CosmosDbConfig.ContainerConfig(
-                "Lancamentos", "/comercianteId", 365, "Lancamentos-leases", "  ");
-
-        LancamentosChangeFeedListener comNulo = listener(
-                new CosmosDbConfig("API-Lancamentos", "c2VjcmV0", "https://localhost:8081",
-                        4000, false, new CosmosDbConfig.Containers(semHost)),
-                mock(ObjectProvider.class), mock(ObjectProvider.class),
-                serviceBusConfig(false, "conn", "topic"), false);
-        LancamentosChangeFeedListener comBranco = listener(
-                new CosmosDbConfig("API-Lancamentos", "c2VjcmV0", "https://localhost:8081",
-                        4000, false, new CosmosDbConfig.Containers(hostBranco)),
-                mock(ObjectProvider.class), mock(ObjectProvider.class),
-                serviceBusConfig(false, "conn", "topic"), false);
-
-        assertThat(comNulo).isNotNull();
-        assertThat(comBranco).isNotNull();
-    }
-
-    @Test
     @SuppressWarnings({"unchecked", "PMD.AvoidAccessibilityAlteration"})
     void onReadyDeveIniciarProcessadorEPararNoShutdown() throws Exception {
         ObjectProvider<CosmosAsyncClient> cp = mock(ObjectProvider.class);
@@ -202,6 +192,7 @@ class LancamentosChangeFeedListenerTest {
             listener.onReady();
 
             verify(processor).start();
+            verify(mocked.constructed().get(0)).hostName(startsWith("replica-1-"));
             Field field = LancamentosChangeFeedListener.class.getDeclaredField("processor");
             field.setAccessible(true);
             assertThat(field.get(listener)).isSameAs(processor);

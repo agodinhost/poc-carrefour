@@ -24,24 +24,24 @@ public class RuntimeConfig {
     public final OSTypes osType;
     public final String hostName;
     public final String hostNameUnique;
+    private final String containerAppReplicaNameProp;
     private final String hostNameProp;
     private final String computerNameProp;
-    private final String containerAppReplicaNameProp;
 
     private static final String UNKNOWN = "unknown";
 
     public RuntimeConfig(
             @DefaultValue(UNKNOWN)
             String osName,
+            String containerAppReplicaName,
             String hostName,
-            String computerName,
-            String containerAppReplicaName
+            String computerName
     ) {
         this.osName = osName.toLowerCase(Locale.ROOT);
         this.osType = getOSType(osName);
+        this.containerAppReplicaNameProp = containerAppReplicaName;
         this.hostNameProp = hostName;
         this.computerNameProp = computerName;
-        this.containerAppReplicaNameProp = containerAppReplicaName;
         this.hostName = getHostName();
         final var uuid = UUID.randomUUID().toString().substring(0, 8);
         this.hostNameUnique = this.hostName + "-" + uuid;
@@ -53,9 +53,9 @@ public class RuntimeConfig {
         log.info("#{}, osType={}", instanceId, this.osType);
         log.info("#{}, hostName={}", instanceId, this.hostName);
         log.info("#{}, hostNameUnique={}", instanceId, hostNameUnique);
+        log.debug("#{}, containerAppReplicaNameProp={}", instanceId, containerAppReplicaNameProp);
         log.debug("#{}, hostNameProp={}", instanceId, hostNameProp);
         log.debug("#{}, computerNameProp={}", instanceId, computerNameProp);
-        log.debug("#{}, containerAppReplicaNameProp={}", instanceId, containerAppReplicaNameProp);
         log.debug("#{}, === end", instanceId);
     }
 

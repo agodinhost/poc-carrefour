@@ -30,7 +30,7 @@ class ChangeFeedConfigTest {
 
     private CosmosDbConfig config(boolean create, String leases) {
         CosmosDbConfig.ContainerConfig lancamentos = new CosmosDbConfig.ContainerConfig(
-                "Lancamentos", "/comercianteId", 365, leases, "host");
+                "Lancamentos", "/comercianteId", 365, leases);
         return new CosmosDbConfig("API-Lancamentos", "c2VjcmV0", "https://localhost:8081",
                 4000, create, new CosmosDbConfig.Containers(lancamentos));
     }
@@ -46,7 +46,6 @@ class ChangeFeedConfigTest {
         assertThat(config.createIfNotExists).isFalse();
         assertThat(config.lancamentos.container).isEqualTo("Lancamentos");
         assertThat(config.lancamentos.leases).isEqualTo("Lancamentos-leases");
-        assertThat(config.lancamentos.hostname).isEqualTo("host");
         assertThat(config.instanceId).isPositive();
     }
 

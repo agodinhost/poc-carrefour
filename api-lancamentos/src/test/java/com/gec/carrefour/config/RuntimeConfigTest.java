@@ -18,7 +18,7 @@ class RuntimeConfigTest {
 
     @Test
     void deveResolverHostNamePorPrioridade() {
-        RuntimeConfig config = new RuntimeConfig("Windows 11", "host-1", "comp-1", "replica-1");
+        RuntimeConfig config = new RuntimeConfig("Windows 11", "replica-1", "host-1", "comp-1");
 
         assertThat(config.osName).isEqualTo("windows 11");
         assertThat(config.osType).isEqualTo(OSTypes.Windows);
@@ -29,7 +29,7 @@ class RuntimeConfigTest {
 
     @Test
     void deveUsarHostNamePropQuandoReplicaAusente() {
-        RuntimeConfig config = new RuntimeConfig("Linux", "host-1", "comp-1", " ");
+        RuntimeConfig config = new RuntimeConfig("Linux", " ", "host-1", "comp-1");
 
         assertThat(config.osType).isEqualTo(OSTypes.Linux);
         assertThat(config.hostName).isEqualTo("host-1");
@@ -37,7 +37,7 @@ class RuntimeConfigTest {
 
     @Test
     void deveUsarComputerNameQuandoDemaisPropriedadesAusentes() {
-        RuntimeConfig config = new RuntimeConfig("Darwin", null, "comp-1", null);
+        RuntimeConfig config = new RuntimeConfig("Darwin", null, null, "comp-1");
 
         assertThat(config.osType).isEqualTo(OSTypes.MacOS);
         assertThat(config.hostName).isEqualTo("comp-1");
