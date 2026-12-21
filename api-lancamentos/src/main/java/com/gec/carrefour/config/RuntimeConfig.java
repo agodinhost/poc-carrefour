@@ -23,11 +23,10 @@ public class RuntimeConfig {
     public final String osName;
     public final OSTypes osType;
     public final String hostName;
-    public final String hostNameId;
+    public final String hostNameUnique;
     private final String hostNameProp;
     private final String computerNameProp;
     private final String containerAppReplicaNameProp;
-    private final String uuid;
 
     private static final String UNKNOWN = "unknown";
 
@@ -43,9 +42,9 @@ public class RuntimeConfig {
         this.hostNameProp = hostName;
         this.computerNameProp = computerName;
         this.containerAppReplicaNameProp = containerAppReplicaName;
-        this.uuid = UUID.randomUUID().toString().substring(0, 8);
         this.hostName = getHostName();
-        this.hostNameId = this.hostName + "-" + uuid;
+        final var uuid = UUID.randomUUID().toString().substring(0, 8);
+        this.hostNameUnique = this.hostName + "-" + uuid;
 
         this.instanceId = getInstanceId(RuntimeConfig.class);
         final var log = createLogger(RuntimeConfig.class);
@@ -53,11 +52,10 @@ public class RuntimeConfig {
         log.info("#{}, osName={}", instanceId, this.osName);
         log.info("#{}, osType={}", instanceId, this.osType);
         log.info("#{}, hostName={}", instanceId, this.hostName);
-        log.info("#{}, hostNameId={}", instanceId, hostNameId);
+        log.info("#{}, hostNameUnique={}", instanceId, hostNameUnique);
         log.debug("#{}, hostNameProp={}", instanceId, hostNameProp);
         log.debug("#{}, computerNameProp={}", instanceId, computerNameProp);
         log.debug("#{}, containerAppReplicaNameProp={}", instanceId, containerAppReplicaNameProp);
-        log.debug("#{}, uuid={}", instanceId, uuid);
         log.debug("#{}, === end", instanceId);
     }
 
@@ -76,18 +74,13 @@ public class RuntimeConfig {
      * @return the resolved hostname or "unknown".
      */
     private String getHostName() {
-        final var host = firstNonBlank(
-                containerAppReplicaNameProp,
-                hostNameProp,
-                computerNameProp
-        );
-        if(host != null) {
-            return host;
-        }
+        final var host = firstNonBlank(containerAppReplicaNameProp, hostNameProp, computerNameProp);
+        if(host != null) return host;
         try {
             /* Fallback. */
             return InetAddress.getLocalHost().getHostName();
         } catch (UnknownHostException ex) {
+            /* Unknown. */
             return "unknown";
         }
     }

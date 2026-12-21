@@ -23,8 +23,8 @@ class RuntimeConfigTest {
         assertThat(config.osName).isEqualTo("windows 11");
         assertThat(config.osType).isEqualTo(OSTypes.Windows);
         assertThat(config.hostName).isEqualTo("replica-1");
-        assertThat(config.hostNameId).startsWith("replica-1-");
-        assertThat(config.hostNameId).hasSize("replica-1-".length() + 8);
+        assertThat(config.hostNameUnique).startsWith("replica-1-");
+        assertThat(config.hostNameUnique).hasSize("replica-1-".length() + 8);
     }
 
     @Test

@@ -54,7 +54,6 @@ public class CosmosDbConfig {
         log.info("#{}, lancamentos.partition={}", instanceId, lancamentos.partition);
         log.info("#{}, lancamentos.ttl={}", instanceId, lancamentos.ttl);
         log.info("#{}, lancamentos.leases={}", instanceId, lancamentos.leases);
-        log.info("#{}, lancamentos.hostname={}", instanceId, lancamentos.hostname);
         log.debug("#{}, === end", instanceId);
     }
 
@@ -73,20 +72,17 @@ public class CosmosDbConfig {
         public final String partition;
         public final Integer ttl;
         public final String leases;
-        public final String hostname;
 
         public ContainerConfig(
                 String container,
                 String partition,
                 Integer ttl,
-                String leases,
-                String hostname
+                String leases
         ) {
             this.container = container;
             this.partition = partition;
             this.ttl = ttl;
             this.leases = leases;
-            this.hostname = hostname;
         }
     }
 }
