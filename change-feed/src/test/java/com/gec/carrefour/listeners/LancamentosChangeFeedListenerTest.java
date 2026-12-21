@@ -2,19 +2,24 @@ package com.gec.carrefour.listeners;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Answers.RETURNS_SELF;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
 
 import com.gec.carrefour.config.CosmosDbConfig;
 import com.gec.carrefour.config.ServiceBusConfig;
 import com.gec.commons.XObjMapper;
 
 import com.azure.cosmos.ChangeFeedProcessor;
+import com.azure.cosmos.ChangeFeedProcessorBuilder;
 import com.azure.cosmos.CosmosAsyncClient;
 import com.azure.cosmos.CosmosAsyncContainer;
 import com.azure.cosmos.CosmosAsyncDatabase;
@@ -26,6 +31,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.MockedConstruction;
 import org.springframework.beans.factory.ObjectProvider;
 import reactor.core.publisher.Mono;
 
@@ -145,6 +151,65 @@ class LancamentosChangeFeedListenerTest {
                 serviceBusConfig(false, "conn", "topic"), true);
 
         listener.onReady();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void construtorDeveAceitarHostnameNuloOuEmBranco() {
+        CosmosDbConfig.ContainerConfig semHost = new CosmosDbConfig.ContainerConfig(
+                "Lancamentos", "/comercianteId", 365, "Lancamentos-leases", null);
+        CosmosDbConfig.ContainerConfig hostBranco = new CosmosDbConfig.ContainerConfig(
+                "Lancamentos", "/comercianteId", 365, "Lancamentos-leases", "  ");
+
+        LancamentosChangeFeedListener comNulo = listener(
+                new CosmosDbConfig("API-Lancamentos", "c2VjcmV0", "https://localhost:8081",
+                        4000, false, new CosmosDbConfig.Containers(semHost)),
+                mock(ObjectProvider.class), mock(ObjectProvider.class),
+                serviceBusConfig(false, "conn", "topic"), false);
+        LancamentosChangeFeedListener comBranco = listener(
+                new CosmosDbConfig("API-Lancamentos", "c2VjcmV0", "https://localhost:8081",
+                        4000, false, new CosmosDbConfig.Containers(hostBranco)),
+                mock(ObjectProvider.class), mock(ObjectProvider.class),
+                serviceBusConfig(false, "conn", "topic"), false);
+
+        assertThat(comNulo).isNotNull();
+        assertThat(comBranco).isNotNull();
+    }
+
+    @Test
+    @SuppressWarnings({"unchecked", "PMD.AvoidAccessibilityAlteration"})
+    void onReadyDeveIniciarProcessadorEPararNoShutdown() throws Exception {
+        ObjectProvider<CosmosAsyncClient> cp = mock(ObjectProvider.class);
+        CosmosAsyncClient client = mock(CosmosAsyncClient.class);
+        CosmosAsyncDatabase database = mock(CosmosAsyncDatabase.class);
+        CosmosAsyncContainer container = mock(CosmosAsyncContainer.class);
+        when(cp.getObject()).thenReturn(client);
+        when(client.getDatabase("API-Lancamentos")).thenReturn(database);
+        when(database.getContainer(anyString())).thenReturn(container);
+
+        ChangeFeedProcessor processor = mock(ChangeFeedProcessor.class);
+        when(processor.start()).thenReturn(Mono.empty());
+        when(processor.stop()).thenReturn(Mono.empty());
+
+        LancamentosChangeFeedListener listener = listener(cosmosConfig(), cp, mock(ObjectProvider.class),
+                serviceBusConfig(false, "conn", "topic"), true);
+
+        try (MockedConstruction<ChangeFeedProcessorBuilder> mocked = mockConstruction(
+                ChangeFeedProcessorBuilder.class,
+                withSettings().defaultAnswer(RETURNS_SELF),
+                (builder, context) -> doReturn(processor).when(builder).buildChangeFeedProcessor())) {
+
+            listener.onReady();
+
+            verify(processor).start();
+            Field field = LancamentosChangeFeedListener.class.getDeclaredField("processor");
+            field.setAccessible(true);
+            assertThat(field.get(listener)).isSameAs(processor);
+
+            listener.onShutdown();
+            verify(processor).stop();
+            assertThat(field.get(listener)).isNull();
+        }
     }
 
     @Test

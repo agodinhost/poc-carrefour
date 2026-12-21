@@ -1,6 +1,7 @@
 package com.gec.commons;
 
 import static com.gec.assist.XClass.hasOnlyStaticMembers;
+import static com.gec.commons.XString.firstNonBlank;
 import static com.gec.commons.XString.mask;
 import static com.gec.commons.XString.maskHead;
 import static com.gec.commons.XString.maskTail;
@@ -145,6 +146,14 @@ public class XStringTest {
         var props1 = "SharedAccessKey=OtLotKlYbo6zn4mCC9X2P6mj9+OjVjiHk+ASbG+9DR4=;" + propsBase;
 
         assertEquals(props1, propertyMask(props1, prop, 1), "should be '" + props1 + "'");
+    }
+
+    @Test
+    public void test_firstNonBlank() {
+
+        assertEquals(null, firstNonBlank(), "should be null");
+        assertEquals(null, firstNonBlank(null, "   ", ""), "should be null");
+        assertEquals("value", firstNonBlank(null, " ", " value ", "other"), "should be 'value'");
     }
 
     @Test
