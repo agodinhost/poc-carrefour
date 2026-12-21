@@ -54,3 +54,11 @@ spring:
             # "myapp/servicebus/topic" -> "servicebus.topic", so the keys bind to the same
             # property names used in application-local.yml.
             trim-key-prefix: change-feed
+
+internal:
+  runtime:
+    osName: ${os.name:unknown}
+    hostName: ${HOSTNAME:}
+    computerName: ${COMPUTERNAME:}
+    containerAppReplicaName: ${CONTAINER_APP_REPLICA_NAME:}
+    #hostName: ${CONTAINER_APP_REPLICA_NAME:${COMPUTERNAME:${HOSTNAME:unknown}}}
