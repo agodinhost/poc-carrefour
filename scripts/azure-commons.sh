@@ -43,6 +43,29 @@ az_preconditions() {
     log "LOCATION: '${LOCATION}'"
 }
 
+az_preconditions_func() {
+  log 'Azure Functions Core Tools installed?'
+  # The Core Tools installer does not always add 'func' to the PATH.
+  FUNC="${FUNC:-func}"
+  if ! command -v "${FUNC}" >/dev/null 2>&1; then
+    for candidate in \
+      "/c/Program Files/Microsoft/Azure Functions Core Tools/func.exe" \
+      "/c/Program Files (x86)/Microsoft/Azure Functions Core Tools/func.exe"; do
+      if [ -x "${candidate}" ]; then
+        FUNC="${candidate}"
+        break
+      fi
+    done
+  fi
+  if ! command -v "${FUNC}" >/dev/null 2>&1; then
+    printf ' NOPE!'
+    error "The Azure Functions Core Tools is not installed.."
+    exit 1
+  fi
+  printf ' YES.'
+  log "Azure Functions Core Tools: $("${FUNC}" --version | tail -1)"
+}
+
 rg_create() {
     log "Checking Resource Group: '${RESOURCE_GROUP}' ..."
     if az group show --name "${RESOURCE_GROUP}" >/dev/null 2>&1; then
@@ -57,6 +80,42 @@ rg_create() {
             error "Failed to create Resource Group '${RESOURCE_GROUP}' in '${LOCATION}'." >&2
         fi
         printf ' CREATED.'
+    fi
+}
+
+# Ensures that an Azure Resource Provider is registered.
+# Registers the provider only when necessary.
+ensure_resource_provider() {
+    local namespace="$1"
+    local state
+
+    log "Checking Azure Resource Provider: ${namespace} ..."
+    state=$(az provider show \
+        --namespace "${namespace}" \
+        --query "registrationState" \
+        --output tsv) || return 1
+    if [[ "${state}" == "Registered" ]]; then
+        printf ' ALREADY REGISTERED.'
+        return 0
+    else
+        printf ' NOT REGISTERED!'
+    fi
+
+    log "Registering Resource Provider: ${namespace} ..."
+    az provider register \
+        --namespace "${namespace}" \
+        --wait \
+        --output none || return 1
+    printf ' REGISTERED.'
+}
+
+# Validates the Azure Storage Account naming rules.
+validate_storage_account_name() {
+    local name="$1"
+
+    if [[ ! "$name" =~ ^[a-z0-9]{3,24}$ ]]; then
+        error "Invalid storage account name: ${name} - Use 3-24 lowercase letters or numbers only!"
+        return 1
     fi
 }
 

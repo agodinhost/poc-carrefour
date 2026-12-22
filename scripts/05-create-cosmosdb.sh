@@ -8,18 +8,18 @@ az_preconditions
 rg_create
 
 # ---------------------------------------------------------------------------
-COSMOSDB_ACCOUNT="${COSMOSDB_ACCOUNT:-$APP_NAME-cosmosdb-$ENVIRONMENT}"
+COSMOSDB_ACCOUNT="${COSMOSDB_ACCOUNT:-${APP_NAME}-cosmosdb-${ENVIRONMENT}}"
 COSMOSDB_NAME="API-Lancamentos"
 
-log "Checking the Azure Cosmos DB account '$COSMOSDB_ACCOUNT' ..."
+log "Checking the Azure Cosmos DB account '${COSMOSDB_ACCOUNT}' ..."
 if az cosmosdb show \
-    --resource-group "$RESOURCE_GROUP" \
-    --name "$COSMOSDB_ACCOUNT" \
+    --resource-group "${RESOURCE_GROUP}" \
+    --name "${COSMOSDB_ACCOUNT}" \
     >/dev/null 2>&1; then
     printf ' ALREADY EXISTS.'
 else
     printf ' DOES NOT EXISTS!'
-    log "Creating the Cosmos DB account '$COSMOSDB_ACCOUNT' ..."
+    log "Creating the Cosmos DB account '${COSMOSDB_ACCOUNT}' ..."
     az cosmosdb create \
       --name "${COSMOSDB_ACCOUNT}" \
       --resource-group "${RESOURCE_GROUP}" \
@@ -31,16 +31,16 @@ else
     printf ' CREATED.'
 fi
 
-log "Checking the Azure Cosmos DB database '$COSMOSDB_NAME' ..."
+log "Checking the Azure Cosmos DB database '${COSMOSDB_NAME}' ..."
 if az cosmosdb sql database show \
-    --account-name "$COSMOSDB_ACCOUNT" \
-    --resource-group "$RESOURCE_GROUP" \
-    --name "$COSMOSDB_NAME" \
+    --account-name "${COSMOSDB_ACCOUNT}" \
+    --resource-group "${RESOURCE_GROUP}" \
+    --name "${COSMOSDB_NAME}" \
     >/dev/null 2>&1; then
     printf ' ALREADY EXISTS.'
 else
     printf ' DOES NOT EXISTS!'
-    log "Creating the Cosmos DB database '$COSMOSDB_NAME' ..."
+    log "Creating the Cosmos DB database '${COSMOSDB_NAME}' ..."
     az cosmosdb sql database create \
       --account-name "${COSMOSDB_ACCOUNT}" \
       --resource-group "${RESOURCE_GROUP}" \
@@ -50,17 +50,17 @@ else
 fi
 
 COSMOSDB_CONTAINER="Lancamentos"
-log "Checking the Azure Cosmos DB container '$COSMOSDB_CONTAINER' ..."
+log "Checking the Azure Cosmos DB container '${COSMOSDB_CONTAINER}' ..."
 if az cosmosdb sql container show \
-    --account-name "$COSMOSDB_ACCOUNT" \
-    --resource-group "$RESOURCE_GROUP" \
-    --database-name "$COSMOSDB_NAME" \
-    --name "$COSMOSDB_CONTAINER" \
+    --account-name "${COSMOSDB_ACCOUNT}" \
+    --resource-group "${RESOURCE_GROUP}" \
+    --database-name "${COSMOSDB_NAME}" \
+    --name "${COSMOSDB_CONTAINER}" \
     >/dev/null 2>&1; then
     printf ' ALREADY EXISTS.'
 else
     printf ' DOES NOT EXISTS!'
-    log "Creating the Cosmos DB container '$COSMOSDB_CONTAINER' ..."
+    log "Creating the Cosmos DB container '${COSMOSDB_CONTAINER}' ..."
     az cosmosdb sql container create \
       --account-name "${COSMOSDB_ACCOUNT}" \
       --resource-group "${RESOURCE_GROUP}" \
@@ -73,17 +73,17 @@ else
 fi
 
 COSMOSDB_CONTAINER="SaldosDiarios"
-log "Checking the Azure Cosmos DB container '$COSMOSDB_CONTAINER' ..."
+log "Checking the Azure Cosmos DB container '${COSMOSDB_CONTAINER}' ..."
 if az cosmosdb sql container show \
-    --account-name "$COSMOSDB_ACCOUNT" \
-    --resource-group "$RESOURCE_GROUP" \
-    --database-name "$COSMOSDB_NAME" \
-    --name "$COSMOSDB_CONTAINER" \
+    --account-name "${COSMOSDB_ACCOUNT}" \
+    --resource-group "${RESOURCE_GROUP}" \
+    --database-name "${COSMOSDB_NAME}" \
+    --name "${COSMOSDB_CONTAINER}" \
     >/dev/null 2>&1; then
     printf ' ALREADY EXISTS.'
 else
     printf ' DOES NOT EXISTS!'
-    log "Creating the Cosmos DB container '$COSMOSDB_CONTAINER' ..."
+    log "Creating the Cosmos DB container '${COSMOSDB_CONTAINER}' ..."
     az cosmosdb sql container create \
       --account-name "${COSMOSDB_ACCOUNT}" \
       --resource-group "${RESOURCE_GROUP}" \
