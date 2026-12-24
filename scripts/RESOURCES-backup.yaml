@@ -1,0 +1,125 @@
+# TODO: appconfig defaults.
+
+# ----------------------------------------------------------------------------------------------------------------------
+stages:
+  - dev
+  - hml
+  - prd
+
+app:
+  name: carrefour
+  location: brazilsouth
+  environment: dev
+
+# ----------------------------------------------------------------------------------------------------------------------
+internal:
+  appName: poc-carrefour
+  resources:
+    storageAccount: true
+    appConfig: true
+    featureFlags: true
+
+# ----------------------------------------------------------------------------------------------------------------------
+
+appConfig:
+
+  storageAccount:
+    description: storage account para o projeto e a azure function.
+    dev:
+    hml:
+    prd:
+
+  # updated by ./05-create-cosmosdb.sh
+  cosmosdb:
+    connection:
+      description: cosmosdb connection string.
+      dev:
+      hml:
+      prd:
+    endpoint:
+      description: cosmosdb endpoint.
+      dev:
+      hml:
+      prd:
+    key:
+      description: cosmosdb endpoint key.
+      dev:
+      hml:
+      prd:
+    autoscaleMaxThroughput:
+      description: cosmosdb auto scale max throughput (RUs).
+      dev: 4000
+      hml: 4000
+      prd: 4000
+    database:
+      description: cosmosdb database name.
+      dev: "API-Lancamentos"
+      hml:
+      prd:
+
+    containers:
+      # dev/hml/prd.
+      description: cosmosdb app containers.
+
+      lancamentos:
+        container: "Lancamentos"
+        partition: "/comercianteId"
+        ttl: 31536000
+        leases: "Lancamentos-leases"
+
+      saldosDiarios:
+        container: "SaldosDiarios"
+        partition: "/comercianteId"
+        ttl: 63072000
+        leases: "SaldosDiarios-leases"
+
+    # updated by ./06-create-servicebus.sh
+    servicebus:
+      connection:
+        description: service bus connection string.
+        dev:
+        hml:
+        prd:
+      endpoint:
+        description: service bus endpoint.
+        dev:
+        hml:
+        prd:
+      key:
+        description: service bus endpoint key.
+        dev:
+        hml:
+        prd:
+      topic:
+        dev:
+        hml:
+        prd:
+      subscription:
+        dev:
+        hml:
+        prd:
+
+    # updated by ./07-create-postgres.sh
+    postgres:
+      connection:
+        description: postgres connection string.
+        dev:
+        hml:
+        prd:
+      endpoint:
+        description: postgres endpoint.
+        dev:
+        hml:
+        prd:
+      key:
+        description: postgres endpoint key.
+        dev:
+        hml:
+        prd:
+
+featureFlags:
+  bff_cache_enabled:
+    description: bff cache enabled?
+    dev:
+    hml:
+    prd:

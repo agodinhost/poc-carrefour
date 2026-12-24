@@ -1,11 +1,18 @@
+#!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# Script de Provisionamento de Infraestrutura - POC Banco Carrefour
-# Compatível com Azure CLI no Windows (Git Bash / WSL / Terminal)
+# Prerequisites: Azure CLI (https://aka.ms/azure-cli) and `az login`.
+# Requires an authenticated Azure CLI session (az login).
 # ---------------------------------------------------------------------------
 source "$(dirname "$0")/azure-commons.sh"
+
 az_preconditions
 az_preconditions_func
-rg_create
+resources_load_rg
+
+# resource name = AZR_APP_NAME + resource-type + AZR_STAGE
+AZR_APPCONFIG="${AZR_APPCONFIG:-${AZR_APP_NAME}-appconfig-${AZR_STAGE}}"
+set_resource_once ".app.${AZR_STAGE}.appconfig" "${AZR_APPCONFIG}"
+---
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 FUNCTION_APP="${FUNCTION_APP:-poc-carrefour-worker}"

@@ -4,19 +4,26 @@
 # Requires an authenticated Azure CLI session (az login).
 # ---------------------------------------------------------------------------
 source "$(dirname "$0")/azure-commons.sh"
-case "${ENVIRONMENT}" in
+
+az_preconditions
+resources_load_rg
+
+case "${AZ_STAGE}" in
     dev|hml)
-        warn "key vault not used in environment '$ENVIRONMENT'." >&2
+        warn "key vault not used in environment '${AZ_STAGE}'." >&2
         ;;
 esac
-az_preconditions
-rg_create
 
 # ---------------------------------------------------------------------------
+
+# resource name = AZR_APP_NAME + resource-type + AZR_STAGE
+AZR_APPCONFIG="${AZR_APPCONFIG:-${AZR_APP_NAME}-appconfig-${AZR_STAGE}}"
+set_resource_once ".app.${AZR_STAGE}.appconfig" "${AZR_APPCONFIG}"
+
 echo "Creating key vaults ..."
-create_keyvault dev
-create_keyvault hml
-create_keyvault prd
+az_keyvault_create dev
+az_keyvault_create hml
+az_keyvault_create prd
 
 echo "Creating initial secrets..."
 

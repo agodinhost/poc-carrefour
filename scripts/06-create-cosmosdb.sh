@@ -1,11 +1,17 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# Script de Provisionamento de Infraestrutura - POC Banco Carrefour
-# Compatível com Azure CLI no Windows (Git Bash / WSL / Terminal)
+# Prerequisites: Azure CLI (https://aka.ms/azure-cli) and `az login`.
+# Requires an authenticated Azure CLI session (az login).
 # ---------------------------------------------------------------------------
 source "$(dirname "$0")/azure-commons.sh"
+
 az_preconditions
-rg_create
+resources_load_rg
+
+# resource name = AZR_APP_NAME + resource-type + AZR_STAGE
+AZR_APPCONFIG="${AZR_APPCONFIG:-${AZR_APP_NAME}-appconfig-${AZR_STAGE}}"
+set_resource_once ".app.${AZR_STAGE}.appconfig" "${AZR_APPCONFIG}"
+---
 
 # ---------------------------------------------------------------------------
 COSMOSDB_ACCOUNT="${COSMOSDB_ACCOUNT:-${APP_NAME}-cosmosdb-${ENVIRONMENT}}"

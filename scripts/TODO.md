@@ -1,90 +1,6 @@
 
-RESOURCE_PROVIDERS=(
-    "Microsoft.Storage"
-    "Microsoft.DocumentDB"
-    "Microsoft.ServiceBus"
-    "Microsoft.App"
-    "Microsoft.DBforPostgreSQL"
-)
 
-for provider in "${RESOURCE_PROVIDERS[@]}"; do
-    ensure_resource_provider "${provider}" || exit 1
-done
-
-# Creates or updates a property in an .env file.
-set_env() {
-    local file="$1"
-    local key="$2"
-    local value="$3"
-    local tmp
-
-    tmp=$(mktemp) || return 1
-    touch "$file" || return 1
-
-    awk -v key="$key" -v value="$value" '
-        BEGIN { found = 0 }
-        index($0, key "=") == 1 {
-            if (!found) {
-                print key "=" value
-                found = 1
-            }
-            next
-        }
-        { print }
-        END {
-            if (!found) print key "=" value
-        }
-    ' "$file" > "$tmp" && mv "$tmp" "$file"
-}
-
-set_env \
-    "../templates/app.env" \
-    "AZURE_STORAGE_ACCOUNT" \
-    "${STORAGE_ACCOUNT}"
-
----
-
-# Creates or updates a JSON property.
-set_json() {
-    local file="$1"
-    local path="$2"
-    local value="$3"
-    local tmp
-
-    tmp=$(mktemp) || return 1
-
-    jq \
-        --arg value "$value" \
-        --argjson path "$path" \
-        'setpath($path; $value)' \
-        "$file" > "$tmp" && mv "$tmp" "$file"
-}
-
-set_json \
-    "../templates/local.settings.json" \
-    '["Values","AzureWebJobsStorage"]' \
-    "${STORAGE_CONNECTION_STRING}"
-
----
-
-# Creates or updates a YAML property using yq.
-set_yaml() {
-    local file="$1"
-    local path="$2"
-    local value="$3"
-
-    VALUE="$value" yq -i \
-        "${path} = strenv(VALUE)" \
-        "$file"
-}
-
-set_yaml \
-    "../application.yaml" \
-    ".azure.cosmos.database" \
-    "$COSMOS_DATABASE"
-
----
-
+```bash
 #!/usr/bin/env bash
 
 set -euo pipefail
@@ -122,8 +38,7 @@ set_json \
     "../templates/local.settings.json" \
     '["Values","AzureWebJobsStorage"]' \
     "${STORAGE_CONNECTION_STRING}"
-
----
+```
 
 Arquivo	            Estratégia
 .env	              Atualização por chave
@@ -151,3 +66,12 @@ renomear hml para qa
 
 # para ler/gravar arquivos yaml
 > winget install --id MikeFarah.yq --exact
+
+---
+TODO: set app config
+  OU
+  env (quando for local)
+
+TODO: set key vault
+  apenas prod?
+

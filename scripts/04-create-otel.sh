@@ -1,22 +1,17 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# Creates the Azure resources needed by this demo, idempotently, for one environment:
-#   resource group -> Log Analytics workspace -> workspace-based Application Insights
-# and applies that environment's telemetry retention window.
-#
-# Usage:
-#   ./scripts/create-azure-resources.sh [dev|hml|prd]     # default: dev
-#
-# Retention (interactive retention of the workspace and of the Application Insights tables):
-#   dev -> 7 days    hml -> 30 days    prd -> 90 days
-# Override with TABLE_RETENTION=<n>.
-#
 # Prerequisites: Azure CLI (https://aka.ms/azure-cli) and `az login`.
 # Requires an authenticated Azure CLI session (az login).
 # ---------------------------------------------------------------------------
 source "$(dirname "$0")/azure-commons.sh"
+
 az_preconditions
-rg_create
+resources_load_rg
+
+# resource name = AZR_APP_NAME + resource-type + AZR_STAGE
+AZR_APPCONFIG="${AZR_APPCONFIG:-${AZR_APP_NAME}-appconfig-${AZR_STAGE}}"
+set_resource_once ".app.${AZR_STAGE}.appconfig" "${AZR_APPCONFIG}"
+---
 
 # ---------------------------------------------------------------------------
 # Configuration

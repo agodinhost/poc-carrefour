@@ -1,0 +1,148 @@
+#--- #!/usr/bin/env bash
+
+# Fail fast on errors, unset variables, and pipeline failures.
+set -euo pipefail
+
+# Git Bash / MSYS rewrites arguments that look like Unix paths, which corrupts Azure
+# resource IDs such as /subscriptions/<id>/resourceGroups/<rg>/... Pass them through verbatim.
+export MSYS_NO_PATHCONV=1
+
+# Resolve paths relative to this script.
+COMMONS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RESOURCES_FILE="${COMMONS_DIR}/RESOURCES.yaml"
+# Convert Git Bash paths to Windows paths when necessary.
+if command -v cygpath >/dev/null 2>&1; then
+    RESOURCES_FILE="$(cygpath -w "${RESOURCES_FILE}")"
+fi
+
+error() { printf '\n### ERROR - %s' "$*" >&2; exit 1; }
+
+warn() { printf '\n==> WARNING - %s' "$*" >&2; }
+
+log() { printf '\n--> %s' "$*"; }
+
+## Creates the resource file if it does not exist.
+#init_resources() {
+#    if [[ ! -f "${RESOURCES_FILE}" ]]; then
+#        printf '{}\n' > "${RESOURCES_FILE}"
+#    fi
+#}
+#init_resources
+
+# Reads a YAML property.
+get_resource() {
+    local path="$1"
+    yq -r "${path} // \"\"" "${RESOURCES_FILE}"
+}
+
+# Ensures a required property is available.
+get_resource_required() {
+    local path="$1"
+    local value
+    value="$(get_resource "${path}")"
+    if [[ -z "${value}" ]]; then
+        error "Required resource property is missing: '${path}'"
+        return 1
+    fi
+    printf '%s\n' "${value}"
+}
+
+# Creates or updates a YAML string property.
+set_resource() {
+    local path="$1"
+    local value="$2"
+
+    VALUE="$value" yq -i \
+        "${path} = strenv(VALUE)" \
+        "${RESOURCES_FILE}"
+}
+
+# Sets a YAML property only when it has no existing value.
+# Returns 0 when the property already exists.
+set_resource_once() {
+    local path="$1"
+    local value="$2"
+    local current
+    current="$(get_resource "${path}")"
+    if [[ -n "${current}" ]]; then
+        error "Resource property already set: '${path}=${current}'"
+        return 0
+    fi
+    set_resource "${path}" "${value}"
+}
+
+# Creates or updates a property in an .env file.
+#
+# > update_env \
+#    "../templates/app.env" \
+#    "AZURE_STORAGE_ACCOUNT" \
+#    "${STORAGE_ACCOUNT}"
+update_env() {
+    local file="$1"
+    local key="$2"
+    local value="$3"
+    local tmp
+
+    tmp=$(mktemp) || return 1
+    touch "$file" || return 1
+
+    awk -v key="$key" -v value="$value" '
+        BEGIN { found = 0 }
+        index($0, key "=") == 1 {
+            if (!found) {
+                print key "=" value
+                found = 1
+            }
+            next
+        }
+        { print }
+        END {
+            if (!found) print key "=" value
+        }
+    ' "$file" > "$tmp" && mv "$tmp" "$file"
+}
+
+# Creates or updates a YAML property using yq.
+#
+# > yq '. | keys | .[]' RESOURCES.yaml
+# > yq '.stages[]' RESOURCES.yaml
+# > yq '.config | keys | .[]' RESOURCES.yaml
+# > yq '.config.cosmosdb | keys | .[]' RESOURCES.yaml
+# > yq '.config.cosmosdb.database' RESOURCES.yaml
+#
+# > update_yaml \
+# >   "./RESOURCES.yaml" \
+# >   ".config.cosmosdb.database" \
+# >   "$COSMOSDB_DATABASE"
+update_yaml() {
+    local file="$1"
+    local path="$2"
+    local value="$3"
+
+    VALUE="${value}" yq -i \
+        "${path} = strenv(VALUE)" \
+        "${file}"
+}
+
+# Creates or updates a JSON property.
+#
+# > update_json \
+# >   "../templates/local.settings.json" \
+# >   '["Values","AzureWebJobsStorage"]' \
+# >   "${STORAGE_CONNECTION_STRING}"
+update_json() {
+    local file="$1"
+    local path="$2"
+    local value="$3"
+    local tmp
+
+    tmp=$(mktemp) || return 1
+
+    jq \
+        --arg value "$value" \
+        --argjson path "$path" \
+        'setpath($path; $value)' \
+        "$file" > "$tmp" && mv "$tmp" "$file"
+}
+
+# EOF

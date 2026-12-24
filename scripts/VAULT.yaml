@@ -2,17 +2,17 @@
 
 keyvault:
     property: cosmosdb_database
-    description: cosmosdb database name.
+        description: cosmosdb database name.
         dev:
         hml:
         prd:
     property: cosmosdb_container_1
-    description: cosmosdb database container_1 name.
+        description: cosmosdb database container_1 name.
         dev:
         hml:
         prd:
     property: cosmosdb_container_2
-    description: cosmosdb database container_2 name.
+        description: cosmosdb database container_2 name.
         dev:
         hml:
         prd:

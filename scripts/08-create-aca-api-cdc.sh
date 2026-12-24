@@ -1,12 +1,17 @@
-#!/bin/bash
-# ==============================================================================
-# Script Name: 07-create-aca-api-cdc.sh
-# Description: Provisions Azure Container Apps (ACA) for api-lancamentos and
-#              worker-consolidacao, Azure Container Registry (ACR), and ACA
-#              Managed Environment with existence checks for all resources.
-# ==============================================================================
+#!/usr/bin/env bash
+# ---------------------------------------------------------------------------
+# Prerequisites: Azure CLI (https://aka.ms/azure-cli) and `az login`.
+# Requires an authenticated Azure CLI session (az login).
+# ---------------------------------------------------------------------------
+source "$(dirname "$0")/azure-commons.sh"
 
-set -euo pipefail # Exit on error, unset variable, or pipeline failure.
+az_preconditions
+resources_load_rg
+
+# resource name = AZR_APP_NAME + resource-type + AZR_STAGE
+AZR_APPCONFIG="${AZR_APPCONFIG:-${AZR_APP_NAME}-appconfig-${AZR_STAGE}}"
+set_resource_once ".app.${AZR_STAGE}.appconfig" "${AZR_APPCONFIG}"
+---
 
 # ------------------------------------------------------------------------------
 # 1. Environment Variables Definition
