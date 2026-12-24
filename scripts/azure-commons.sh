@@ -18,7 +18,7 @@ resources_load_app() {
 
 resources_load_rg() {
     resources_load_app
-    AZR_RG="$(get_resource_required '.app.${AZR_STAGE}.rg')"
+    AZR_RG="$(get_resource_required ".app.${AZR_STAGE}.rg")"
     log "Resource Group: ${AZR_RG}."
 }
 
@@ -94,7 +94,7 @@ az_resource_provider_register() {
     local namespace="$1"
     local state
 
-    log "Checking Azure Resource Provider: ${namespace} ..."
+    log "Checking Azure Resource Provider: '${namespace}' ..."
     state=$(az provider show \
         --namespace "${namespace}" \
         --query "registrationState" \
@@ -106,7 +106,7 @@ az_resource_provider_register() {
         printf ' NOT REGISTERED!'
     fi
 
-    log "Registering Resource Provider: ${namespace} ..."
+    log "Registering Resource Provider: '${namespace}' ..."
     az provider register \
         --namespace "${namespace}" \
         --wait \
@@ -197,7 +197,14 @@ az_storageaccount_name_generate() {
     local prefix
 
     # Generate an 8-character random suffix.
-    suffix="$(uuidgen | tr -d '-' | tr '[:upper:]' '[:lower:]' | cut -c1-8)"
+    suffix=""
+    if command -v uuidgen >/dev/null 2>&1; then
+        suffix="$(uuidgen | tr -d '-' | tr '[:upper:]' '[:lower:]' | cut -c1-4)"
+    elif command -v openssl >/dev/null 2>&1; then
+        suffix="$(openssl rand -hex 8 | cut -c1-4)"
+    else
+        suffix="$(date +%s%N | sha256sum | cut -c1-4)"
+    fi
 
     # Convert to lowercase and remove invalid characters.
     prefix="$(printf '%s' "$app_name" |
@@ -226,8 +233,6 @@ az_storageaccount_create() {
         printf ' DOES NOT EXISTS!'
 
         az_resource_provider_register "Microsoft.Storage"
-
-        az_storage_account_name_validate "${AZR_SA}" || exit 1
 
         log "Creating the Azure Storage Account '${AZR_SA}' in location '${AZR_REGION}' ..."
         az storage account create \
