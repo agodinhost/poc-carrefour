@@ -13,7 +13,7 @@ if [[ -n "${AZR_SA}" ]]; then
     error "Storage Account '${AZR_SA}' already created!"
 fi
 
-# storage account = APP_NAME + resource-type + ENVIRONMENT
+# resource name = AZR_APP_NAME + resource-type + AZR_STAGE
 AZR_TMP="${AZR_APP_NAME}-sa-${AZR_STAGE}"
 AZR_SA="$(az_storageaccount_name_generate "${AZR_TMP}")"
 if [[ -z "${AZR_SA}" ]]; then

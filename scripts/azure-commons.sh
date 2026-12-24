@@ -115,25 +115,29 @@ az_resource_provider_register() {
 }
 
 # ---------------------------------------------------------------------------
-
 # sku = standard OU premium, não tem free tier.
 # pago conforme o uso.
 az_keyvault_create() {
-    CUR_ENV=$1
-    KEYVAULT_NAME="${AZR_APP_NAME}-keyvault-${CUR_ENV}"
-    log "Creating key vault ${KEYVAULT_NAME} ..."
-    az keyvault create \
-        --name "${KEYVAULT_NAME}" \
+    log "Checking Key Vault: '${AZR_KV}' ..."
+    if az keyvault show --name "${AZR_KV}" >/dev/null 2>&1; then
+        printf ' ALREADY EXISTS.'
+    else
+        printf ' DOES NOT EXISTS!'
+        log "Creating Key Vault '${AZR_KV}' in '${AZR_REGION}' ..."
+        if ! az keyvault create \
+        --name "${AZR_KV}" \
         --resource-group "${AZR_RG}" \
         --location "${AZR_REGION}" \
         --sku standard \
         --enable-rbac-authorization true \
-        --tags \
-          app_name="${AZR_APP_NAME}" \
-          env="${CUR_ENV}" \
-          resource-type="keyVault"
-    printf ' CREATED.'
+        --output none; then
+            error "Failed to create Key Vault '${AZR_RG}' in '${AZR_REGION}'."
+        fi
+        printf ' CREATED.'
+    fi
 }
+
+# ---------------------------------------------------------------------------
 
 az_appconfig_purge() {
     local deleted_location
@@ -178,6 +182,8 @@ az_appconfig_create() {
     done
     error "Failed to create App Configuration store '${STORE}' in '${AZR_REGION}'." >&2
 }
+
+# ---------------------------------------------------------------------------
 
 # Validates the Azure Storage Account naming rules.
 az_storageaccount_name_validate() {
