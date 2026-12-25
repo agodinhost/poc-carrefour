@@ -1,18 +1,22 @@
 #!/usr/bin/env bash
+# ---------------------------------------------------------------------------
+# Prerequisites: Azure CLI (https://aka.ms/azure-cli) and `az login`.
+# Requires an authenticated Azure CLI session (az login).
+# ---------------------------------------------------------------------------
 source "$(dirname "$0")/azure-commons.sh"
 
 az_preconditions
 resources_load_app
 
-gAZ_RG="$(get_resource ".app.${gAZ_STAGE}.rg")"
-if [[ -n "${gAZ_RG}" ]]; then
-    error "Resource Group '${gAZ_RG}' ALREADY CREATED!"
+AZR_RG="$(get_resource ".app.rg.name.${gAZ_STAGE}")"
+if [[ -n "${AZR_RG}" ]]; then
+    error "Resource Group '${AZR_RG}' ALREADY CREATED!"
 fi
 
-# resource name = AZR_APP_NAME + resource-type + AZR_STAGE
-gAZ_RG="${gAZ_APP_NAME}-rg-${gAZ_STAGE}"
-log "Resource Group: ${gAZ_RG}"
-set_resource_once ".app.${gAZ_STAGE}.rg" "${gAZ_RG}"
-az_rg_create
+# resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
+AZR_RG="${gAZ_APP_NAME}-rg-${gAZ_STAGE}"
+log "Resource Group: ${AZR_RG}"
+az_resourcegroup_create "${AZR_RG}"
+set_resource_once ".app.rg.name.${gAZ_STAGE}" "${AZR_RG}"
 
 log "DONE."

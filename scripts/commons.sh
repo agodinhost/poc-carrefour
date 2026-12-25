@@ -71,6 +71,11 @@ set_resource_once() {
     set_resource "${path}" "${value}"
 }
 
+del_resource() {
+    local path="$1"
+    yq -i "del(${path})" "${gRESOURCES_FILE}"
+}
+
 # Creates or updates a property in an .env file.
 #
 # > update_env \

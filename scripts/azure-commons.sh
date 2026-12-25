@@ -10,15 +10,15 @@ export MSYS_NO_PATHCONV=1
 
 resources_load_app() {
     gAZ_APP_NAME="$(get_resource_required '.app.name')"
-    gAZ_REGION="$(get_resource_required '.app.region')"
+    gAZ_LOCATION="$(get_resource_required '.app.region')"
     gAZ_STAGE="$(get_resource_required '.app.stage')"
     gAZ_TIER="$(get_resource_required '.app.tier')"
-    log "${gAZ_APP_NAME} / ${gAZ_REGION} / ${gAZ_STAGE} / ${gAZ_TIER}."
+    log "${gAZ_APP_NAME} / ${gAZ_LOCATION} / ${gAZ_STAGE} / ${gAZ_TIER}."
 }
 
 resources_load_rg() {
     resources_load_app
-    gAZ_RG="$(get_resource_required ".app.${gAZ_STAGE}.rg")"
+    gAZ_RG="$(get_resource_required ".app.rg.name.${gAZ_STAGE}")"
     log "Resource Group: ${gAZ_RG}."
 }
 
@@ -60,23 +60,7 @@ az_preconditions_func() {
     log "Azure Functions Core Tools: $("${FUNC}" --version | tail -1)"
 }
 
-az_rg_create() {
-    log "Checking Resource Group: '${gAZ_RG}' ..."
-    if az group show --name "${gAZ_RG}" >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
-    else
-        printf ' DOES NOT EXISTS!'
-        log "Creating Resource Group '${gAZ_RG}' in '${gAZ_REGION}' ..."
-        if ! az group create \
-            --name "${gAZ_RG}" \
-            --location "${gAZ_REGION}" \
-            --output none; then
-            error "Failed to create Resource Group '${gAZ_RG}' in '${gAZ_REGION}'."
-        fi
-        printf ' CREATED.'
-    fi
-}
-
+# ---------------------------------------------------------------------------
 # Ensures that an Azure Resource Provider is registered.
 # Registers the provider only when necessary.
 #
@@ -115,23 +99,44 @@ az_resource_provider_register() {
 }
 
 # ---------------------------------------------------------------------------
-# sku = standard OU premium, não tem free tier.
-# pago conforme o uso.
-az_keyvault_create() {
-    log "Checking Key Vault: '${AZR_KV}' ..."
-    if az keyvault show --name "${AZR_KV}" >/dev/null 2>&1; then
+
+az_resourcegroup_create() {
+    local RG_NAME="$1"
+    log "Checking Resource Group: '${RG_NAME}' ..."
+    if az group show --name "${RG_NAME}" >/dev/null 2>&1; then
         printf ' ALREADY EXISTS.'
     else
         printf ' DOES NOT EXISTS!'
-        log "Creating Key Vault '${AZR_KV}' in '${gAZ_REGION}' ..."
+        log "Creating Resource Group '${RG_NAME}' in '${gAZ_LOCATION}' ..."
+        if ! az group create \
+            --name "${RG_NAME}" \
+            --location "${gAZ_LOCATION}" \
+            --output none; then
+            error "Failed to create Resource Group '${RG_NAME}' in '${gAZ_LOCATION}'."
+        fi
+        printf ' CREATED.'
+    fi
+}
+
+# ---------------------------------------------------------------------------
+# sku = standard OU premium, não tem free tier.
+# pago conforme o uso.
+az_keyvault_create() {
+    local KV_NAME="$1"
+    log "Checking Key Vault: '${KV_NAME}' ..."
+    if az keyvault show --name "${KV_NAME}" >/dev/null 2>&1; then
+        printf ' ALREADY EXISTS.'
+    else
+        printf ' DOES NOT EXISTS!'
+        log "Creating Key Vault '${KV_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az keyvault create \
-        --name "${AZR_KV}" \
+        --name "${KV_NAME}" \
         --resource-group "${gAZ_RG}" \
-        --location "${gAZ_REGION}" \
+        --location "${gAZ_LOCATION}" \
         --sku standard \
         --enable-rbac-authorization true \
         --output none; then
-            error "Failed to create Key Vault '${gAZ_RG}' in '${gAZ_REGION}'."
+            error "Failed to create Key Vault '${KV_NAME}' in '${gAZ_LOCATION}'."
         fi
         printf ' CREATED.'
     fi
@@ -140,14 +145,15 @@ az_keyvault_create() {
 # ---------------------------------------------------------------------------
 
 az_appconfig_purge() {
+    local APPCONFIG_NAME="$1"
     local deleted_location
     deleted_location="$(az appconfig list-deleted \
-        --query "[?name=='${STORE}'].location | [0]" \
+        --query "[?name=='${APPCONFIG_NAME}'].location | [0]" \
         -o tsv)"
     if [[ -n "${deleted_location}" ]]; then
-        log "Purging soft-deleted App Configuration store '${STORE}' (${deleted_location}) ..."
+        log "Purging App Configuration STORE '${APPCONFIG_NAME}' (${deleted_location}) ..."
         az appconfig purge \
-            --name "${STORE}" \
+            --name "${APPCONFIG_NAME}" \
             --location "${deleted_location}" \
             --yes
         printf ' PURGED.'
@@ -162,34 +168,88 @@ az_appconfig_purge() {
 # cheapest tier that fits normal use; switch to 'free' for a throwaway store.
 # standard = pago mais ou menos por dias - no standard 2 semanas de uso batem +- R$ 100,00.
 az_appconfig_create() {
-    local max_retries=12
-    local retry_delay=10
+    local APPCONFIG_NAME="$1"
+    local max_retries=15
+    local retry_delay=30
     for ((i=1; i<=max_retries; i++)); do
-        log "Creating the App Configuration store '${STORE}' in '${gAZ_REGION}' (attempt ${i}/${max_retries}) ..."
+        log "Creating the App Configuration STORE '${APPCONFIG_NAME}' in '${gAZ_LOCATION}' (attempt ${i}/${max_retries}) ..."
         if az appconfig create \
-            --name "${STORE}" \
+            --name "${APPCONFIG_NAME}" \
             --resource-group "${gAZ_RG}" \
-            --location "${gAZ_REGION}" \
-			      --sku "${PRICE_TIER}" \
+            --location "${gAZ_LOCATION}" \
+			      --sku "${gAZ_TIER}" \
             --output none; then
             printf ' CREATED.'
             return 0
         fi
         if [[ ${i} -lt ${max_retries} ]]; then
-            echo "Store not available yet. Waiting ${retry_delay}s ..."
+            echo "STORE not available yet, waiting ${retry_delay}s ..."
             sleep "${retry_delay}"
         fi
     done
-    error "Failed to create App Configuration store '${STORE}' in '${gAZ_REGION}'." >&2
+    error "Failed to create App Configuration STORE '${APPCONFIG_NAME}' in '${gAZ_LOCATION}'." >&2
+}
+
+# Data-plane access for the current user (passwordless authentication)
+az_appconfig_grant_access() {
+    local APPCONFIG_NAME="$1"
+    local APPCONFIG_ROLE="$2"
+
+    local APPCONFIG_ID
+    APPCONFIG_ID=$(az appconfig show \
+        --name "${APPCONFIG_NAME}" \
+        --resource-group "${gAZ_RG}" \
+        --query id -o tsv)
+    log "App Configuration ID: '${APPCONFIG_ID}'."
+
+    local USER_ID
+    USER_ID=$(az ad signed-in-user show --query id -o tsv 2>/dev/null || true)
+    log "Signed-in user ID: '${USER_ID:-(not resolved)}'."
+
+    if [[ -n "${USER_ID}" ]]; then
+        log "Granting '${APPCONFIG_ROLE}' to the signed-in user ..."
+        az role assignment create \
+            --assignee "${USER_ID}" \
+            --role "${APPCONFIG_ROLE}" \
+            --scope "${APPCONFIG_ID}" \
+            --output none 2>/dev/null || echo "  (role assignment already exists or could not be created)"
+        printf ' GRANTED.'
+    else
+        echo "Skipping role assignment: could not resolve the signed-in user (service principal or managed identity login). Grant read access manually if needed."
+    fi
+}
+
+az_appconfig_purge_and_create() {
+    local APPCONFIG_NAME="$1"
+    log "Checking the App Configuration STORE: '${APPCONFIG_NAME}' ..."
+    if az appconfig show --name "${APPCONFIG_NAME}" --resource-group "${gAZ_RG}" >/dev/null 2>&1; then
+        printf " ALREADY EXISTS."
+        exit 0
+    else
+        printf " DOES NOT EXISTS!"
+        if az_appconfig_purge "${APPCONFIG_NAME}"; then
+            echo "Waiting for STORE to become available..."
+        fi
+        az_appconfig_create "${APPCONFIG_NAME}"
+        az_appconfig_grant_access "${APPCONFIG_NAME}" "App Configuration Data Reader"
+
+        local APPCONFIG_ENDPOINT
+        APPCONFIG_ENDPOINT=$(az appconfig show \
+            --name "${APPCONFIG_NAME}" \
+            --resource-group "${gAZ_RG}" \
+            --query endpoint -o tsv)
+        log "App Configuration ENDPOINT: '${APPCONFIG_ENDPOINT}'."
+        set_resource ".app.appconfig.endpoint.${gAZ_STAGE}" "${APPCONFIG_ENDPOINT}"
+    fi
 }
 
 # ---------------------------------------------------------------------------
 
 # Validates the Azure Storage Account naming rules.
 az_storageaccount_name_validate() {
-    local name="$1"
-    if [[ ! "$name" =~ ^[a-z0-9]{3,24}$ ]]; then
-        error "Invalid Storage Account name: ${name} - Use 3-24 lowercase letters or numbers only!"
+    local SA_NAME="$1"
+    if [[ ! "${SA_NAME}" =~ ^[a-z0-9]{3,24}$ ]]; then
+        error "Invalid Storage Account name: ${SA_NAME} - Use 3-24 lowercase letters or numbers only!"
         return 1
     fi
 }
@@ -198,11 +258,10 @@ az_storageaccount_name_validate() {
 # Format: <sanitized-app-name><random-suffix>
 # Maximum length: 24 characters.
 az_storageaccount_name_generate() {
-    local app_name="$1"
-    local suffix
-    local prefix
+    local APPNAME="$1"
 
-    # Generate an 8-character random suffix.
+    # Generate an 4-character random suffix.
+    local suffix
     suffix=""
     if command -v uuidgen >/dev/null 2>&1; then
         suffix="$(uuidgen | tr -d '-' | tr '[:upper:]' '[:lower:]' | cut -c1-4)"
@@ -213,26 +272,32 @@ az_storageaccount_name_generate() {
     fi
 
     # Convert to lowercase and remove invalid characters.
-    prefix="$(printf '%s' "$app_name" |
+    local prefix
+    prefix="$(printf '%s' "$APPNAME" |
         tr '[:upper:]' '[:lower:]' |
         tr -cd 'a-z0-9')"
 
-    # Reserve 8 characters for the suffix.
-    prefix="${prefix:0:16}"
+    # Reserve 4 characters for the suffix.
+    prefix="${prefix:0:20}"
 
     # Ensure the prefix is not empty.
     if [[ -z "$prefix" ]]; then
         prefix="st"
     fi
 
+    local SA_NAME
+    SA_NAME="${prefix}${suffix}"
+    az_storageaccount_name_validate "${SA_NAME}"
+
     printf '%s%s\n' "$prefix" "$suffix"
 }
 
 az_storageaccount_create() {
-    log "Checking the Azure Storage Account '${AZR_SA}' ..."
+    local SA_NAME="$1"
+    log "Checking the Azure Storage Account '${SA_NAME}' ..."
     if az storage account show \
     --resource-group "${gAZ_RG}" \
-    --name "${AZR_SA}" \
+    --name "${SA_NAME}" \
     >/dev/null 2>&1; then
         printf ' ALREADY EXISTS.'
     else
@@ -240,11 +305,11 @@ az_storageaccount_create() {
 
         az_resource_provider_register "Microsoft.Storage"
 
-        log "Creating the Azure Storage Account '${AZR_SA}' in location '${gAZ_REGION}' ..."
+        log "Creating the Azure Storage Account '${SA_NAME}' in location '${gAZ_LOCATION}' ..."
         az storage account create \
             --resource-group "${gAZ_RG}" \
-            --name "${AZR_SA}" \
-            --location "${gAZ_REGION}" \
+            --name "${SA_NAME}" \
+            --location "${gAZ_LOCATION}" \
             --sku "Standard_LRS" \
             --kind "StorageV2" \
             --access-tier "Hot" \
@@ -252,3 +317,5 @@ az_storageaccount_create() {
         printf ' CREATED.'
     fi
 }
+
+# EOF

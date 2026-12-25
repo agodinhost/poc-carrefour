@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# ---------------------------------------------------------------------------
+# Prerequisites: Azure CLI (https://aka.ms/azure-cli) and `az login`.
+# Requires an authenticated Azure CLI session (az login).
+# ---------------------------------------------------------------------------
 
 AZR_APP_NAME="${1:-poc-carrefour}"
 AZR_STAGE="${2:-dev}"

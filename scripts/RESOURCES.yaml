@@ -13,10 +13,20 @@ app:
   region: brazilsouth
   stage: dev
   tier: Free
-  dev:
-    sa: poccarrefoursade7f3a
-    rg: poc-carrefour-rg-dev
-    kv: poc-carrefour-kv-dev
+  sa:
+    name:
+      dev: poccarrefoursade7f3a
+  rg:
+    name:
+      dev: poc-carrefour-rg-dev
+  kv:
+    name:
+      dev: poc-carrefour-kv-dev
+  appconfig:
+    name:
+      dev: poc-carrefour-appconfig-dev
+    endpoint:
+      dev: https://poc-carrefour-appconfig-dev.azconfig.io
 # ----------------------------------------------------------------------------------------------------------------------
 # Azure App Configuration Values.
 # ----------------------------------------------------------------------------------------------------------------------
