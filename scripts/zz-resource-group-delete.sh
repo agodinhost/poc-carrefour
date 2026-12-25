@@ -6,9 +6,7 @@
 
 AZR_APP_NAME="${1:-poc-carrefour}"
 AZR_STAGE="${2:-dev}"
-
-AZR_KV="${AZR_APP_NAME}-kv-${AZR_STAGE}"
 AZR_RG="${AZR_APP_NAME}-rg-${AZR_STAGE}"
 
-    echo "Purging resource group '$RESOURCE_GROUP' ..."
-    az group delete --name "$RESOURCE_GROUP" --yes --no-wait
+echo "Purging resource group '${AZR_RG}' ..."
+az group delete --name "${AZR_RG}" --yes --no-wait

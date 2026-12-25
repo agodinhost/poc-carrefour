@@ -6,9 +6,8 @@
 
 AZR_APP_NAME="${1:-poc-carrefour}"
 AZR_STAGE="${2:-dev}"
-
-AZR_KV="${AZR_APP_NAME}-kv-${AZR_STAGE}"
 AZR_RG="${AZR_APP_NAME}-rg-${AZR_STAGE}"
+AZR_SA="${3:?Usage <app-name> <stage> <sa>}"
 
 az storage account delete \
     --name "${AZR_SA}" \

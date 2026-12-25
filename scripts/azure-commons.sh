@@ -319,4 +319,34 @@ az_storageaccount_create() {
     fi
 }
 
+# ---------------------------------------------------------------------------
+
+az_vnet_create() {
+    local VNET_NAME="$1"
+
+    ADDRESS_PREFIX="10.0.0.0/16"                       # Faixa de IP da VNet.
+    SNET_APP_NAME="snet-app"                           # Subrede das Aplicações.
+    SNET_APP_PREFIX="10.0.1.0/24"                      # Faixa de IP da Subrede App.
+
+    SNET_PE_NAME="snet-pe"                             # Subrede dos Private Endpoints.
+    SNET_PE_PREFIX="10.0.2.0/24"                       # Faixa de IP da Subrede PE.
+
+    log "Creating the Virtual Network (VNet) ..."
+    az network vnet create \
+        --resource-group "${gAZ_RG}" \
+        --name "${VNET_NAME}" \
+        --address-prefixes "${ADDRESS_PREFIX}" \
+        --subnet-name "${SNET_APP_NAME}" \
+        --subnet-prefixes "${SNET_APP_PREFIX}"
+    printf ' CREATED.'
+
+    log "Creating the Private Endpoint Subnet ..."
+    az network vnet subnet create \
+        --resource-group "${gAZ_RG}" \
+        --vnet-name "${VNET_NAME}" \
+        --name "${SNET_PE_NAME}" \
+        --address-prefixes "${SNET_PE_PREFIX}"
+    printf ' CREATED.'
+}
+
 # EOF
