@@ -146,6 +146,7 @@ az_keyvault_create() {
 
 az_appconfig_purge() {
     local APPCONFIG_NAME="$1"
+    log "Checking App Configuration STORE soft delete '${APPCONFIG_NAME}' ..."
     local deleted_location
     deleted_location="$(az appconfig list-deleted \
         --query "[?name=='${APPCONFIG_NAME}'].location | [0]" \
@@ -170,7 +171,7 @@ az_appconfig_purge() {
 az_appconfig_create() {
     local APPCONFIG_NAME="$1"
     local max_retries=15
-    local retry_delay=30
+    local retry_delay=90
     for ((i=1; i<=max_retries; i++)); do
         log "Creating the App Configuration STORE '${APPCONFIG_NAME}' in '${gAZ_LOCATION}' (attempt ${i}/${max_retries}) ..."
         if az appconfig create \
