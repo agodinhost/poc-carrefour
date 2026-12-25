@@ -55,7 +55,7 @@ The tests use a fake `az` command, so they do not touch Azure.
 ## Add a new script
 
 1. Create the file in this folder with the name `NN-name.sh` and a `#!/bin/bash` line.
-2. Copy `azure-commons.sh` at the start when the script uses Azure, and call
+2. Copy `commons-azure.sh` at the start when the script uses Azure, and call
    `az_preconditions` and `rg_create`.
 3. Quote every variable: write `"${VAR}"`, not `${VAR}`.
 4. Use `"${1:-${AZURE_ENVIRONMENT:-dev}}"` for the environment argument.
@@ -71,12 +71,12 @@ The tests use a fake `az` command, so they do not touch Azure.
 - Keep comments short and in simple language.
 - Do not put secrets in the scripts. Read them from environment variables or Azure Key Vault.
 - Use LF line endings. CRLF makes the script fail on Linux and in GitHub Actions.
-- Keep helper functions in `azure-commons.sh`. The tests cover this file.
+- Keep helper functions in `commons-azure.sh`. The tests cover this file.
 
 ## Files
 
 - `*.sh`: provisioning scripts. The number is the run order.
-- `azure-commons.sh`: shared functions (`error`, `warn`, `log`, `az_preconditions`, `rg_create`, ...).
+- `commons-azure.sh`: shared functions (`error`, `warn`, `log`, `az_preconditions`, `rg_create`, ...).
 - `.shellcheckrc`: ShellCheck configuration for this folder.
-- `tests/azure-commons.test.sh`: plain Bash tests for `azure-commons.sh`.
+- `tests/azure-commons.test.sh`: plain Bash tests for `commons-azure.sh`.
 - `*.TODO` and `*.out`: notes and sample output. They are not scripts.

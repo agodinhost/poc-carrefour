@@ -3,7 +3,7 @@
 # Prerequisites: Azure CLI (https://aka.ms/azure-cli) and `az login`.
 # Requires an authenticated Azure CLI session (az login).
 # ---------------------------------------------------------------------------
-source "$(dirname "$0")/azure-commons.sh"
+source "$(dirname "$0")/commons-azure.sh"
 
 az_preconditions
 az_preconditions_func

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for scripts/azure-commons.sh.
+# Tests for scripts/commons-azure.sh.
 # Run from the project root:  bash scripts/tests/azure-commons.test.sh
 # Uses only Bash. It does not call Azure: a fake 'az' command replaces the real one.
 
@@ -39,20 +39,20 @@ assert_contains() {
 }
 
 # 1. Default values.
-out="$(bash -c 'source ./azure-commons.sh; printf "%s|%s|%s" "${ENVIRONMENT}" "${LOCATION}" "${RESOURCE_GROUP}"')"
+out="$(bash -c 'source ./commons-azure.sh; printf "%s|%s|%s" "${ENVIRONMENT}" "${LOCATION}" "${RESOURCE_GROUP}"')"
 assert_eq 'default environment, location and resource group' \
     'dev|brazilsouth|poc-carrefour-rg-dev' "${out}"
 
 # 2. Environment from the first argument.
-out="$(bash -c 'source ./azure-commons.sh hml; printf "%s|%s" "${ENVIRONMENT}" "${RESOURCE_GROUP}"')"
+out="$(bash -c 'source ./commons-azure.sh hml; printf "%s|%s" "${ENVIRONMENT}" "${RESOURCE_GROUP}"')"
 assert_eq 'environment from argument' 'hml|poc-carrefour-rg-hml' "${out}"
 
 # 3. Environment from AZURE_ENVIRONMENT.
-out="$(AZURE_ENVIRONMENT=prd bash -c 'source ./azure-commons.sh; printf "%s" "${ENVIRONMENT}"')"
+out="$(AZURE_ENVIRONMENT=prd bash -c 'source ./commons-azure.sh; printf "%s" "${ENVIRONMENT}"')"
 assert_eq 'environment from AZURE_ENVIRONMENT' 'prd' "${out}"
 
 # 4. Invalid environment stops the script.
-out="$(bash -c 'source ./azure-commons.sh qa' 2>&1)"
+out="$(bash -c 'source ./commons-azure.sh qa' 2>&1)"
 status=$?
 assert_eq 'invalid environment exits with code 1' '1' "${status}"
 assert_contains 'invalid environment prints an error' "invalid environment 'qa'" "${out}"
@@ -61,7 +61,7 @@ assert_contains 'invalid environment prints an error' "invalid environment 'qa'"
 empty_bin="$(mktemp -d)"
 trap 'rm -rf "${empty_bin}"' EXIT
 bash_bin="$(command -v bash)"
-out="$(PATH="${empty_bin}" "${bash_bin}" -c 'source ./azure-commons.sh; az_preconditions' 2>&1)"
+out="$(PATH="${empty_bin}" "${bash_bin}" -c 'source ./commons-azure.sh; az_preconditions' 2>&1)"
 status=$?
 assert_eq 'missing Azure CLI exits with code 1' '1' "${status}"
 assert_contains 'missing Azure CLI prints an error' 'Azure CLI is not installed' "${out}"
@@ -72,7 +72,7 @@ trap 'rm -rf "${empty_bin}" "${fake_bin}"' EXIT
 printf '#!/bin/sh\nexit 0\n' > "${fake_bin}/az"
 chmod +x "${fake_bin}/az"
 
-out="$(PATH="${fake_bin}:${PATH}" bash -c 'source ./azure-commons.sh; az_preconditions' 2>&1)"
+out="$(PATH="${fake_bin}:${PATH}" bash -c 'source ./commons-azure.sh; az_preconditions' 2>&1)"
 status=$?
 assert_eq 'present Azure CLI exits with code 0' '0' "${status}"
 assert_contains 'az_preconditions prints the environment' "ENVIRONMENT: 'dev'" "${out}"
