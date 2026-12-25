@@ -8,11 +8,11 @@ set -euo pipefail
 export MSYS_NO_PATHCONV=1
 
 # Resolve paths relative to this script.
-COMMONS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-RESOURCES_FILE="${COMMONS_DIR}/RESOURCES.yaml"
+gCOMMONS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+gRESOURCES_FILE="${gCOMMONS_DIR}/RESOURCES.yaml"
 # Convert Git Bash paths to Windows paths when necessary.
 if command -v cygpath >/dev/null 2>&1; then
-    RESOURCES_FILE="$(cygpath -w "${RESOURCES_FILE}")"
+    gRESOURCES_FILE="$(cygpath -w "${gRESOURCES_FILE}")"
 fi
 
 error() { printf '\n### ERROR - %s' "$*" >&2; exit 1; }
@@ -23,8 +23,8 @@ log() { printf '\n--> %s' "$*"; }
 
 ## Creates the resource file if it does not exist.
 #init_resources() {
-#    if [[ ! -f "${RESOURCES_FILE}" ]]; then
-#        printf '{}\n' > "${RESOURCES_FILE}"
+#    if [[ ! -f "${gRESOURCES_FILE}" ]]; then
+#        printf '{}\n' > "${gRESOURCES_FILE}"
 #    fi
 #}
 #init_resources
@@ -32,7 +32,7 @@ log() { printf '\n--> %s' "$*"; }
 # Reads a YAML property.
 get_resource() {
     local path="$1"
-    yq -r "${path} // \"\"" "${RESOURCES_FILE}"
+    yq -r "${path} // \"\"" "${gRESOURCES_FILE}"
 }
 
 # Ensures a required property is available.
@@ -54,7 +54,7 @@ set_resource() {
 
     VALUE="$value" yq -i \
         "${path} = strenv(VALUE)" \
-        "${RESOURCES_FILE}"
+        "${gRESOURCES_FILE}"
 }
 
 # Sets a YAML property only when it has no existing value.

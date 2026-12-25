@@ -8,16 +8,16 @@ source "$(dirname "$0")/azure-commons.sh"
 az_preconditions
 resources_load_rg
 
-# resource name = AZR_APP_NAME + resource-type + AZR_STAGE
-AZR_APPCONFIG="${AZR_APPCONFIG:-${AZR_APP_NAME}-appconfig-${AZR_STAGE}}"
-set_resource_once ".app.${AZR_STAGE}.appconfig" "${AZR_APPCONFIG}"
+# resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
+AZR_APPCONFIG="${gAZ_APP_NAME}-appconfig-${gAZ_STAGE}"
+set_resource_once ".app.${gAZ_STAGE}.appconfig" "${AZR_APPCONFIG}"
 
 # ---------------------------------------------------------------------------
 # TODO: função az_appconfig_create
 # ---------------------------------------------------------------------------
 
 log "Checking App Configuration store: '${AZR_APPCONFIG}' ..."
-if az appconfig show --name "${AZR_APPCONFIG}" --resource-group "${RESOURCE_GROUP}" >/dev/null 2>&1; then
+if az appconfig show --name "${AZR_APPCONFIG}" --resource-group "${gAZ_RG}" >/dev/null 2>&1; then
     printf " ALREADY EXISTS."
     exit 0
 else
@@ -29,8 +29,8 @@ else
 fi
 
 ENDPOINT=$(az appconfig show \
-    --name "${AZR_APPCONFIG}" \
-    --resource-group "${RESOURCE_GROUP}" \
+    --name "${gAZ_APP_NAME}" \
+    --resource-group "${gAZ_RG}" \
     --query endpoint -o tsv)
 echo "App Configuration endpoint: $ENDPOINT"
 #TODO: write endpoint

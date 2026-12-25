@@ -9,17 +9,17 @@ set -euo pipefail
 export MSYS_NO_PATHCONV=1
 
 resources_load_app() {
-    AZR_APP_NAME="$(get_resource_required '.app.name')"
-    AZR_REGION="$(get_resource_required '.app.region')"
-    AZR_STAGE="$(get_resource_required '.app.stage')"
-    AZR_TIER="$(get_resource_required '.app.tier')"
-    log "${AZR_APP_NAME} / ${AZR_REGION} / ${AZR_STAGE} / ${AZR_TIER}."
+    gAZ_APP_NAME="$(get_resource_required '.app.name')"
+    gAZ_REGION="$(get_resource_required '.app.region')"
+    gAZ_STAGE="$(get_resource_required '.app.stage')"
+    gAZ_TIER="$(get_resource_required '.app.tier')"
+    log "${gAZ_APP_NAME} / ${gAZ_REGION} / ${gAZ_STAGE} / ${gAZ_TIER}."
 }
 
 resources_load_rg() {
     resources_load_app
-    AZR_RG="$(get_resource_required ".app.${AZR_STAGE}.rg")"
-    log "Resource Group: ${AZR_RG}."
+    gAZ_RG="$(get_resource_required ".app.${gAZ_STAGE}.rg")"
+    log "Resource Group: ${gAZ_RG}."
 }
 
 az_preconditions() {
@@ -61,17 +61,17 @@ az_preconditions_func() {
 }
 
 az_rg_create() {
-    log "Checking Resource Group: '${AZR_RG}' ..."
-    if az group show --name "${AZR_RG}" >/dev/null 2>&1; then
+    log "Checking Resource Group: '${gAZ_RG}' ..."
+    if az group show --name "${gAZ_RG}" >/dev/null 2>&1; then
         printf ' ALREADY EXISTS.'
     else
         printf ' DOES NOT EXISTS!'
-        log "Creating Resource Group '${AZR_RG}' in '${AZR_REGION}' ..."
+        log "Creating Resource Group '${gAZ_RG}' in '${gAZ_REGION}' ..."
         if ! az group create \
-            --name "${AZR_RG}" \
-            --location "${AZR_REGION}" \
+            --name "${gAZ_RG}" \
+            --location "${gAZ_REGION}" \
             --output none; then
-            error "Failed to create Resource Group '${AZR_RG}' in '${AZR_REGION}'."
+            error "Failed to create Resource Group '${gAZ_RG}' in '${gAZ_REGION}'."
         fi
         printf ' CREATED.'
     fi
@@ -123,15 +123,15 @@ az_keyvault_create() {
         printf ' ALREADY EXISTS.'
     else
         printf ' DOES NOT EXISTS!'
-        log "Creating Key Vault '${AZR_KV}' in '${AZR_REGION}' ..."
+        log "Creating Key Vault '${AZR_KV}' in '${gAZ_REGION}' ..."
         if ! az keyvault create \
         --name "${AZR_KV}" \
-        --resource-group "${AZR_RG}" \
-        --location "${AZR_REGION}" \
+        --resource-group "${gAZ_RG}" \
+        --location "${gAZ_REGION}" \
         --sku standard \
         --enable-rbac-authorization true \
         --output none; then
-            error "Failed to create Key Vault '${AZR_RG}' in '${AZR_REGION}'."
+            error "Failed to create Key Vault '${gAZ_RG}' in '${gAZ_REGION}'."
         fi
         printf ' CREATED.'
     fi
@@ -165,11 +165,11 @@ az_appconfig_create() {
     local max_retries=12
     local retry_delay=10
     for ((i=1; i<=max_retries; i++)); do
-        log "Creating the App Configuration store '${STORE}' in '${AZR_REGION}' (attempt ${i}/${max_retries}) ..."
+        log "Creating the App Configuration store '${STORE}' in '${gAZ_REGION}' (attempt ${i}/${max_retries}) ..."
         if az appconfig create \
             --name "${STORE}" \
-            --resource-group "${AZR_RG}" \
-            --location "${AZR_REGION}" \
+            --resource-group "${gAZ_RG}" \
+            --location "${gAZ_REGION}" \
 			      --sku "${PRICE_TIER}" \
             --output none; then
             printf ' CREATED.'
@@ -180,7 +180,7 @@ az_appconfig_create() {
             sleep "${retry_delay}"
         fi
     done
-    error "Failed to create App Configuration store '${STORE}' in '${AZR_REGION}'." >&2
+    error "Failed to create App Configuration store '${STORE}' in '${gAZ_REGION}'." >&2
 }
 
 # ---------------------------------------------------------------------------
@@ -231,7 +231,7 @@ az_storageaccount_name_generate() {
 az_storageaccount_create() {
     log "Checking the Azure Storage Account '${AZR_SA}' ..."
     if az storage account show \
-    --resource-group "${AZR_RG}" \
+    --resource-group "${gAZ_RG}" \
     --name "${AZR_SA}" \
     >/dev/null 2>&1; then
         printf ' ALREADY EXISTS.'
@@ -240,11 +240,11 @@ az_storageaccount_create() {
 
         az_resource_provider_register "Microsoft.Storage"
 
-        log "Creating the Azure Storage Account '${AZR_SA}' in location '${AZR_REGION}' ..."
+        log "Creating the Azure Storage Account '${AZR_SA}' in location '${gAZ_REGION}' ..."
         az storage account create \
-            --resource-group "${AZR_RG}" \
+            --resource-group "${gAZ_RG}" \
             --name "${AZR_SA}" \
-            --location "${AZR_REGION}" \
+            --location "${gAZ_REGION}" \
             --sku "Standard_LRS" \
             --kind "StorageV2" \
             --access-tier "Hot" \

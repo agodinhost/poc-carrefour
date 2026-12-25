@@ -14,8 +14,8 @@ app:
   stage: dev
   tier: Free
   dev:
-    rg: poc-carrefour-rg-dev
     sa: poccarrefoursade7f3a
+    rg: poc-carrefour-rg-dev
     kv: poc-carrefour-kv-dev
 # ----------------------------------------------------------------------------------------------------------------------
 # Azure App Configuration Values.
