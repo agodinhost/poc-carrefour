@@ -43,7 +43,7 @@ az_appconfig_create() {
             return 0
         fi
         if [[ ${i} -lt ${max_retries} ]]; then
-            echo "STORE not available yet, waiting ${retry_delay}s ..."
+            echo " STORE not available yet, waiting ${retry_delay}s ..."
             sleep "${retry_delay}"
         fi
     done

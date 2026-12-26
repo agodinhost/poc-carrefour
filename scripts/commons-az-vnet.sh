@@ -23,12 +23,14 @@ az_vnet_create() {
         SNET_APP_PREFIX="$(get_parameter_opt "vnet.snetAppPrefix")"
 
         log "Creating the Virtual Network (VNet) ..."
+        printf "\n"
         az network vnet create \
             --resource-group "${gAZ_RG}" \
             --name "${VNET_NAME}" \
             --address-prefixes "${VNET_PREFIX}" \
             --subnet-name "${SNET_APP_NAME}" \
-            --subnet-prefixes "${SNET_APP_PREFIX}"
+            --subnet-prefixes "${SNET_APP_PREFIX}" \
+            --output none
         printf ' CREATED.'
 
         local SNET_PE_NAME SNET_PE_PREFIX
@@ -36,11 +38,13 @@ az_vnet_create() {
         SNET_PE_PREFIX="$(get_parameter_opt "vnet.snetPePrefix")"
 
         log "Creating the Private Endpoint Subnet ..."
+        printf "\n"
         az network vnet subnet create \
             --resource-group "${gAZ_RG}" \
             --vnet-name "${VNET_NAME}" \
             --name "${SNET_PE_NAME}" \
-            --address-prefixes "${SNET_PE_PREFIX}"
+            --address-prefixes "${SNET_PE_PREFIX}" \
+            --output none
         printf ' CREATED.'
 
         set_resource ".app.${gAZ_STAGE}.vnet.name" "${VNET_NAME}"
