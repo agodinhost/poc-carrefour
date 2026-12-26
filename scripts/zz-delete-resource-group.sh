@@ -16,8 +16,10 @@ if az group show \
     printf " ALREADY EXISTS."
 
     log "Deleting Resource Group: '${AZR_RG}' ..."
+    printf "\n"
     az group delete \
         --name "${AZR_RG}" \
+        --output none \
         --yes
         #--no-wait
     printf " DELETED."

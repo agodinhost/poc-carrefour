@@ -10,11 +10,11 @@ app:
   dev:
     rg:
       name: poc-carrefour-rg-dev
-    sa:
-      name: poccarrefoursade7f3a
+    sa: {}
     appconfig:
-      name: poc-carrefour-appconfig-dev
       endpoint: https://poc-carrefour-appconfig-dev.azconfig.io
     keyvault:
       name: poc-carrefour-kv-dev
-    vnet: {}
+    servicebus:
+      topic: topic-api-lancamentos
+      subscription: subscription-worker-api-lancamentos

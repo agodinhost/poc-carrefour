@@ -17,16 +17,20 @@ if az keyvault show \
     printf " ALREADY EXISTS."
 
     log "Deleting Key Vault: '${AZR_KEYVAULT}' ..."
+    printf "\n"
     az keyvault delete \
         --name "${AZR_KEYVAULT}" \
         --resource-group "${gAZ_RG}" \
+        --output none \
         --yes
     printf " DELETED."
 
     log "Purging Key Vault: '${AZR_KEYVAULT}' ..."
+    printf "\n"
     az keyvault purge \
         --name "${AZR_KEYVAULT}" \
-        --location "${gAZ_LOCATION}"
+        --location "${gAZ_LOCATION}" \
+        --output none
     printf " PURGED."
 
     del_resource ".app.${gAZ_STAGE}.keyvault.name"

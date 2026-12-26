@@ -17,9 +17,11 @@ if az network vnet show \
     printf " ALREADY EXISTS."
 
     log "Deleting Virtual Network: '${AZR_VNET}' ..."
+    printf "\n"
     az network vnet delete \
         --resource-group "${gAZ_RG}" \
-        --name "${AZR_VNET}"
+        --name "${AZR_VNET}" \
+        --output none
     printf " DELETED."
 
     del_resource ".app.${gAZ_STAGE}.vnet.name"

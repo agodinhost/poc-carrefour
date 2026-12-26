@@ -74,7 +74,7 @@ az_preconditions_func() {
 # >   az_resource_provider_register "${provider}" || exit 1
 # > done
 az_resource_provider_register() {
-    local NAMESPACE="$1"
+    local NAMESPACE="${1}"
     local state
 
     log "Checking Azure Resource Provider: '${NAMESPACE}' ..."
@@ -100,7 +100,7 @@ az_resource_provider_register() {
 # ---------------------------------------------------------------------------
 
 az_resourcegroup_create() {
-    local RG_NAME="$1"
+    local RG_NAME="${1}"
     log "Checking Resource Group: '${RG_NAME}' ..."
     if az group show --name "${RG_NAME}" >/dev/null 2>&1; then
         printf ' ALREADY EXISTS.'
@@ -122,7 +122,7 @@ az_resourcegroup_create() {
 # sku = standard OU premium, não tem free tier.
 # pago conforme o uso.
 az_keyvault_create() {
-    local KV_NAME="$1"
+    local KV_NAME="${1}"
     log "Checking Key Vault: '${KV_NAME}' ..."
     if az keyvault show --name "${KV_NAME}" >/dev/null 2>&1; then
         printf ' ALREADY EXISTS.'
@@ -146,7 +146,7 @@ az_keyvault_create() {
 # ---------------------------------------------------------------------------
 
 az_appconfig_purge() {
-    local APPCONFIG_NAME="$1"
+    local APPCONFIG_NAME="${1}"
     log "Checking App Configuration STORE soft delete '${APPCONFIG_NAME}' ..."
     local deleted_location
     deleted_location="$(az appconfig list-deleted \
@@ -170,7 +170,7 @@ az_appconfig_purge() {
 # cheapest tier that fits normal use; switch to 'free' for a throwaway store.
 # standard = pago mais ou menos por dias - no standard 2 semanas de uso batem +- R$ 100,00.
 az_appconfig_create() {
-    local APPCONFIG_NAME="$1"
+    local APPCONFIG_NAME="${1}"
     local max_retries=15
     local retry_delay=90
     for ((i=1; i<=max_retries; i++)); do
@@ -194,8 +194,8 @@ az_appconfig_create() {
 
 # Data-plane access for the current user (passwordless authentication)
 az_appconfig_grant_access() {
-    local APPCONFIG_NAME="$1"
-    local APPCONFIG_ROLE="$2"
+    local APPCONFIG_NAME="${1}"
+    local APPCONFIG_ROLE="${2}"
 
     local APPCONFIG_ID
     APPCONFIG_ID=$(az appconfig show \
@@ -222,7 +222,7 @@ az_appconfig_grant_access() {
 }
 
 az_appconfig_purge_and_create() {
-    local APPCONFIG_NAME="$1"
+    local APPCONFIG_NAME="${1}"
     log "Checking the App Configuration STORE: '${APPCONFIG_NAME}' ..."
     if az appconfig show --name "${APPCONFIG_NAME}" --resource-group "${gAZ_RG}" >/dev/null 2>&1; then
         printf " ALREADY EXISTS."
@@ -250,7 +250,7 @@ az_appconfig_purge_and_create() {
 
 # Validates the Azure Storage Account naming rules.
 az_storageaccount_name_validate() {
-    local SA_NAME="$1"
+    local SA_NAME="${1}"
     if [[ ! "${SA_NAME}" =~ ^[a-z0-9]{3,24}$ ]]; then
         error "Invalid Storage Account name: ${SA_NAME} - Use 3-24 lowercase letters or numbers only"
         return 1
@@ -261,7 +261,7 @@ az_storageaccount_name_validate() {
 # Format: <sanitized-app-name><random-suffix>
 # Maximum length: 24 characters.
 az_storageaccount_name_generate() {
-    local APPNAME="$1"
+    local APPNAME="${1}"
 
     # Generate an 4-character random suffix.
     local suffix
@@ -296,7 +296,7 @@ az_storageaccount_name_generate() {
 }
 
 az_storageaccount_create() {
-    local SA_NAME="$1"
+    local SA_NAME="${1}"
     log "Checking the Azure Storage Account '${SA_NAME}' ..."
     if az storage account show \
     --resource-group "${gAZ_RG}" \
@@ -322,7 +322,7 @@ az_storageaccount_create() {
 # ---------------------------------------------------------------------------
 
 az_vnet_create() {
-    local VNET_NAME="$1"
+    local VNET_NAME="${1}"
 
     log "Checking the Virtual Network '${VNET_NAME}' ..."
     if az network vnet show \
@@ -366,7 +366,7 @@ az_vnet_create() {
 }
 
 az_servicebus_create() {
-    local SBUS_NAME="$1"
+    local SBUS_NAME="${1}"
 
     log "Checking the Azure Service Bus '${SBUS_NAME}' ..."
     if az servicebus namespace show \

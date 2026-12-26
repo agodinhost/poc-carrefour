@@ -17,9 +17,11 @@ if az storage account show \
     printf " ALREADY EXISTS."
 
     log "Deleting Storage Account: '${AZR_SA}' ..."
+    printf "\n"
     az storage account delete \
         --name "${AZR_SA}" \
         --resource-group "${gAZ_RG}" \
+        --output none \
         --yes
     printf " DELETED."
 

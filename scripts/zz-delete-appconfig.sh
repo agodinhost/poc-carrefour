@@ -17,10 +17,12 @@ if az appconfig show \
     printf " ALREADY EXISTS."
 
     log "Deleting App Configuration STORE: '${AZR_APPCONFIG}' ..."
+    printf "\n"
     az appconfig delete \
-      --name "${AZR_APPCONFIG}" \
-      --resource-group "${gAZ_RG}" \
-      --yes
+        --name "${AZR_APPCONFIG}" \
+        --resource-group "${gAZ_RG}" \
+        --output none \
+        --yes
     printf " DELETED."
 
     if az_appconfig_purge "${AZR_APPCONFIG}"; then

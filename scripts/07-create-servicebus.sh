@@ -17,6 +17,5 @@ fi
 AZR_SBUS="${gAZ_APP_NAME}-servicebus-${gAZ_STAGE}"
 log "Service Bus: ${AZR_SBUS}"
 az_servicebus_create "${AZR_SBUS}"
-set_resource_once ".app.${gAZ_STAGE}.servicebus.name" "${AZR_VNET}"
 
 log 'DONE.'
