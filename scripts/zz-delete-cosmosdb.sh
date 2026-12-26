@@ -3,7 +3,7 @@
 # Prerequisites: Azure CLI (https://aka.ms/azure-cli) and `az login`.
 # Requires an authenticated Azure CLI session (az login).
 # ---------------------------------------------------------------------------
-source "$(dirname "$0")/commons-az-cosmosdb.sh"
+source "$(dirname "${0}")/commons-az-cosmosdb.sh"
 
 az_preconditions
 resources_load_rg

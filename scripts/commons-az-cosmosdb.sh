@@ -1,6 +1,6 @@
 #--- #!/usr/bin/env bash
 # Azure Cosmos DB functions.
-source "$(dirname "$0")/commons-az.sh"
+source "$(dirname "${0}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 
 az_cosmosdb_container_create() {
@@ -12,13 +12,13 @@ az_cosmosdb_container_create() {
 
     local COSMOSDB_CONTAINER partitionKey ttl indexingPolicy lease
 
-    COSMOSDB_CONTAINER="$(jq -r '.name' <<< "$json")"
-    capacityMode="$(jq -r '.capacityMode' <<< "$json")" # propriedade do banco, não do container!
-    partitionKey="$(jq -r '.partitionKeyPath' <<< "$json")"
-    ttl="$(jq -r '.ttl' <<< "$json")"
-    indexingMode="$(jq -r '.indexingMode' <<< "$json")"
-    indexingPolicy="$(jq -r '.indexingPolicy' <<< "$json")"
-    lease="$(jq -r '.lease' <<< "$json")"
+    COSMOSDB_CONTAINER="$(jq -r '.name' <<< "${json}")"
+    capacityMode="$(jq -r '.capacityMode' <<< "${json}")" # propriedade do banco, não do container!
+    partitionKey="$(jq -r '.partitionKeyPath' <<< "${json}")"
+    ttl="$(jq -r '.ttl' <<< "${json}")"
+    indexingMode="$(jq -r '.indexingMode' <<< "${json}")"
+    indexingPolicy="$(jq -r '.indexingPolicy' <<< "${json}")"
+    lease="$(jq -r '.lease' <<< "${json}")"
 
     local args=(
         --name "${COSMOSDB_CONTAINER}"

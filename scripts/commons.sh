@@ -17,11 +17,11 @@ if command -v cygpath >/dev/null 2>&1; then
     gRESOURCES_FILE="$(cygpath -w "${gRESOURCES_FILE}")"
 fi
 
-error() { printf '\n### ERROR - %s!' "$*" >&2; exit 1; }
+error() { printf '\n### ERROR - %s!' "${*}" >&2; exit 1; }
 
-warn() { printf '\n==> WARNING - %s' "$*" >&2; }
+warn() { printf '\n==> WARNING - %s' "${*}" >&2; }
 
-log() { printf '\n--> %s' "$*"; }
+log() { printf '\n--> %s' "${*}"; }
 
 ## Creates the resource file if it does not exist.
 #init_resources() {
@@ -54,7 +54,7 @@ set_resource() {
     local path="${1}"
     local value="${2}"
 
-    VALUE="$value" yq -i \
+    VALUE="${value}" yq -i \
         "${path} = strenv(VALUE)" \
         "${gRESOURCES_FILE}"
 }
@@ -122,8 +122,8 @@ get_parameter_opt() {
 # Iterates over YAML collection entries and invokes a callback.
 #
 # Parameters:
-#   $1 - YAML property path.
-#   $2 - Callback function name.
+#   ${1} - YAML property path.
+#   ${2} - Callback function name.
 #
 # The callback receives the entry key and its YAML path.
 foreach_parameter() {
@@ -131,7 +131,7 @@ foreach_parameter() {
     local callback="${2:?Callback function is required!}"
     shift 2
 
-    if ! declare -F "$callback" >/dev/null; then
+    if ! declare -F "${callback}" >/dev/null; then
         error "Callback function not found: ${callback}"
     fi
 
@@ -142,17 +142,17 @@ foreach_parameter() {
         "${gPARAMETERS_FILE}")" || return 1
 
     while IFS= read -r key; do
-        [[ -z "$key" ]] && continue
+        [[ -z "${key}" ]] && continue
 
         # Read the complete resource configuration.
-        item="$(KEY="$key" yq -o=json -I=0 \
+        item="$(KEY="${key}" yq -o=json -I=0 \
             "${path}[strenv(KEY)]" \
             "${gPARAMETERS_FILE}")" || return 1
 
         # Invoke the callback once per resource.
-        "$callback" "$key" "$item" "$@" || return 1
+        "${callback}" "${key}" "${item}" "${@}" || return 1
 
-    done <<< "$entries"
+    done <<< "${entries}"
 }
 
 # Creates or updates a property in an .env file.
@@ -168,9 +168,9 @@ update_env() {
     local tmp
 
     tmp=$(mktemp) || return 1
-    touch "$file" || return 1
+    touch "${file}" || return 1
 
-    awk -v key="$key" -v value="$value" '
+    awk -v key="${key}" -v value="${value}" '
         BEGIN { found = 0 }
         index($0, key "=") == 1 {
             if (!found) {
@@ -183,7 +183,7 @@ update_env() {
         END {
             if (!found) print key "=" value
         }
-    ' "$file" > "$tmp" && mv "$tmp" "$file"
+    ' "${file}" > "${tmp}" && mv "${tmp}" "${file}"
 }
 
 # Creates or updates a YAML property using yq.
@@ -197,7 +197,7 @@ update_env() {
 # > update_yaml \
 # >   "./AZR-RESOURCES.yaml" \
 # >   ".config.cosmosdb.database" \
-# >   "$COSMOSDB_DATABASE"
+# >   "${COSMOSDB_DATABASE}"
 update_yaml() {
     local file="${1}"
     local path="${2}"
@@ -223,10 +223,10 @@ update_json() {
     tmp=$(mktemp) || return 1
 
     jq \
-        --arg value "$value" \
-        --argjson path "$path" \
+        --arg value "${value}" \
+        --argjson path "${path}" \
         'setpath($path; $value)' \
-        "$file" > "$tmp" && mv "$tmp" "$file"
+        "${file}" > "${tmp}" && mv "${tmp}" "${file}"
 }
 
 # EOF

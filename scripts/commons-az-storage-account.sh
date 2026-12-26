@@ -1,6 +1,6 @@
 #--- #!/usr/bin/env bash
 # Azure Storage Account functions.
-source "$(dirname "$0")/commons-az.sh"
+source "$(dirname "${0}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 
 # Validates the Azure Storage Account naming rules.
@@ -31,7 +31,7 @@ az_storageaccount_name_generate() {
 
     # Convert to lowercase and remove invalid characters.
     local prefix
-    prefix="$(printf '%s' "$APPNAME" |
+    prefix="$(printf '%s' "${APPNAME}" |
         tr '[:upper:]' '[:lower:]' |
         tr -cd 'a-z0-9')"
 
@@ -39,7 +39,7 @@ az_storageaccount_name_generate() {
     prefix="${prefix:0:20}"
 
     # Ensure the prefix is not empty.
-    if [[ -z "$prefix" ]]; then
+    if [[ -z "${prefix}" ]]; then
         prefix="st"
     fi
 
@@ -47,7 +47,7 @@ az_storageaccount_name_generate() {
     SA_NAME="${prefix}${suffix}"
     az_storageaccount_name_validate "${SA_NAME}"
 
-    printf '%s%s\n' "$prefix" "$suffix"
+    printf '%s%s\n' "${prefix}" "${suffix}"
 }
 
 az_storageaccount_create() {

@@ -1,5 +1,5 @@
 #--- #!/usr/bin/env bash
-source "$(dirname "$0")/commons.sh"
+source "$(dirname "${0}")/commons.sh"
 
 # Shared Azure functions. Per-resource files import this file.
 

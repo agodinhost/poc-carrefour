@@ -1,6 +1,6 @@
 #--- #!/usr/bin/env bash
 # Azure Resource Group functions.
-source "$(dirname "$0")/commons-az.sh"
+source "$(dirname "${0}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 
 az_resourcegroup_create() {

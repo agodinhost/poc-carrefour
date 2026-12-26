@@ -1,6 +1,6 @@
 #--- #!/usr/bin/env bash
 # Azure Key Vault functions.
-source "$(dirname "$0")/commons-az.sh"
+source "$(dirname "${0}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 
 # sku = standard OU premium, não tem free tier.

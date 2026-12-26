@@ -1,6 +1,6 @@
 #--- #!/usr/bin/env bash
 # Azure Virtual Network functions.
-source "$(dirname "$0")/commons-az.sh"
+source "$(dirname "${0}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 
 az_vnet_create() {

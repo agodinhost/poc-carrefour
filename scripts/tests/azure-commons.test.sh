@@ -5,24 +5,24 @@
 
 set -uo pipefail
 
-cd "$(dirname "$0")/.." || exit 1
+cd "$(dirname "${0}")/.." || exit 1
 
 pass=0
 fail=0
 
 ok() {
     pass=$((pass + 1))
-    printf 'ok   - %s\n' "$1"
+    printf 'ok   - %s\n' "${1}"
 }
 
 fail() {
     fail=$((fail + 1))
-    printf 'FAIL - %s\n' "$1"
-    printf '       %s\n' "$2"
+    printf 'FAIL - %s\n' "${1}"
+    printf '       %s\n' "${2}"
 }
 
 assert_eq() {
-    local name="$1" expected="$2" actual="$3"
+    local name="${1}" expected="${2}" actual="${3}"
     if [ "${expected}" = "${actual}" ]; then
         ok "${name}"
     else
@@ -31,7 +31,7 @@ assert_eq() {
 }
 
 assert_contains() {
-    local name="$1" needle="$2" haystack="$3"
+    local name="${1}" needle="${2}" haystack="${3}"
     case "${haystack}" in
         *"${needle}"*) ok "${name}" ;;
         *) fail "${name}" "expected to contain '${needle}', got '${haystack}'" ;;
