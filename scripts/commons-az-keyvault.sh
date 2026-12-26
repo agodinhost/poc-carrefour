@@ -27,4 +27,36 @@ az_keyvault_create() {
     fi
 }
 
+az_keyvault_delete() {
+    local KV_NAME="${1}"
+    log "Checking Key Vault: '${KV_NAME}' ..."
+    if az keyvault show \
+        --name "${KV_NAME}" \
+        --resource-group "${gAZ_RG}" \
+        >/dev/null 2>&1; then
+        printf " ALREADY EXISTS."
+
+        log "Deleting Key Vault: '${KV_NAME}' ..."
+        printf "\n"
+        az keyvault delete \
+            --name "${KV_NAME}" \
+            --resource-group "${gAZ_RG}" \
+            --output none \
+            --yes
+        printf " DELETED."
+
+        log "Purging Key Vault: '${KV_NAME}' ..."
+        printf "\n"
+        az keyvault purge \
+            --name "${KV_NAME}" \
+            --location "${gAZ_LOCATION}" \
+            --output none
+        printf " PURGED."
+
+        del_resource ".app.${gAZ_STAGE}.keyvault"
+    else
+        printf " DOES NOT EXISTS!"
+    fi
+}
+
 # EOF

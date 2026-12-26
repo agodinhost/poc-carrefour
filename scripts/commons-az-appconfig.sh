@@ -104,4 +104,32 @@ az_appconfig_purge_and_create() {
     fi
 }
 
+az_appconfig_delete() {
+    local APPCONFIG_NAME="${1}"
+    log "Checking App Configuration STORE: '${APPCONFIG_NAME}' ..."
+    if az appconfig show \
+        --name "${APPCONFIG_NAME}" \
+        --resource-group "${gAZ_RG}" \
+        >/dev/null 2>&1; then
+        printf " ALREADY EXISTS."
+
+        log "Deleting App Configuration STORE: '${APPCONFIG_NAME}' ..."
+        printf "\n"
+        az appconfig delete \
+            --name "${APPCONFIG_NAME}" \
+            --resource-group "${gAZ_RG}" \
+            --output none \
+            --yes
+        printf " DELETED."
+
+        if az_appconfig_purge "${APPCONFIG_NAME}"; then
+            echo "Waiting for STORE to become available ..."
+        fi
+
+        del_resource ".app.${gAZ_STAGE}.appconfig"
+    else
+        printf " DOES NOT EXISTS!"
+    fi
+}
+
 # EOF

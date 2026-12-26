@@ -74,4 +74,28 @@ az_storageaccount_create() {
     fi
 }
 
+az_storageaccount_delete() {
+    local SA_NAME="${1}"
+    log "Checking Storage Account: '${SA_NAME}' ..."
+    if az storage account show \
+        --name "${SA_NAME}" \
+        --resource-group "${gAZ_RG}" \
+        >/dev/null 2>&1; then
+        printf " ALREADY EXISTS."
+
+        log "Deleting Storage Account: '${SA_NAME}' ..."
+        printf "\n"
+        az storage account delete \
+            --name "${SA_NAME}" \
+            --resource-group "${gAZ_RG}" \
+            --output none \
+            --yes
+        printf " DELETED."
+
+        del_resource ".app.${gAZ_STAGE}.sa"
+    else
+        printf " DOES NOT EXISTS!"
+    fi
+}
+
 # EOF

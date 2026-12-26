@@ -22,4 +22,27 @@ az_resourcegroup_create() {
     fi
 }
 
+az_resourcegroup_delete() {
+    local RG_NAME="${1}"
+    log "Checking Resource Group: '${RG_NAME}' ..."
+    if az group show \
+        --name "${RG_NAME}" \
+        >/dev/null 2>&1; then
+        printf " ALREADY EXISTS."
+
+        log "Deleting Resource Group: '${RG_NAME}' ..."
+        printf "\n"
+        az group delete \
+            --name "${RG_NAME}" \
+            --output none \
+            --yes
+            #--no-wait
+        printf " DELETED."
+
+        del_resource ".app.${gAZ_STAGE}.rg"
+    else
+        printf " DOES NOT EXISTS!"
+    fi
+}
+
 # EOF

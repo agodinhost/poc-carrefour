@@ -76,4 +76,27 @@ az_servicebus_create() {
     fi
 }
 
+az_servicebus_delete() {
+    local SBUS_NAME="${1}"
+    log "Checking Service Bus: '${SBUS_NAME}' ..."
+    if az servicebus namespace show \
+        --name "${SBUS_NAME}" \
+        --resource-group "${gAZ_RG}" \
+        >/dev/null 2>&1; then
+        printf " ALREADY EXISTS."
+
+        log "Deleting Service Bus: '${SBUS_NAME}' ..."
+        printf "\n"
+        az servicebus namespace delete \
+            --name "${SBUS_NAME}" \
+            --resource-group "${gAZ_RG}" \
+            --output none
+        printf " DELETED."
+
+        del_resource ".app.${gAZ_STAGE}.servicebus"
+    else
+        printf " DOES NOT EXISTS!"
+    fi
+}
+
 # EOF

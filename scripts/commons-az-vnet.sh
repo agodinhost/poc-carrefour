@@ -47,4 +47,27 @@ az_vnet_create() {
     fi
 }
 
+az_vnet_delete() {
+    local VNET_NAME="${1}"
+    log "Checking Virtual Network: '${VNET_NAME}' ..."
+    if az network vnet show \
+        --name "${VNET_NAME}" \
+        --resource-group "${gAZ_RG}" \
+        >/dev/null 2>&1; then
+        printf " ALREADY EXISTS."
+
+        log "Deleting Virtual Network: '${VNET_NAME}' ..."
+        printf "\n"
+        az network vnet delete \
+            --resource-group "${gAZ_RG}" \
+            --name "${VNET_NAME}" \
+            --output none
+        printf " DELETED."
+
+        del_resource ".app.${gAZ_STAGE}.vnet"
+    else
+        printf " DOES NOT EXISTS!"
+    fi
+}
+
 # EOF

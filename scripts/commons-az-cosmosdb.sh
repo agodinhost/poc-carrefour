@@ -132,4 +132,27 @@ az_cosmosdb_create() {
     fi
 }
 
+az_cosmosdb_delete() {
+    local COSMOSDB_NAME="${1}"
+    log "Checking Cosmos DB: '${COSMOSDB_NAME}' ..."
+    if az cosmosdb show \
+        --name "${COSMOSDB_NAME}" \
+        --resource-group "${gAZ_RG}" \
+        >/dev/null 2>&1; then
+        printf " ALREADY EXISTS."
+
+        log "Deleting Cosmos DB: '${COSMOSDB_NAME}' ..."
+        printf "\n"
+        az cosmosdb delete \
+            --name "${COSMOSDB_NAME}" \
+            --resource-group "${gAZ_RG}" \
+            --output none
+        printf " DELETED."
+
+        del_resource ".app.${gAZ_STAGE}.cosmosdb"
+    else
+        printf " DOES NOT EXISTS!"
+    fi
+}
+
 # EOF
