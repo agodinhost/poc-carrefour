@@ -1,0 +1,30 @@
+#--- #!/usr/bin/env bash
+# Azure Key Vault functions.
+source "$(dirname "$0")/commons-az.sh"
+# ---------------------------------------------------------------------------
+
+# sku = standard OU premium, não tem free tier.
+# pago conforme o uso.
+az_keyvault_create() {
+    local KV_NAME="${1}"
+    log "Checking Key Vault: '${KV_NAME}' ..."
+    if az keyvault show --name "${KV_NAME}" >/dev/null 2>&1; then
+        printf ' ALREADY EXISTS.'
+    else
+        printf ' DOES NOT EXISTS!'
+        az_resource_provider_register "Microsoft.KeyVault"
+        log "Creating Key Vault '${KV_NAME}' in '${gAZ_LOCATION}' ..."
+        if ! az keyvault create \
+        --name "${KV_NAME}" \
+        --resource-group "${gAZ_RG}" \
+        --location "${gAZ_LOCATION}" \
+        --sku standard \
+        --enable-rbac-authorization true \
+        --output none; then
+            error "Failed to create Key Vault '${KV_NAME}' in '${gAZ_LOCATION}'"
+        fi
+        printf ' CREATED.'
+    fi
+}
+
+# EOF
