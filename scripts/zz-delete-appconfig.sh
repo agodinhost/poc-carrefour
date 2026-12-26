@@ -29,7 +29,7 @@ if az appconfig show \
         echo "Waiting for STORE to become available ..."
     fi
 
-    del_resource ".app.${gAZ_STAGE}.appconfig.name"
+    del_resource ".app.${gAZ_STAGE}.appconfig"
 else
     printf " DOES NOT EXISTS!"
 fi

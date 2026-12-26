@@ -25,7 +25,7 @@ if az storage account show \
         --yes
     printf " DELETED."
 
-    del_resource ".app.${gAZ_STAGE}.sa.name"
+    del_resource ".app.${gAZ_STAGE}.sa"
 else
     printf " DOES NOT EXISTS!"
 fi

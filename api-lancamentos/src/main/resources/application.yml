@@ -55,7 +55,6 @@ spring:
             # property names used in application-local.yml.
             trim-key-prefix: api-lancamentos
 
-
 internal:
   runtime:
     osName: ${os.name:unknown}

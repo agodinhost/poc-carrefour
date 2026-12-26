@@ -24,7 +24,7 @@ if az servicebus namespace show \
       --output none
     printf " DELETED."
 
-    del_resource ".app.${gAZ_STAGE}.servicebus.name"
+    del_resource ".app.${gAZ_STAGE}.servicebus"
 else
     printf " DOES NOT EXISTS!"
 fi

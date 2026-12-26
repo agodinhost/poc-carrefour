@@ -33,7 +33,7 @@ if az keyvault show \
         --output none
     printf " PURGED."
 
-    del_resource ".app.${gAZ_STAGE}.keyvault.name"
+    del_resource ".app.${gAZ_STAGE}.keyvault"
 else
     printf " DOES NOT EXISTS!"
 fi

@@ -24,7 +24,7 @@ if az network vnet show \
         --output none
     printf " DELETED."
 
-    del_resource ".app.${gAZ_STAGE}.vnet.name"
+    del_resource ".app.${gAZ_STAGE}.vnet"
 else
     printf " DOES NOT EXISTS!"
 fi

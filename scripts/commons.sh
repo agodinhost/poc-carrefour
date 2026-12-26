@@ -119,6 +119,42 @@ get_parameter_opt() {
     fi
 }
 
+# Iterates over YAML collection entries and invokes a callback.
+#
+# Parameters:
+#   $1 - YAML property path.
+#   $2 - Callback function name.
+#
+# The callback receives the entry key and its YAML path.
+foreach_parameter() {
+    local path="${1:?PARAMTER path is required!}"
+    local callback="${2:?Callback function is required!}"
+    shift 2
+
+    if ! declare -F "$callback" >/dev/null; then
+        error "Callback function not found: ${callback}"
+    fi
+
+    # Read entries preserving YAML declaration order.
+    local entries key item
+    entries="$(yq -r \
+        "${path} | to_entries | .[].key" \
+        "${gPARAMETERS_FILE}")" || return 1
+
+    while IFS= read -r key; do
+        [[ -z "$key" ]] && continue
+
+        # Read the complete resource configuration.
+        item="$(KEY="$key" yq -o=json -I=0 \
+            "${path}[strenv(KEY)]" \
+            "${gPARAMETERS_FILE}")" || return 1
+
+        # Invoke the callback once per resource.
+        "$callback" "$key" "$item" "$@" || return 1
+
+    done <<< "$entries"
+}
+
 # Creates or updates a property in an .env file.
 #
 # > update_env \

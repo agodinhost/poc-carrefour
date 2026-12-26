@@ -62,6 +62,7 @@ public class CosmosDbBootstrap {
         if(!config.createIfNotExists) return;
 
         log.info("creating CosmosDb Database '{}' ... ", config.database);
+        //TODO: conta Serverless não tem isso!
         final var throughput = ThroughputProperties.createAutoscaledThroughput(config.autoscaleMaxThroughput);
         final var client = clientProvider.getObject();
         client.createDatabaseIfNotExists(config.database, throughput);

@@ -27,7 +27,7 @@ app:
     - prd
 
   vnet:
-    #name: poc-carrefour-vnet-dev
+#    name: poc-carrefour-vnet-dev
     # VNet IP Range.
     prefix: 10.0.0.0/16
     # App Subnet Name.
@@ -38,6 +38,28 @@ app:
     snetPeName: snet-pe
     # Private Endpoint Subnet IP Range.
     snetPePrefix: 10.0.2.0/24
+
+  cosmosdb:
+#    name: poc-carrefour-cosmosdb-dev
+    # Serverless - por tests and pocs | Provisioned - for production.
+    capacityMode: Serverless
+    consistencyLevel: Session
+    database:
+      name: API-Lancamentos
+      # Define the maximum throughput for autoscale database (e.g., 4000 RU/s)
+      # Conta Serverless NÃO TEM ISSO!
+      #autoscaleMaxThroughput: 4000
+
+      containers:
+        Lancamentos:
+          partitionKeyPath: /comercianteId
+          ttl: 31536000
+          indexingMode: none
+          lease: Lancamentos-LEASE
+        SaldosDiarios:
+          partitionKeyPath: /comercianteId
+          ttl: 63072000
+          indexingMode: consistent
 
   dev:
 #    rg:

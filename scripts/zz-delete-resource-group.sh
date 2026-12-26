@@ -24,7 +24,7 @@ if az group show \
         #--no-wait
     printf " DELETED."
 
-    del_resource ".app.${gAZ_STAGE}.rg.name"
+    del_resource ".app.${gAZ_STAGE}.rg"
 else
     printf " DOES NOT EXISTS!"
 fi
