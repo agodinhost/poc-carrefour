@@ -18,7 +18,7 @@ resources_load_app() {
 
 resources_load_rg() {
     resources_load_app
-    gAZ_RG="$(get_resource_required ".app.rg.name.${gAZ_STAGE}")"
+    gAZ_RG="$(get_resource_required ".app.${gAZ_STAGE}.rg.name")"
     log "Resource Group: ${gAZ_RG}."
 }
 
@@ -26,13 +26,13 @@ az_preconditions() {
     log 'Azure CLI installed?'
     if ! command -v az >/dev/null 2>&1; then
         printf ' NOPE!'
-        error "The Azure CLI is not installed OR not on PATH."
+        error "The Azure CLI is not installed OR not on PATH"
     fi
     printf ' YES.'
     log 'Azure CLI logged in?'
     if ! az account show >/dev/null 2>&1; then
         printf ' NOPE!'
-        error "The Azure CLI is not logged in. Run 'az login' first."
+        error "The Azure CLI is not logged in. Run 'az login' first"
     fi
     printf ' YES.'
 }
@@ -53,8 +53,7 @@ az_preconditions_func() {
     fi
     if ! command -v "${FUNC}" >/dev/null 2>&1; then
         printf ' NOPE!'
-        error "The Azure Functions Core Tools is not installed!"
-        exit 1
+        error "The Azure Functions Core Tools is not installed"
     fi
     printf ' YES.'
     log "Azure Functions Core Tools: $("${FUNC}" --version | tail -1)"
@@ -75,12 +74,12 @@ az_preconditions_func() {
 # >   az_resource_provider_register "${provider}" || exit 1
 # > done
 az_resource_provider_register() {
-    local namespace="$1"
+    local NAMESPACE="$1"
     local state
 
-    log "Checking Azure Resource Provider: '${namespace}' ..."
+    log "Checking Azure Resource Provider: '${NAMESPACE}' ..."
     state=$(az provider show \
-        --namespace "${namespace}" \
+        --namespace "${NAMESPACE}" \
         --query "registrationState" \
         --output tsv) || return 1
     if [[ "${state}" == "Registered" ]]; then
@@ -90,9 +89,9 @@ az_resource_provider_register() {
         printf ' NOT REGISTERED!'
     fi
 
-    log "Registering Resource Provider: '${namespace}' ..."
+    log "Registering Resource Provider: '${NAMESPACE}' ..."
     az provider register \
-        --namespace "${namespace}" \
+        --namespace "${NAMESPACE}" \
         --wait \
         --output none || return 1
     printf ' REGISTERED.'
@@ -107,12 +106,13 @@ az_resourcegroup_create() {
         printf ' ALREADY EXISTS.'
     else
         printf ' DOES NOT EXISTS!'
+        az_resource_provider_register "Microsoft.Resources"
         log "Creating Resource Group '${RG_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az group create \
             --name "${RG_NAME}" \
             --location "${gAZ_LOCATION}" \
             --output none; then
-            error "Failed to create Resource Group '${RG_NAME}' in '${gAZ_LOCATION}'."
+            error "Failed to create Resource Group '${RG_NAME}' in '${gAZ_LOCATION}'"
         fi
         printf ' CREATED.'
     fi
@@ -128,6 +128,7 @@ az_keyvault_create() {
         printf ' ALREADY EXISTS.'
     else
         printf ' DOES NOT EXISTS!'
+        az_resource_provider_register "Microsoft.KeyVault"
         log "Creating Key Vault '${KV_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az keyvault create \
         --name "${KV_NAME}" \
@@ -136,7 +137,7 @@ az_keyvault_create() {
         --sku standard \
         --enable-rbac-authorization true \
         --output none; then
-            error "Failed to create Key Vault '${KV_NAME}' in '${gAZ_LOCATION}'."
+            error "Failed to create Key Vault '${KV_NAME}' in '${gAZ_LOCATION}'"
         fi
         printf ' CREATED.'
     fi
@@ -188,7 +189,7 @@ az_appconfig_create() {
             sleep "${retry_delay}"
         fi
     done
-    error "Failed to create App Configuration STORE '${APPCONFIG_NAME}' in '${gAZ_LOCATION}'." >&2
+    error "Failed to create App Configuration STORE '${APPCONFIG_NAME}' in '${gAZ_LOCATION}'" >&2
 }
 
 # Data-plane access for the current user (passwordless authentication)
@@ -216,7 +217,7 @@ az_appconfig_grant_access() {
             --output none 2>/dev/null || echo "  (role assignment already exists or could not be created)"
         printf ' GRANTED.'
     else
-        echo "Skipping role assignment: could not resolve the signed-in user (service principal or managed identity login). Grant read access manually if needed."
+        warn "Skipping role assignment, could not resolve the signed-in user (service principal or managed identity login). Grant read access manually if needed."
     fi
 }
 
@@ -228,6 +229,7 @@ az_appconfig_purge_and_create() {
         exit 0
     else
         printf " DOES NOT EXISTS!"
+        az_resource_provider_register "Microsoft.AppConfiguration"
         if az_appconfig_purge "${APPCONFIG_NAME}"; then
             echo "Waiting for STORE to become available..."
         fi
@@ -240,7 +242,7 @@ az_appconfig_purge_and_create() {
             --resource-group "${gAZ_RG}" \
             --query endpoint -o tsv)
         log "App Configuration ENDPOINT: '${APPCONFIG_ENDPOINT}'."
-        set_resource ".app.appconfig.endpoint.${gAZ_STAGE}" "${APPCONFIG_ENDPOINT}"
+        set_resource ".app.${gAZ_STAGE}.appconfig.endpoint" "${APPCONFIG_ENDPOINT}"
     fi
 }
 
@@ -250,7 +252,7 @@ az_appconfig_purge_and_create() {
 az_storageaccount_name_validate() {
     local SA_NAME="$1"
     if [[ ! "${SA_NAME}" =~ ^[a-z0-9]{3,24}$ ]]; then
-        error "Invalid Storage Account name: ${SA_NAME} - Use 3-24 lowercase letters or numbers only!"
+        error "Invalid Storage Account name: ${SA_NAME} - Use 3-24 lowercase letters or numbers only"
         return 1
     fi
 }
@@ -303,9 +305,7 @@ az_storageaccount_create() {
         printf ' ALREADY EXISTS.'
     else
         printf ' DOES NOT EXISTS!'
-
         az_resource_provider_register "Microsoft.Storage"
-
         log "Creating the Azure Storage Account '${SA_NAME}' in location '${gAZ_LOCATION}' ..."
         az storage account create \
             --resource-group "${gAZ_RG}" \
@@ -324,29 +324,118 @@ az_storageaccount_create() {
 az_vnet_create() {
     local VNET_NAME="$1"
 
-    ADDRESS_PREFIX="10.0.0.0/16"                       # Faixa de IP da VNet.
-    SNET_APP_NAME="snet-app"                           # Subrede das Aplicações.
-    SNET_APP_PREFIX="10.0.1.0/24"                      # Faixa de IP da Subrede App.
+    log "Checking the Virtual Network '${VNET_NAME}' ..."
+    if az network vnet show \
+    --resource-group "${gAZ_RG}" \
+    --name "${VNET_NAME}" \
+    >/dev/null 2>&1; then
+        printf ' ALREADY EXISTS.'
+    else
+        printf ' DOES NOT EXISTS!'
 
-    SNET_PE_NAME="snet-pe"                             # Subrede dos Private Endpoints.
-    SNET_PE_PREFIX="10.0.2.0/24"                       # Faixa de IP da Subrede PE.
+        az_resource_provider_register "Microsoft.Network"
 
-    log "Creating the Virtual Network (VNet) ..."
-    az network vnet create \
+        local VNET_PREFIX SNET_APP_NAME SNET_APP_PREFIX
+        VNET_PREFIX="$(get_parameter_opt "vnet.prefix")"
+        SNET_APP_NAME="$(get_parameter_opt "vnet.snetAppName")"
+        SNET_APP_PREFIX="$(get_parameter_opt "vnet.snetAppPrefix")"
+
+        log "Creating the Virtual Network (VNet) ..."
+        az network vnet create \
+            --resource-group "${gAZ_RG}" \
+            --name "${VNET_NAME}" \
+            --address-prefixes "${VNET_PREFIX}" \
+            --subnet-name "${SNET_APP_NAME}" \
+            --subnet-prefixes "${SNET_APP_PREFIX}"
+        printf ' CREATED.'
+
+        local SNET_PE_NAME SNET_PE_PREFIX
+        SNET_PE_NAME="$(get_parameter_opt "vnet.snetPeName")"
+        SNET_PE_PREFIX="$(get_parameter_opt "vnet.snetPePrefix")"
+
+        log "Creating the Private Endpoint Subnet ..."
+        az network vnet subnet create \
+            --resource-group "${gAZ_RG}" \
+            --vnet-name "${VNET_NAME}" \
+            --name "${SNET_PE_NAME}" \
+            --address-prefixes "${SNET_PE_PREFIX}"
+        printf ' CREATED.'
+
+        set_resource ".app.${gAZ_STAGE}.vnet.name" "${VNET_NAME}"
+    fi
+}
+
+az_servicebus_create() {
+    local SBUS_NAME="$1"
+
+    log "Checking the Azure Service Bus '${SBUS_NAME}' ..."
+    if az servicebus namespace show \
         --resource-group "${gAZ_RG}" \
-        --name "${VNET_NAME}" \
-        --address-prefixes "${ADDRESS_PREFIX}" \
-        --subnet-name "${SNET_APP_NAME}" \
-        --subnet-prefixes "${SNET_APP_PREFIX}"
-    printf ' CREATED.'
+        --name "${SBUS_NAME}" \
+        >/dev/null 2>&1; then
+        printf ' ALREADY EXISTS.'
+    else
+        printf ' DOES NOT EXISTS!'
+        az_resource_provider_register "Microsoft.ServiceBus"
+        log "Creating the Service Bus '${SBUS_NAME}' ..."
+        az servicebus namespace create \
+          --resource-group "${gAZ_RG}" \
+          --name "${SBUS_NAME}" \
+          --location "${gAZ_LOCATION}" \
+          --sku Standard \
+          --output none
+        printf ' CREATED.'
+        set_resource ".app.${gAZ_STAGE}.servicebus.name" "${SBUS_NAME}"
 
-    log "Creating the Private Endpoint Subnet ..."
-    az network vnet subnet create \
-        --resource-group "${gAZ_RG}" \
-        --vnet-name "${VNET_NAME}" \
-        --name "${SNET_PE_NAME}" \
-        --address-prefixes "${SNET_PE_PREFIX}"
-    printf ' CREATED.'
+        local SBUS_TOPIC_DEF SBUS_TOPIC
+        SBUS_TOPIC_DEF="${SBUS_NAME}-topic"
+        SBUS_TOPIC="$(get_parameter_opt "servicebus.topic" "${SBUS_TOPIC_DEF}")"
+
+        log "Checking the Azure Service Bus TOPIC '${SBUS_TOPIC}' ..."
+        if az servicebus topic show \
+            --resource-group "${gAZ_RG}" \
+            --namespace-name "${SBUS_NAME}" \
+            --name "${SBUS_TOPIC}" \
+            >/dev/null 2>&1; then
+            printf ' ALREADY EXISTS.'
+        else
+            printf ' DOES NOT EXISTS!'
+            log "Creating the Service Bus TOPIC '${SBUS_TOPIC}' ..."
+            az servicebus topic create \
+              --resource-group "${gAZ_RG}" \
+              --namespace-name "${SBUS_NAME}" \
+              --name "${SBUS_TOPIC}" \
+              --output none
+            printf ' CREATED.'
+            set_resource ".app.${gAZ_STAGE}.servicebus.topic" "${SBUS_TOPIC}"
+        fi
+
+        local SBUS_SUBSCRIPTION_DEF SBUS_SUBSCRIPTION
+        SBUS_SUBSCRIPTION_DEF="${SBUS_NAME}-subscription"
+        SBUS_SUBSCRIPTION="$(get_parameter_opt "servicebus.subscription" "${SBUS_SUBSCRIPTION_DEF}")"
+
+        log "Checking the Azure Service Bus SUBSCRIPTION '${SBUS_SUBSCRIPTION}' ..."
+        if az servicebus topic subscription show \
+            --resource-group "${gAZ_RG}" \
+            --namespace-name "${SBUS_NAME}" \
+            --topic-name "${SBUS_TOPIC}" \
+            --name "${SBUS_SUBSCRIPTION}" \
+            >/dev/null 2>&1; then
+            printf ' ALREADY EXISTS.'
+        else
+            printf ' DOES NOT EXISTS!'
+            log "Creating the Service Bus SUBSCRIPTION '${SBUS_SUBSCRIPTION}' ..."
+            az servicebus topic subscription create \
+              --resource-group "${gAZ_RG}" \
+              --namespace-name "${SBUS_NAME}" \
+              --topic-name "${SBUS_TOPIC}" \
+              --name "${SBUS_SUBSCRIPTION}" \
+              --max-delivery-count 5 \
+              --output none
+            printf ' CREATED.'
+            set_resource ".app.${gAZ_STAGE}.servicebus.subscription" "${SBUS_SUBSCRIPTION}"
+        fi
+    fi
 }
 
 # EOF

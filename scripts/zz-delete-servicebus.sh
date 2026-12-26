@@ -8,26 +8,26 @@ source "$(dirname "$0")/commons-azure.sh"
 az_preconditions
 resources_load_rg
 
-AZR_APPCONFIG="$(get_resource_required ".app.appconfig.name.${gAZ_STAGE}")"
-log "Checking App Configuration STORE: '${AZR_APPCONFIG}' ..."
+AZR_SBUS="$(get_resource_required ".app.${gAZ_STAGE}.servicebus.name")"
+log "Checking Service Bus: '${AZR_SBUS}' ..."
 if az appconfig show \
---name "${AZR_APPCONFIG}" \
+--name "${AZR_SBUS}" \
 --resource-group "${gAZ_RG}" \
 >/dev/null 2>&1; then
     printf " ALREADY EXISTS."
 
-    log "Deleting App Configuration STORE: '${AZR_APPCONFIG}' ..."
+    log "Deleting Service Bus: '${AZR_SBUS}' ..."
     az appconfig delete \
-      --name "${AZR_APPCONFIG}" \
+      --name "${AZR_SBUS}" \
       --resource-group "${gAZ_RG}" \
       --yes
     printf " DELETED."
 
-    if az_appconfig_purge "${AZR_APPCONFIG}"; then
+    if az_appconfig_purge "${AZR_SBUS}"; then
         echo "Waiting for STORE to become available ..."
     fi
 
-    del_resource ".app.appconfig.name.${gAZ_STAGE}"
+    del_resource ".app.${gAZ_STAGE}.servicebus.name"
 else
     printf " DOES NOT EXISTS!"
 fi

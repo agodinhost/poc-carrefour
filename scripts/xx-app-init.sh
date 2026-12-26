@@ -5,6 +5,7 @@
 # ---------------------------------------------------------------------------
 source "$(dirname "$0")/commons.sh"
 
+#TODO: parameters from command line OR AZR-PARAMETERS.yaml
 AZR_APP_NAME="${1:?Usage: <app-name> [stage:dev|hml|prd] [region:brazilsouth] [tier:Free]}"
 AZR_STAGE="${2:-${AZR_STAGE:-dev}}"
 AZR_REGION="${3:-${AZR_REGION:-brazilsouth}}"

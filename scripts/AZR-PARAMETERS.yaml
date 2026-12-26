@@ -1,32 +1,61 @@
 # ----------------------------------------------------------------------------------------------------------------------
-# Supported stages (as labels on app config).
+# Resources Parameters - READ ONLY, NO SCRIPT CHANGES THIS FILE.
+# This file is intended to be filled out manually by the devOps team.
+# resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE.
+# GOLDEN RULES:
+# 01. The resource names ARE UNIQUE.
+# 02. The resource name MUST have the app name.
+# 03. The resource name MUST have the resource type prefix (according to table 1 below).
+# 04. The resource name MUST have the stage prefix (according to the specified stages below).
+# 05. We are assuming that all resources are created into the same location per stage.
+# 06. We are creating the cheapest resource types - whenever is possible Free.
+# 07, Twelve Factors, Heroku.
 # ----------------------------------------------------------------------------------------------------------------------
-stages:
-  - dev
-  - hml
-  - prd
+
 # ----------------------------------------------------------------------------------------------------------------------
 # Application.
 # ----------------------------------------------------------------------------------------------------------------------
 app:
   name: poc-carrefour
   region: brazilsouth
-  stage: dev
   tier: Free
-  sa:
-    name:
-      dev: poccarrefoursade7f3a
-  rg:
-    name:
-      dev: poc-carrefour-rg-dev
-  kv:
-    name:
-      dev: poc-carrefour-kv-dev
-  appconfig:
-    name:
-      dev: poc-carrefour-appconfig-dev
-    endpoint:
-      dev: https://poc-carrefour-appconfig-dev.azconfig.io
+
+  # Supported stages (as labels on app config).
+  stages:
+    - dev
+    - hml
+    - prd
+
+  vnet:
+    #name: poc-carrefour-vnet-dev
+    # VNet IP Range.
+    prefix: 10.0.0.0/16
+    # App Subnet Name.
+    snetAppName: snet-app
+    # App Subnet IP Range.
+    snetAppPrefix: 10.0.1.0/24
+    # Private Endpoint Subnet Name.
+    snetPeName: snet-pe
+    # Private Endpoint Subnet IP Range.
+    snetPePrefix: 10.0.2.0/24
+
+  dev:
+#    rg:
+#      name: poc-carrefour-rg-dev
+#    sa:
+#      name: poccarrefoursade7f3a
+#    appconfig:
+#      name: poc-carrefour-appconfig-dev
+#    keyvault:
+#      name: poc-carrefour-kv-dev
+#    vnet:
+#      name: poc-carrefour-vnet-dev
+
+    servicebus:
+#      name: poc-carrefour-servicebus-dev
+      topic: topic-api-lancamentos
+      subscription: subscription-worker-api-lancamentos
+
 # ----------------------------------------------------------------------------------------------------------------------
 # Azure App Configuration Values.
 # ----------------------------------------------------------------------------------------------------------------------
@@ -36,7 +65,7 @@ appConfig:
     dev:
     hml:
     prd:
-  # updated by ./05-create-cosmosdb.sh
+
   cosmosdb:
     connection:
       description: cosmosdb connection string.
@@ -76,7 +105,7 @@ appConfig:
         partition: "/comercianteId"
         ttl: 63072000
         leases: "SaldosDiarios-leases"
-    # updated by ./06-create-servicebus.sh
+
     servicebus:
       connection:
         description: service bus connection string.
@@ -101,7 +130,7 @@ appConfig:
         dev:
         hml:
         prd:
-    # updated by ./07-create-postgres.sh
+
     postgres:
       connection:
         description: postgres connection string.
@@ -118,6 +147,7 @@ appConfig:
         dev:
         hml:
         prd:
+
 # ----------------------------------------------------------------------------------------------------------------------
 # Azure App Configuration Feature Flags Values.
 # ----------------------------------------------------------------------------------------------------------------------
@@ -127,3 +157,5 @@ featureFlags:
     dev:
     hml:
     prd:
+
+# EOF

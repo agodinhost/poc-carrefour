@@ -18,6 +18,4 @@ esac
 
 set_resource '.app.stage' "${AZR_STAGE}"
 
-resources_load_app
-
 log "DONE."

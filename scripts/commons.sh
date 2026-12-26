@@ -9,13 +9,15 @@ export MSYS_NO_PATHCONV=1
 
 # Resolve paths relative to this script.
 gCOMMONS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-gRESOURCES_FILE="${gCOMMONS_DIR}/RESOURCES.yaml"
+gPARAMETERS_FILE="${gCOMMONS_DIR}/AZR-PARAMETERS.yaml"
+gRESOURCES_FILE="${gCOMMONS_DIR}/AZR-RESOURCES.yaml"
 # Convert Git Bash paths to Windows paths when necessary.
 if command -v cygpath >/dev/null 2>&1; then
+    gPARAMETERS_FILE="$(cygpath -w "${gPARAMETERS_FILE}")"
     gRESOURCES_FILE="$(cygpath -w "${gRESOURCES_FILE}")"
 fi
 
-error() { printf '\n### ERROR - %s' "$*" >&2; exit 1; }
+error() { printf '\n### ERROR - %s!' "$*" >&2; exit 1; }
 
 warn() { printf '\n==> WARNING - %s' "$*" >&2; }
 
@@ -31,13 +33,13 @@ log() { printf '\n--> %s' "$*"; }
 
 # Reads a YAML property.
 get_resource() {
-    local path="$1"
+    local path="${1}"
     yq -r "${path} // \"\"" "${gRESOURCES_FILE}"
 }
 
 # Ensures a required property is available.
 get_resource_required() {
-    local path="$1"
+    local path="${1}"
     local value
     value="$(get_resource "${path}")"
     if [[ -z "${value}" ]]; then
@@ -49,8 +51,8 @@ get_resource_required() {
 
 # Creates or updates a YAML string property.
 set_resource() {
-    local path="$1"
-    local value="$2"
+    local path="${1}"
+    local value="${2}"
 
     VALUE="$value" yq -i \
         "${path} = strenv(VALUE)" \
@@ -60,8 +62,8 @@ set_resource() {
 # Sets a YAML property only when it has no existing value.
 # Returns 0 when the property already exists.
 set_resource_once() {
-    local path="$1"
-    local value="$2"
+    local path="${1}"
+    local value="${2}"
     local current
     current="$(get_resource "${path}")"
     if [[ -n "${current}" ]]; then
@@ -72,8 +74,49 @@ set_resource_once() {
 }
 
 del_resource() {
-    local path="$1"
+    local path="${1}"
     yq -i "del(${path})" "${gRESOURCES_FILE}"
+}
+
+# Reads a YAML property.
+get_parameter() {
+    local path="${1}"
+    yq -r "${path} // \"\"" "${gPARAMETERS_FILE}"
+}
+
+# .app.stage
+# .app
+# def
+# if no input def then REQUIRED.
+get_parameter_opt() {
+    local shortPath="${1}"
+    # optional
+    local defValue="${2:-}"
+
+    local CUR_STAGE
+    CUR_STAGE="$(get_resource_required '.app.stage')"
+    if [[ -z "${CUR_STAGE}" ]]; then
+        error "STAGE no set"
+    fi
+
+    local value path
+    path=".app.${CUR_STAGE}.${shortPath}"
+    value="$(get_parameter "${path}")"
+    if [[ -n "${value}" ]]; then
+        printf '%s\n' "${value}"
+    else
+        path=".app.${shortPath}"
+        value="$(get_parameter "${path}")"
+        if [[ -n "${value}" ]]; then
+            printf '%s\n' "${value}"
+        else
+            if [[ -n "${defValue}" ]]; then
+                printf '%s\n' "${defValue}"
+            else
+                error "PARAMETER not found AND no DEFAULT value"
+            fi
+        fi
+    fi
 }
 
 # Creates or updates a property in an .env file.
@@ -83,9 +126,9 @@ del_resource() {
 #    "AZURE_STORAGE_ACCOUNT" \
 #    "${STORAGE_ACCOUNT}"
 update_env() {
-    local file="$1"
-    local key="$2"
-    local value="$3"
+    local file="${1}"
+    local key="${2}"
+    local value="${3}"
     local tmp
 
     tmp=$(mktemp) || return 1
@@ -109,20 +152,20 @@ update_env() {
 
 # Creates or updates a YAML property using yq.
 #
-# > yq '. | keys | .[]' RESOURCES.yaml
-# > yq '.stages[]' RESOURCES.yaml
-# > yq '.config | keys | .[]' RESOURCES.yaml
-# > yq '.config.cosmosdb | keys | .[]' RESOURCES.yaml
-# > yq '.config.cosmosdb.database' RESOURCES.yaml
+# > yq '. | keys | .[]' AZR-RESOURCES.yaml
+# > yq '.stages[]' AZR-RESOURCES.yaml
+# > yq '.config | keys | .[]' AZR-RESOURCES.yaml
+# > yq '.config.cosmosdb | keys | .[]' AZR-RESOURCES.yaml
+# > yq '.config.cosmosdb.database' AZR-RESOURCES.yaml
 #
 # > update_yaml \
-# >   "./RESOURCES.yaml" \
+# >   "./AZR-RESOURCES.yaml" \
 # >   ".config.cosmosdb.database" \
 # >   "$COSMOSDB_DATABASE"
 update_yaml() {
-    local file="$1"
-    local path="$2"
-    local value="$3"
+    local file="${1}"
+    local path="${2}"
+    local value="${3}"
 
     VALUE="${value}" yq -i \
         "${path} = strenv(VALUE)" \
@@ -136,9 +179,9 @@ update_yaml() {
 # >   '["Values","AzureWebJobsStorage"]' \
 # >   "${STORAGE_CONNECTION_STRING}"
 update_json() {
-    local file="$1"
-    local path="$2"
-    local value="$3"
+    local file="${1}"
+    local path="${2}"
+    local value="${3}"
     local tmp
 
     tmp=$(mktemp) || return 1

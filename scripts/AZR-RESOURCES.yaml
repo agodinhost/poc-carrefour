@@ -1,0 +1,20 @@
+# ----------------------------------------------------------------------------------------------------------------------
+# Application Resources - CHANGED BY THE Provisioning scripts.
+# This file is intended to be filled in by the Provisioning scripts ONLY!
+# ----------------------------------------------------------------------------------------------------------------------
+app:
+  name: poc-carrefour
+  region: brazilsouth
+  stage: dev
+  tier: Free
+  dev:
+    rg:
+      name: poc-carrefour-rg-dev
+    sa:
+      name: poccarrefoursade7f3a
+    appconfig:
+      name: poc-carrefour-appconfig-dev
+      endpoint: https://poc-carrefour-appconfig-dev.azconfig.io
+    keyvault:
+      name: poc-carrefour-kv-dev
+    vnet: {}
