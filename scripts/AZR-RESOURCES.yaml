@@ -1,12 +1,20 @@
 # ----------------------------------------------------------------------------------------------------------------------
-# Application Resources - CHANGED BY THE Provisioning scripts.
-# This file is intended to be filled in by the Provisioning scripts ONLY!
+# Azure Resource Registry
+#
+# Managed by provisioning scripts. Stores the actual resource names and
+# configuration values required to link Azure resources and configure applications.
 # ----------------------------------------------------------------------------------------------------------------------
 app:
+  # The UNIQUE app name. We use the same name in all stages.
   name: poc-carrefour
-  region: brazilsouth
+  # The UNIQUE current stage. All provisioning scripts will the current stage to work.
   stage: dev
+
+  # The global location. Optionally we can have different locations on each stage.
+  region: brazilsouth
+  # The price tier. Optionally we can have different price tiers on each stage.
   tier: Free
+
   dev:
     rg:
       name: poc-carrefour-rg-dev

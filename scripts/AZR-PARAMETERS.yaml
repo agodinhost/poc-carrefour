@@ -1,15 +1,39 @@
 # ----------------------------------------------------------------------------------------------------------------------
-# Resources Parameters - READ ONLY, NO SCRIPT CHANGES THIS FILE.
-# This file is intended to be filled out manually by the devOps team.
-# resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE.
-# GOLDEN RULES:
-# 01. The resource names ARE UNIQUE.
-# 02. The resource name MUST have the app name.
-# 03. The resource name MUST have the resource type prefix (according to table 1 below).
-# 04. The resource name MUST have the stage prefix (according to the specified stages below).
-# 05. We are assuming that all resources are created into the same location per stage.
-# 06. We are creating the cheapest resource types - whenever is possible Free.
-# 07, Twelve Factors, Heroku.
+# Azure Provisioning Parameters
+#
+# Manually maintained configuration defining resource defaults, naming conventions,
+# stage-specific overrides, and application settings.
+# Read-only for provisioning scripts. Actual provisioned values are tracked in AZR-RESOURCES.yaml.
+# ----------------------------------------------------------------------------------------------------------------------
+# Provisioning Conventions:
+#
+# 01. Every resource must have a globally unique name when required by Azure.
+# 02. Resources without an explicit name are assigned a default name automatically.
+# 03. Explicit resource names are supported but discouraged.
+# 04. Resource names must include the application name (app.name).
+# 05. Resource names must include a resource type identifier based on Azure CLI conventions.
+# 06. Resource names must include the deployment stage (app.stages).
+# 07. All resources within a stage are deployed to the same Azure region by default.
+# 08. Provisioning prioritizes the lowest-cost SKUs, using Free tiers whenever available.
+# 09. Settings can be defined globally under app or overridden within a specific stage.
+# 10. Stage-specific settings take precedence over global defaults.
+# 11. Values under "resources" can reference AZR-RESOURCES.yaml using the "@" prefix.
+#
+#     Example:
+#       app:
+#         function:
+#           worker:
+#             resources:
+#               COSMOSDB_ENDPOINT: "@cosmosdb.endpoint"
+#               COSMOSDB_KEY: "@cosmosdb.key"
+#
+# Default naming pattern:
+#   <app.name>-<resource-type>-<stage>
+#
+# Example:
+#   poc-carrefour-cosmosdb-dev
+#
+# Resource-specific Azure naming restrictions take precedence over this convention.
 # ----------------------------------------------------------------------------------------------------------------------
 
 # ----------------------------------------------------------------------------------------------------------------------
