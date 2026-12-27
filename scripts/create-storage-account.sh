@@ -18,6 +18,5 @@ if [[ -z "${AZR_SA}" ]]; then
 fi
 log "Storage Account: ${AZR_SA}"
 az_storageaccount_create "${AZR_SA}"
-az_set_resource_once "sa.name" "${AZR_SA}"
 
 log "DONE."

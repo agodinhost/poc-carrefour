@@ -2,6 +2,23 @@
 source "$(dirname "${0}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 
+az_storageaccount_set_endpoint() {
+    local SA_NAME="${1}"
+
+    log "Reading the Storage Account CONNECTION string of '${SA_NAME}' ..."
+    local SA_CONNECTION
+    SA_CONNECTION="$(az storage account show-connection-string \
+            --resource-group "${gAZ_RG}" \
+            --name "${SA_NAME}" \
+            --query connectionString \
+            --output tsv)"
+    if [[ -z "${SA_CONNECTION}" ]]; then
+        error "Could not read the Storage Account CONNECTION string of '${SA_NAME}'."
+    fi
+    printf ' OK.'
+    az_set_resource "sa.connection" "${SA_CONNECTION}"
+}
+
 # Validates the Azure Storage Account naming rules.
 az_storageaccount_name_validate() {
     local SA_NAME="${1}"
@@ -58,7 +75,9 @@ az_storageaccount_create() {
         printf ' ALREADY EXISTS.'
     else
         printf ' DOES NOT EXISTS!'
+
         az_resource_provider_register "Microsoft.Storage"
+
         log "Creating the Azure Storage Account '${SA_NAME}' in location '${gAZ_LOCATION}' ..."
         az storage account create \
             --resource-group "${gAZ_RG}" \
@@ -69,6 +88,9 @@ az_storageaccount_create() {
             --access-tier "Hot" \
             -o none
         printf ' CREATED.'
+
+        az_set_resource_once "sa.name" "${SA_NAME}"
+        az_storageaccount_set_endpoint "${SA_NAME}"
     fi
 }
 
