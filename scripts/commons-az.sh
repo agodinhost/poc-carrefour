@@ -15,13 +15,13 @@ resources_load_app() {
     gAZ_LOCATION="$(get_resource_required '.app.region')"
     gAZ_STAGE="$(get_resource_required '.app.stage')"
     gAZ_TIER="$(get_resource_required '.app.tier')"
-    log "${gAZ_APP_NAME} / ${gAZ_LOCATION} / ${gAZ_STAGE} / ${gAZ_TIER}."
+    log "Base Res. Name: '${gAZ_APP_NAME}' @ '${gAZ_LOCATION}' (${gAZ_STAGE}/${gAZ_TIER})."
 }
 
 resources_load_rg() {
     resources_load_app
     gAZ_RG="$(get_resource_required ".app.${gAZ_STAGE}.rg.name")"
-    log "Resource Group: ${gAZ_RG}."
+    log "Resource Group: '${gAZ_RG}'."
 }
 
 az_preconditions() {
@@ -35,6 +35,18 @@ az_preconditions() {
     if ! az account show >/dev/null 2>&1; then
         printf ' NOPE!'
         error "The Azure CLI is not logged in. Run 'az login' first"
+    fi
+    printf ' YES.'
+    log 'The yaml parser, yq, is installed?'
+    if ! yq --version >/dev/null 2>&1; then
+        printf ' NOPE!'
+        error "yq is not installed OR not on PATH"
+    fi
+    printf ' YES.'
+    log 'The json parser, jq, is installed?'
+    if ! jq --version >/dev/null 2>&1; then
+        printf ' NOPE!'
+        error "jq is not installed OR not on PATH"
     fi
     printf ' YES.'
 }

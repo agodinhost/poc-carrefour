@@ -3,6 +3,23 @@
 source "$(dirname "${0}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 
+az_servicebus_set_connection() {
+    local SBUS_NAME="${1}"
+
+    log "Reading the Service Bus CONNECTION string of '${SBUS_NAME}' ..."
+    SBUS_CONNECTION="$(az servicebus namespace authorization-rule keys list \
+        --namespace-name "${SBUS_NAME}" \
+        --resource-group "${gAZ_RG}" \
+        --name RootManageSharedAccessKey \
+        --query primaryConnectionString \
+        --output tsv)"
+    if [[ -z "${SBUS_CONNECTION}" ]]; then
+        error "Could not read the Service Bus CONNECTION string of '${SBUS_NAME}'."
+    fi
+    printf ' OK.'
+    set_resource ".app.${gAZ_STAGE}.servicebus.connection" "${SBUS_CONNECTION}"
+}
+
 az_servicebus_create() {
     local SBUS_NAME="${1}"
 
@@ -25,6 +42,7 @@ az_servicebus_create() {
         printf ' CREATED.'
     fi
     set_resource ".app.${gAZ_STAGE}.servicebus.name" "${SBUS_NAME}"
+    az_servicebus_set_connection "${SBUS_NAME}"
 
     local SBUS_TOPIC_DEF SBUS_TOPIC
     SBUS_TOPIC_DEF="${SBUS_NAME}-topic"

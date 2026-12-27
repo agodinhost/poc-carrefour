@@ -59,6 +59,35 @@ az_cosmosdb_json_to_args() {
     ' <<< "${JSON}" | tr -d '\r'
 }
 
+az_cosmosdb_set_endpoint() {
+    local COSMOSDB_NAME="${1}"
+
+    local COSMOSDB_ENDPOINT COSMOSDB_KEY
+    log "Reading the Cosmos DB ENDPOINT of '${COSMOSDB_NAME}' ..."
+    COSMOSDB_ENDPOINT="$(az cosmosdb show \
+        --name "${COSMOSDB_NAME}" \
+        --resource-group "${gAZ_RG}" \
+        --query documentEndpoint \
+        --output tsv)"
+    if [[ -z "${COSMOSDB_ENDPOINT}" ]]; then
+        error "Could not read the Cosmos DB ENDPOINT of '${COSMOSDB_NAME}'."
+    fi
+    printf ' OK.'
+    set_resource ".app.${gAZ_STAGE}.cosmosdb.endpoint" "${COSMOSDB_ENDPOINT}"
+
+    log "Reading the Cosmos DB KEY of '${COSMOSDB_NAME}' ..."
+    COSMOSDB_KEY="$(az cosmosdb keys list \
+        --name "${COSMOSDB_NAME}" \
+        --resource-group "${gAZ_RG}" \
+        --query primaryMasterKey \
+        --output tsv)"
+    if [[ -z "${COSMOSDB_KEY}" ]]; then
+        error "Could not read the Cosmos DB KEY of '${COSMOSDB_NAME}'."
+    fi
+    printf ' OK.'
+    set_resource ".app.${gAZ_STAGE}.cosmosdb.key" "${COSMOSDB_KEY}"
+}
+
 az_cosmosdb_account_create() {
     local COSMOSDB_NAME="${1}"
 
@@ -96,6 +125,8 @@ az_cosmosdb_account_create() {
         "${args[@]}" \
         --output none
     printf ' CREATED.'
+    set_resource ".app.${gAZ_STAGE}.cosmosdb.name" "${COSMOSDB_NAME}"
+    az_cosmosdb_set_endpoint "${COSMOSDB_NAME}"
 }
 
 az_cosmosdb_database_ensure() {
@@ -259,10 +290,9 @@ az_cosmosdb_container_create() {
 
 az_cosmosdb_containers_ensure() {
     local COSMOSDB_NAME="${1}"
-    local COSMOSDB_DATABASE
-    COSMOSDB_DATABASE="$(get_parameter_opt "cosmosdb.database.name")"
 
-    local CONTAINERS_PATH
+    local COSMOSDB_DATABASE CONTAINERS_PATH
+    COSMOSDB_DATABASE="$(get_parameter_opt "cosmosdb.database.name")"
     CONTAINERS_PATH="$(az_cosmosdb_param_path "cosmosdb.database.containers")"
 
     foreach_parameter \
@@ -286,9 +316,7 @@ az_cosmosdb_create() {
         printf ' DOES NOT EXISTS!'
 
         az_resource_provider_register "Microsoft.DocumentDB"
-
         az_cosmosdb_account_create "${COSMOSDB_NAME}"
-        set_resource ".app.${gAZ_STAGE}.cosmosdb.name" "${COSMOSDB_NAME}"
     fi
 
     az_cosmosdb_database_ensure "${COSMOSDB_NAME}"
