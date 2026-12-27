@@ -1,9 +1,6 @@
-#!/usr/bin/env bash
-# ---------------------------------------------------------------------------
-# Prerequisites: Azure CLI (https://aka.ms/azure-cli) and `az login`.
-# Requires an authenticated Azure CLI session (az login).
-# ---------------------------------------------------------------------------
-source "$(dirname "${0}")/commons-az-otel.sh"
+# Deletes otel. Called by ../azr.sh.
+# Usage: bash azr.sh otel delete
+source "$(dirname "${BASH_SOURCE[0]}")/../commons-az-otel.sh"
 
 az_preconditions
 resources_load_rg

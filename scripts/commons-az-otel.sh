@@ -1,14 +1,11 @@
 # Azure Monitor (Log Analytics + Application Insights) functions.
-source "$(dirname "${0}")/commons-az.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 
 # Installs the application-insights CLI extension if it is not present.
 az_otel_extension_ensure() {
     log "Checking the 'application-insights' CLI extension ..."
-    if az extension show --name application-insights >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
-    else
-        printf ' DOES NOT EXISTS!'
+    if ! az_resource_exists az extension show --name application-insights; then
         log "Installing the 'application-insights' CLI extension ..."
         if ! az extension add --name application-insights --yes --output none; then
             error "Failed to install the 'application-insights' CLI extension."
@@ -53,17 +50,9 @@ az_otel_create() {
     # Subscription limits: https://docs.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits#log-analytics-workspaces.
     # -----------------------------------------------------------------------
     log "Checking the Log Analytics WORKSPACE '${WORKSPACE_NAME}' ..."
-    local WORKSPACE_ID
-    WORKSPACE_ID="$(az monitor log-analytics workspace show \
+    if ! az_resource_exists az monitor log-analytics workspace show \
         --resource-group "${gAZ_RG}" \
-        --workspace-name "${WORKSPACE_NAME}" \
-        --query id \
-        --output tsv \
-        2>/dev/null || true)"
-    if [[ -n "${WORKSPACE_ID}" ]]; then
-        printf ' ALREADY EXISTS.'
-    else
-        printf ' DOES NOT EXISTS!'
+        --workspace-name "${WORKSPACE_NAME}"; then
         az_resource_provider_register "Microsoft.OperationalInsights"
         log "Creating the Log Analytics WORKSPACE '${WORKSPACE_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az monitor log-analytics workspace create \
@@ -87,12 +76,16 @@ az_otel_create() {
         printf ' UPDATED.'
 
         az_set_resource "otel.workspace.name" "${WORKSPACE_NAME}"
+    fi
 
-        WORKSPACE_ID="$(az monitor log-analytics workspace show \
-            --resource-group "${gAZ_RG}" \
-            --workspace-name "${WORKSPACE_NAME}" \
-            --query id \
-            --output tsv)"
+    local WORKSPACE_ID
+    WORKSPACE_ID="$(az monitor log-analytics workspace show \
+        --resource-group "${gAZ_RG}" \
+        --workspace-name "${WORKSPACE_NAME}" \
+        --query id \
+        --output tsv)"
+    if [[ -z "${WORKSPACE_ID}" ]]; then
+        error "Could not read the Log Analytics workspace ID of '${WORKSPACE_NAME}'."
     fi
     log "Log Analytics workspace ID: ${WORKSPACE_ID}"
 
@@ -100,13 +93,9 @@ az_otel_create() {
     # Application Insights resource (workspace-based).
     # -----------------------------------------------------------------------
     log "Checking the Application Insights (workspace-based): '${APP_INSIGHTS_NAME}' ..."
-    if az monitor app-insights component show \
+    if ! az_resource_exists az monitor app-insights component show \
         --resource-group "${gAZ_RG}" \
-        --app "${APP_INSIGHTS_NAME}" \
-        --output none 2>/dev/null; then
-        printf ' ALREADY EXISTS.'
-    else
-        printf ' DOES NOT EXISTS!'
+        --app "${APP_INSIGHTS_NAME}"; then
         az_resource_provider_register "Microsoft.Insights"
         log "Creating the Application Insights '${APP_INSIGHTS_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az monitor app-insights component create \
@@ -165,29 +154,21 @@ az_otel_delete() {
     az_otel_extension_ensure
 
     log "Checking Application Insights: '${APP_INSIGHTS_NAME}' ..."
-    if az monitor app-insights component show \
+    if az_resource_exists az monitor app-insights component show \
         --resource-group "${gAZ_RG}" \
-        --app "${APP_INSIGHTS_NAME}" \
-        >/dev/null 2>&1; then
-        printf " ALREADY EXISTS."
-
+        --app "${APP_INSIGHTS_NAME}"; then
         log "Deleting Application Insights: '${APP_INSIGHTS_NAME}' ..."
         az monitor app-insights component delete \
             --resource-group "${gAZ_RG}" \
             --app "${APP_INSIGHTS_NAME}" \
             --output none
         printf " DELETED."
-    else
-        printf " DOES NOT EXISTS!"
     fi
 
     log "Checking Log Analytics Workspace: '${WORKSPACE_NAME}' ..."
-    if az monitor log-analytics workspace show \
+    if az_resource_exists az monitor log-analytics workspace show \
         --resource-group "${gAZ_RG}" \
-        --workspace-name "${WORKSPACE_NAME}" \
-        >/dev/null 2>&1; then
-        printf " ALREADY EXISTS."
-
+        --workspace-name "${WORKSPACE_NAME}"; then
         log "Deleting Log Analytics Workspace: '${WORKSPACE_NAME}' ..."
         printf "\n"
         az monitor log-analytics workspace delete \
@@ -197,8 +178,6 @@ az_otel_delete() {
             --yes \
             --output none
         printf " DELETED."
-    else
-        printf " DOES NOT EXISTS!"
     fi
     az_del_resource "otel"
 }

@@ -1,19 +1,14 @@
 # Azure Virtual Network functions.
-source "$(dirname "${0}")/commons-az.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 
 az_vnet_create() {
     local VNET_NAME="${1}"
 
     log "Checking the Virtual Network '${VNET_NAME}' ..."
-    if az network vnet show \
+    if ! az_resource_exists az network vnet show \
     --resource-group "${gAZ_RG}" \
-    --name "${VNET_NAME}" \
-    >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
-    else
-        printf ' DOES NOT EXISTS!'
-
+    --name "${VNET_NAME}"; then
         az_resource_provider_register "Microsoft.Network"
 
         local VNET_PREFIX SNET_APP_NAME SNET_APP_PREFIX
@@ -53,12 +48,9 @@ az_vnet_create() {
 az_vnet_delete() {
     local VNET_NAME="${1}"
     log "Checking Virtual Network: '${VNET_NAME}' ..."
-    if az network vnet show \
+    if az_resource_exists az network vnet show \
         --name "${VNET_NAME}" \
-        --resource-group "${gAZ_RG}" \
-        >/dev/null 2>&1; then
-        printf " ALREADY EXISTS."
-
+        --resource-group "${gAZ_RG}"; then
         log "Deleting Virtual Network: '${VNET_NAME}' ..."
         printf "\n"
         az network vnet delete \
@@ -66,8 +58,6 @@ az_vnet_delete() {
             --name "${VNET_NAME}" \
             --output none
         printf " DELETED."
-    else
-        printf " DOES NOT EXISTS!"
     fi
     az_del_resource "vnet"
 }

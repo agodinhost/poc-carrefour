@@ -1,5 +1,5 @@
 # Azure Storage Account functions.
-source "$(dirname "${0}")/commons-az.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 
 az_storageaccount_set_endpoint() {
@@ -68,14 +68,9 @@ az_storageaccount_name_generate() {
 az_storageaccount_create() {
     local SA_NAME="${1}"
     log "Checking the Azure Storage Account '${SA_NAME}' ..."
-    if az storage account show \
+    if ! az_resource_exists az storage account show \
     --resource-group "${gAZ_RG}" \
-    --name "${SA_NAME}" \
-    >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
-    else
-        printf ' DOES NOT EXISTS!'
-
+    --name "${SA_NAME}"; then
         az_resource_provider_register "Microsoft.Storage"
 
         log "Creating the Azure Storage Account '${SA_NAME}' in location '${gAZ_LOCATION}' ..."
@@ -102,12 +97,9 @@ az_storageaccount_create() {
 az_storageaccount_delete() {
     local SA_NAME="${1}"
     log "Checking Storage Account: '${SA_NAME}' ..."
-    if az storage account show \
+    if az_resource_exists az storage account show \
         --name "${SA_NAME}" \
-        --resource-group "${gAZ_RG}" \
-        >/dev/null 2>&1; then
-        printf " ALREADY EXISTS."
-
+        --resource-group "${gAZ_RG}"; then
         log "Deleting Storage Account: '${SA_NAME}' ..."
         printf "\n"
         az storage account delete \
@@ -116,8 +108,6 @@ az_storageaccount_delete() {
             --output none \
             --yes
         printf " DELETED."
-    else
-        printf " DOES NOT EXISTS!"
     fi
     az_del_resource "sa"
 }

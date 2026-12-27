@@ -1,45 +1,4 @@
 
-
-```bash
-#!/usr/bin/env bash
-
-set -euo pipefail
-
-source "$(dirname "$0")/../config/common.sh"
-source "$(dirname "$0")/../config/provision.env"
-
-# Create the Storage Account.
-az storage account create \
-    --resource-group "${RESOURCE_GROUP}" \
-    --name "${STORAGE_ACCOUNT}" \
-    --location "${LOCATION}" \
-    --sku Standard_LRS \
-    --kind StorageV2 \
-    --access-tier Hot \
-    --output none
-
-# Retrieve the connection string.
-STORAGE_CONNECTION_STRING=$(
-    az storage account show-connection-string \
-        --resource-group "${RESOURCE_GROUP}" \
-        --name "${STORAGE_ACCOUNT}" \
-        --query connectionString \
-        --output tsv
-)
-
-# Update application configuration.
-set_env \
-    "../templates/app.env" \
-    "AZURE_STORAGE_ACCOUNT" \
-    "${STORAGE_ACCOUNT}"
-
-# Update Azure Functions configuration.
-set_json \
-    "../templates/local.settings.json" \
-    '["Values","AzureWebJobsStorage"]' \
-    "${STORAGE_CONNECTION_STRING}"
-```
-
 Arquivo	            Estratégia
 .env	              Atualização por chave
 local.settings.json	Atualização com jq

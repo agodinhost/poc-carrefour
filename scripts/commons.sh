@@ -111,10 +111,10 @@ get_parameter_opt() {
     # optional
     local defValue="${2:-}"
 
-    local CUR_STAGE
-    CUR_STAGE="$(get_resource_required '.app.stage')"
+    # Use the loaded stage when it exists. Else read it from the registry.
+    local CUR_STAGE="${gAZ_STAGE:-}"
     if [[ -z "${CUR_STAGE}" ]]; then
-        error "STAGE no set"
+        CUR_STAGE="$(get_resource_required '.app.stage')"
     fi
 
     local value path

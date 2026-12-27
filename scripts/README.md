@@ -41,10 +41,10 @@ You only need Bash and, for lint, ShellCheck.
 ```bash
 # Lint (needs the shellcheck command)
 cd scripts
-shellcheck *.sh tests/*.sh
+shellcheck *.sh actions/*.sh tests/*.sh
 
 # Syntax check (only Bash)
-for f in scripts/*.sh; do bash -n "$f"; done
+for f in scripts/*.sh scripts/actions/*.sh; do bash -n "$f"; done
 
 # Tests (only Bash, no Azure account needed)
 bash scripts/tests/shellcheck.test.sh
@@ -52,18 +52,35 @@ bash scripts/tests/shellcheck.test.sh
 
 The test needs ShellCheck and does not touch Azure.
 
+## How to run an action
+
+`azr.sh` runs one action. It takes the resource name and the action name.
+
+```bash
+bash azr.sh otel create
+bash azr.sh otel delete
+bash azr.sh aca create
+```
+
+Resources: `aca appconfig cosmosdb function keyvault otel resource-group servicebus storage-account vnet`.
+
+`azr.sh` reads `actions/<action>-<resource>.sh`. Each action file is small.
+It sources its commons file and runs the action, so no action lives in the dispatcher.
+
 ## Script names
 
+- `azr.sh`: the dispatcher. It checks the arguments and runs one action file.
 - `xx-*.sh`: prepare the files the other scripts read. Example: set the app name and the stage.
-- `create-*.sh`: create one resource group or one resource.
-- `zz-delete-*.sh`: delete one resource group or one resource.
+- `actions/create-<resource>.sh`: create one resource group or one resource.
+- `actions/delete-<resource>.sh`: delete one resource group or one resource.
 - `commons.sh`, `commons-az.sh`, `commons-az-*.sh`: shared functions only. They are never run alone.
 
-## Add a new script
+## Add a new action
 
-1. Create the file in this folder. Use the name `create-<resource>.sh` or `zz-delete-<resource>.sh`.
-   Start the file with `#!/usr/bin/env bash`.
-2. Source `commons-az-<resource>.sh` when it exists. Else source `commons-az.sh`.
+1. Create the file `actions/<action>-<resource>.sh`. The action is `create` or `delete`.
+   Start the file with a short `#` comment and the line `# Usage: bash azr.sh <resource> <action>`.
+2. Source `../commons-az-<resource>.sh` when it exists. Else source `../commons-az.sh`.
+   Use `source "$(dirname "${BASH_SOURCE[0]}")/../commons-az.sh"`.
    These files already source `commons.sh`.
 3. Call `az_preconditions` and then `resources_load_rg` (or `resources_load_app`).
 4. Read and write the resource registry with the stage variants: `az_get_resource`,
@@ -88,7 +105,9 @@ The test needs ShellCheck and does not touch Azure.
 
 ## Files
 
-- `*.sh`: provisioning scripts. See **Script names** above.
+- `azr.sh`: the dispatcher.
+- `actions/*.sh`: one file per resource and action. See **Script names** above.
+- `xx-*.sh`: preparation scripts.
 - `commons.sh`: shared functions without Azure calls (`error`, `log`, `validate_stage`,
   `get_resource`, `set_resource`, `get_parameter_opt`, `foreach_parameter`, ...).
 - `commons-az.sh`: shared Azure functions (`az_preconditions`, `resources_load_rg`,
@@ -99,5 +118,5 @@ The test needs ShellCheck and does not touch Azure.
 - `AZR-PARAMETERS.yaml`: manual parameters. The scripts only read it.
 - `AZR-RESOURCES.yaml`: resource registry. The scripts read and write it.
 - `.shellcheckrc`: ShellCheck configuration for this folder.
-- `tests/shellcheck.test.sh`: ShellCheck test for the commons, `xx`, create and delete scripts.
+- `tests/shellcheck.test.sh`: ShellCheck test for the dispatcher, the commons, the `xx` scripts and the actions.
 - `scraps/`: old files that no script uses. Do not add new files here.

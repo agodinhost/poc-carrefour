@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# Runs ShellCheck on every commons, xx, create and delete script.
+# Runs ShellCheck on the dispatcher, the commons, the xx scripts and every action.
 # Run from any folder: bash scripts/tests/shellcheck.test.sh
 # Needs the shellcheck command in PATH.
 # ---------------------------------------------------------------------------
@@ -19,12 +19,12 @@ cd "${gSCRIPTS_DIR}" || exit 1
 # ShellCheck reads .shellcheckrc in the current folder.
 gFILES=(
     commons*.sh
+    azr.sh
 )
 
 shopt -s nullglob
 gFILES+=(xx-*.sh)
-gFILES+=(create-*.sh)
-gFILES+=(zz-delete-*.sh)
+gFILES+=(actions/*.sh)
 shopt -u nullglob
 
 gFAILED=0

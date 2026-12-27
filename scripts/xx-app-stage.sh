@@ -3,7 +3,7 @@
 # Prerequisites: Azure CLI (https://aka.ms/azure-cli) and `az login`.
 # Requires an authenticated Azure CLI session (az login).
 # ---------------------------------------------------------------------------
-source "$(dirname "${0}")/commons.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons.sh"
 
 AZR_STAGE="${1:?Usage: <stage:dev|hml|prd>}"
 

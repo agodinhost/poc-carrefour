@@ -1,14 +1,11 @@
 # Azure Resource Group functions.
-source "$(dirname "${0}")/commons-az.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 
 az_resourcegroup_create() {
     local RG_NAME="${1}"
     log "Checking Resource Group: '${RG_NAME}' ..."
-    if az group show --name "${RG_NAME}" >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
-    else
-        printf ' DOES NOT EXISTS!'
+    if ! az_resource_exists az group show --name "${RG_NAME}"; then
         az_resource_provider_register "Microsoft.Resources"
         log "Creating Resource Group '${RG_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az group create \
@@ -24,11 +21,8 @@ az_resourcegroup_create() {
 az_resourcegroup_delete() {
     local RG_NAME="${1}"
     log "Checking Resource Group: '${RG_NAME}' ..."
-    if az group show \
-        --name "${RG_NAME}" \
-        >/dev/null 2>&1; then
-        printf " ALREADY EXISTS."
-
+    if az_resource_exists az group show \
+        --name "${RG_NAME}"; then
         log "Deleting Resource Group: '${RG_NAME}' ..."
         printf "\n"
         az group delete \
@@ -37,8 +31,6 @@ az_resourcegroup_delete() {
             --yes
             #--no-wait
         printf " DELETED."
-    else
-        printf " DOES NOT EXISTS!"
     fi
     az_del_resource "rg"
 }

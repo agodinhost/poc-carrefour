@@ -1,5 +1,5 @@
 # Azure Key Vault functions.
-source "$(dirname "${0}")/commons-az.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 
 # sku = standard OU premium, não tem free tier.
@@ -7,10 +7,7 @@ source "$(dirname "${0}")/commons-az.sh"
 az_keyvault_create() {
     local KV_NAME="${1}"
     log "Checking Key Vault: '${KV_NAME}' ..."
-    if az keyvault show --name "${KV_NAME}" >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
-    else
-        printf ' DOES NOT EXISTS!'
+    if ! az_resource_exists az keyvault show --name "${KV_NAME}"; then
         az_resource_provider_register "Microsoft.KeyVault"
         log "Creating Key Vault '${KV_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az keyvault create \
@@ -29,12 +26,9 @@ az_keyvault_create() {
 az_keyvault_delete() {
     local KV_NAME="${1}"
     log "Checking Key Vault: '${KV_NAME}' ..."
-    if az keyvault show \
+    if az_resource_exists az keyvault show \
         --name "${KV_NAME}" \
-        --resource-group "${gAZ_RG}" \
-        >/dev/null 2>&1; then
-        printf " ALREADY EXISTS."
-
+        --resource-group "${gAZ_RG}"; then
         log "Deleting Key Vault: '${KV_NAME}' ..."
         printf "\n"
         az keyvault delete \
@@ -51,8 +45,6 @@ az_keyvault_delete() {
             --location "${gAZ_LOCATION}" \
             --output none
         printf " PURGED."
-    else
-        printf " DOES NOT EXISTS!"
     fi
     az_del_resource "keyvault"
 }

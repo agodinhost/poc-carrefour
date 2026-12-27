@@ -1,5 +1,5 @@
 # Azure Service Bus functions.
-source "$(dirname "${0}")/commons-az.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 
 az_servicebus_set_connection() {
@@ -24,13 +24,9 @@ az_servicebus_create() {
     local SBUS_NAME="${1}"
 
     log "Checking the Azure Service Bus '${SBUS_NAME}' ..."
-    if az servicebus namespace show \
+    if ! az_resource_exists az servicebus namespace show \
         --resource-group "${gAZ_RG}" \
-        --name "${SBUS_NAME}" \
-        >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
-    else
-        printf ' DOES NOT EXISTS!'
+        --name "${SBUS_NAME}"; then
         az_resource_provider_register "Microsoft.ServiceBus"
         log "Creating the Service Bus '${SBUS_NAME}' ..."
         az servicebus namespace create \
@@ -49,14 +45,10 @@ az_servicebus_create() {
     SBUS_TOPIC="$(get_parameter_opt "servicebus.topic" "${SBUS_TOPIC_DEF}")"
 
     log "Checking the Azure Service Bus TOPIC '${SBUS_TOPIC}' ..."
-    if az servicebus topic show \
+    if ! az_resource_exists az servicebus topic show \
         --resource-group "${gAZ_RG}" \
         --namespace-name "${SBUS_NAME}" \
-        --name "${SBUS_TOPIC}" \
-        >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
-    else
-        printf ' DOES NOT EXISTS!'
+        --name "${SBUS_TOPIC}"; then
         log "Creating the Service Bus TOPIC '${SBUS_TOPIC}' ..."
         az servicebus topic create \
           --resource-group "${gAZ_RG}" \
@@ -72,15 +64,11 @@ az_servicebus_create() {
     SBUS_SUBSCRIPTION="$(get_parameter_opt "servicebus.subscription" "${SBUS_SUBSCRIPTION_DEF}")"
 
     log "Checking the Azure Service Bus SUBSCRIPTION '${SBUS_SUBSCRIPTION}' ..."
-    if az servicebus topic subscription show \
+    if ! az_resource_exists az servicebus topic subscription show \
         --resource-group "${gAZ_RG}" \
         --namespace-name "${SBUS_NAME}" \
         --topic-name "${SBUS_TOPIC}" \
-        --name "${SBUS_SUBSCRIPTION}" \
-        >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
-    else
-        printf ' DOES NOT EXISTS!'
+        --name "${SBUS_SUBSCRIPTION}"; then
         log "Creating the Service Bus SUBSCRIPTION '${SBUS_SUBSCRIPTION}' ..."
         az servicebus topic subscription create \
           --resource-group "${gAZ_RG}" \
@@ -97,12 +85,9 @@ az_servicebus_create() {
 az_servicebus_delete() {
     local SBUS_NAME="${1}"
     log "Checking Service Bus: '${SBUS_NAME}' ..."
-    if az servicebus namespace show \
+    if az_resource_exists az servicebus namespace show \
         --name "${SBUS_NAME}" \
-        --resource-group "${gAZ_RG}" \
-        >/dev/null 2>&1; then
-        printf " ALREADY EXISTS."
-
+        --resource-group "${gAZ_RG}"; then
         log "Deleting Service Bus: '${SBUS_NAME}' ..."
         printf "\n"
         az servicebus namespace delete \
@@ -110,8 +95,6 @@ az_servicebus_delete() {
             --resource-group "${gAZ_RG}" \
             --output none
         printf " DELETED."
-    else
-        printf " DOES NOT EXISTS!"
     fi
     az_del_resource "servicebus"
 }

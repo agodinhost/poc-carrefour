@@ -1,5 +1,5 @@
 # Azure Function App functions.
-source "$(dirname "${0}")/commons-az.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 #TODO: today we are creating ONE function - but the configuration should support more than one function.
 
@@ -74,14 +74,9 @@ az_function_create() {
     STORAGE_NAME="$(az_get_resource_required "sa.name")"
 
     log "Checking the Function App '${FUNCTION_NAME}' ..."
-    if az functionapp show \
+    if ! az_resource_exists az functionapp show \
         --name "${FUNCTION_NAME}" \
-        --resource-group "${gAZ_RG}" \
-        >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
-    else
-        printf ' DOES NOT EXISTS!'
-
+        --resource-group "${gAZ_RG}"; then
         az_resource_provider_register "Microsoft.Web"
 
         log "Creating the Function App '${FUNCTION_NAME}' in '${gAZ_LOCATION}' ..."
@@ -108,12 +103,9 @@ az_function_delete() {
     local FUNCTION_NAME="${1}"
 
     log "Checking the Function App: '${FUNCTION_NAME}' ..."
-    if az functionapp show \
+    if az_resource_exists az functionapp show \
         --name "${FUNCTION_NAME}" \
-        --resource-group "${gAZ_RG}" \
-        >/dev/null 2>&1; then
-        printf " ALREADY EXISTS."
-
+        --resource-group "${gAZ_RG}"; then
         log "Deleting the Function App: '${FUNCTION_NAME}' ..."
         printf "\n"
         az functionapp delete \
@@ -121,8 +113,6 @@ az_function_delete() {
             --resource-group "${gAZ_RG}" \
             --output none
         printf " DELETED."
-    else
-        printf " DOES NOT EXISTS!"
     fi
     az_del_resource "function"
 }

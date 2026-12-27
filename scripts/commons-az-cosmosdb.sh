@@ -1,5 +1,5 @@
 # Azure Cosmos DB functions.
-source "$(dirname "${0}")/commons-az.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons-az.sh"
 
 az_cosmosdb_set_endpoint() {
     local COSMOSDB_NAME="${1}"
@@ -79,15 +79,12 @@ az_cosmosdb_database_ensure() {
     COSMOSDB_DATABASE="$(get_parameter_opt "cosmosdb.database.name")"
 
     log "Checking the Cosmos DB Database '${COSMOSDB_DATABASE}' ..."
-    if az cosmosdb sql database show \
+    if az_resource_exists az cosmosdb sql database show \
         --account-name "${COSMOSDB_NAME}" \
         --name "${COSMOSDB_DATABASE}" \
-        --resource-group "${gAZ_RG}" \
-        >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
+        --resource-group "${gAZ_RG}"; then
         return 0
     fi
-    printf ' DOES NOT EXISTS!'
 
     local DB_PATH DB_JSON
     DB_PATH="$(az_parameter_path "cosmosdb.database")"
@@ -127,16 +124,13 @@ az_cosmosdb_container_ensure() {
     local COSMOSDB_RG="${6}"
 
     log "Checking the Cosmos DB Container '${COSMOSDB_CONTAINER}' ..."
-    if az cosmosdb sql container show \
+    if az_resource_exists az cosmosdb sql container show \
         --name "${COSMOSDB_CONTAINER}" \
         --database-name "${COSMOSDB_DATABASE}" \
         --account-name "${COSMOSDB_NAME}" \
-        --resource-group "${COSMOSDB_RG}" \
-        >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
+        --resource-group "${COSMOSDB_RG}"; then
         return 0
     fi
-    printf ' DOES NOT EXISTS!'
 
     local CAPACITY_MODE
     CAPACITY_MODE="$(get_parameter_opt "cosmosdb.capacityMode" "Provisioned")"
@@ -249,14 +243,9 @@ az_cosmosdb_create() {
     local COSMOSDB_NAME="${1}"
 
     log "Checking the Azure Cosmos DB '${COSMOSDB_NAME}' ..."
-    if az cosmosdb show \
+    if ! az_resource_exists az cosmosdb show \
     --name "${COSMOSDB_NAME}" \
-    --resource-group "${gAZ_RG}" \
-    >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
-    else
-        printf ' DOES NOT EXISTS!'
-
+    --resource-group "${gAZ_RG}"; then
         az_resource_provider_register "Microsoft.DocumentDB"
         az_cosmosdb_account_create "${COSMOSDB_NAME}"
     fi
@@ -275,12 +264,9 @@ az_cosmosdb_create() {
 az_cosmosdb_delete() {
     local COSMOSDB_NAME="${1}"
     log "Checking Cosmos DB: '${COSMOSDB_NAME}' ..."
-    if az cosmosdb show \
+    if az_resource_exists az cosmosdb show \
         --name "${COSMOSDB_NAME}" \
-        --resource-group "${gAZ_RG}" \
-        >/dev/null 2>&1; then
-        printf " ALREADY EXISTS."
-
+        --resource-group "${gAZ_RG}"; then
         log "Deleting Cosmos DB: '${COSMOSDB_NAME}' ..."
         printf "\n"
         az cosmosdb delete \
@@ -288,8 +274,6 @@ az_cosmosdb_delete() {
             --resource-group "${gAZ_RG}" \
             --output none
         printf " DELETED."
-    else
-        printf " DOES NOT EXISTS!"
     fi
     az_del_resource "cosmosdb"
 }

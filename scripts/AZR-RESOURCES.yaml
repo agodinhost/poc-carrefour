@@ -9,12 +9,10 @@ app:
   name: poc-carrefour
   # The UNIQUE current stage. All provisioning scripts will the current stage to work.
   stage: dev
-
   # The global location. Optionally we can have different locations on each stage.
   region: brazilsouth
   # The price tier. Optionally we can have different price tiers on each stage.
   tier: Free
-
   dev:
     rg:
       name: poc-carrefour-rg-dev

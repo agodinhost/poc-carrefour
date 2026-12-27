@@ -1,5 +1,5 @@
 # Azure App Configuration functions.
-source "$(dirname "${0}")/commons-az.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 
 az_appconfig_purge() {
@@ -81,11 +81,7 @@ az_appconfig_grant_access() {
 az_appconfig_purge_and_create() {
     local APPCONFIG_NAME="${1}"
     log "Checking the App Configuration STORE: '${APPCONFIG_NAME}' ..."
-    if az appconfig show --name "${APPCONFIG_NAME}" --resource-group "${gAZ_RG}" >/dev/null 2>&1; then
-        printf " ALREADY EXISTS."
-        return 0
-    else
-        printf " DOES NOT EXISTS!"
+    if ! az_resource_exists az appconfig show --name "${APPCONFIG_NAME}" --resource-group "${gAZ_RG}"; then
         az_resource_provider_register "Microsoft.AppConfiguration"
         if az_appconfig_purge "${APPCONFIG_NAME}"; then
             echo "Waiting for STORE to become available..."
@@ -106,12 +102,9 @@ az_appconfig_purge_and_create() {
 az_appconfig_delete() {
     local APPCONFIG_NAME="${1}"
     log "Checking App Configuration STORE: '${APPCONFIG_NAME}' ..."
-    if az appconfig show \
+    if az_resource_exists az appconfig show \
         --name "${APPCONFIG_NAME}" \
-        --resource-group "${gAZ_RG}" \
-        >/dev/null 2>&1; then
-        printf " ALREADY EXISTS."
-
+        --resource-group "${gAZ_RG}"; then
         log "Deleting App Configuration STORE: '${APPCONFIG_NAME}' ..."
         printf "\n"
         az appconfig delete \
@@ -124,8 +117,6 @@ az_appconfig_delete() {
         if az_appconfig_purge "${APPCONFIG_NAME}"; then
             echo "Waiting for STORE to become available ..."
         fi
-    else
-        printf " DOES NOT EXISTS!"
     fi
     az_del_resource "appconfig"
 }

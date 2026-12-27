@@ -1,13 +1,7 @@
-source "$(dirname "${0}")/commons.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons.sh"
 
 # Shared Azure functions. Per-resource files import this file.
-
-# Fail fast on errors, unset variables, and pipeline failures.
-set -euo pipefail
-
-# Git Bash / MSYS rewrites arguments that look like Unix paths, which corrupts Azure
-# resource IDs such as /subscriptions/<id>/resourceGroups/<rg>/... Pass them through verbatim.
-export MSYS_NO_PATHCONV=1
+# commons.sh already sets the shell options and MSYS_NO_PATHCONV.
 
 # ----------------------------------------------------------------------------------------------------------------------
 
@@ -87,6 +81,18 @@ az_set_resource_once() {
 az_del_resource() {
     local path="${1:?Property path is required}"
     del_resource ".app.${gAZ_STAGE}.${path#.}"
+}
+
+# Checks whether an Azure CLI read command finds the resource.
+# Prints the standard state line and returns 0 when the resource exists.
+# > if az_resource_exists az group show --name "${RG_NAME}"; then
+az_resource_exists() {
+    if "$@" >/dev/null 2>&1; then
+        printf ' ALREADY EXISTS.'
+        return 0
+    fi
+    printf ' DOES NOT EXISTS!'
+    return 1
 }
 
 # Stops when the resource is already recorded for the current stage.

@@ -1,13 +1,10 @@
 # Azure Container Apps functions.
-source "$(dirname "${0}")/commons-az.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons-az.sh"
 
 # Installs the containerapp CLI extension if it is not present.
 az_aca_extension_ensure() {
     log "Checking the 'containerapp' CLI extension ..."
-    if az extension show --name containerapp >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
-    else
-        printf ' DOES NOT EXISTS!'
+    if ! az_resource_exists az extension show --name containerapp; then
         log "Installing the 'containerapp' CLI extension ..."
         if ! az extension add --name containerapp --yes --output none; then
             error "Failed to install the 'containerapp' CLI extension."
@@ -33,13 +30,9 @@ az_aca_registry_ensure() {
     fi
 
     log "Checking the Container Registry '${ACR_NAME}' ..."
-    if az acr show \
+    if ! az_resource_exists az acr show \
         --name "${ACR_NAME}" \
-        --resource-group "${gAZ_RG}" \
-        >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
-    else
-        printf ' DOES NOT EXISTS!'
+        --resource-group "${gAZ_RG}"; then
         az_resource_provider_register "Microsoft.ContainerRegistry"
         log "Creating the Container Registry '${ACR_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az acr create \
@@ -62,17 +55,13 @@ az_aca_environment_ensure() {
     local WORKSPACE_NAME
     WORKSPACE_NAME="$(az_get_resource "otel.workspace.name")"
     if [[ -z "${WORKSPACE_NAME}" ]]; then
-        error "Log Analytics workspace is missing in AZR-RESOURCES.yaml. Run create-otel.sh first."
+        error "Log Analytics workspace is missing in AZR-RESOURCES.yaml. Run 'bash azr.sh otel create' first."
     fi
 
     log "Checking the Container Apps Environment '${ENV_NAME}' ..."
-    if az containerapp env show \
+    if ! az_resource_exists az containerapp env show \
         --name "${ENV_NAME}" \
-        --resource-group "${gAZ_RG}" \
-        >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
-    else
-        printf ' DOES NOT EXISTS!'
+        --resource-group "${gAZ_RG}"; then
         az_resource_provider_register "Microsoft.App"
 
         local WORKSPACE_ID WORKSPACE_KEY
@@ -152,13 +141,9 @@ az_aca_container_ensure() {
     done < <(az_json_to_args "${json}" "name,image")
 
     log "Checking the Container App '${APP_NAME}' ..."
-    if az containerapp show \
+    if ! az_resource_exists az containerapp show \
         --name "${APP_NAME}" \
-        --resource-group "${gAZ_RG}" \
-        >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
-    else
-        printf ' DOES NOT EXISTS!'
+        --resource-group "${gAZ_RG}"; then
         log "Creating the Container App '${APP_NAME}' ..."
         printf '\n'
         if ! az containerapp create \
@@ -264,11 +249,9 @@ az_aca_delete() {
         [[ -z "${APP_NAME}" ]] && continue
 
         log "Checking the Container App '${APP_NAME}' ..."
-        if az containerapp show \
+        if az_resource_exists az containerapp show \
             --name "${APP_NAME}" \
-            --resource-group "${gAZ_RG}" \
-            >/dev/null 2>&1; then
-            printf ' ALREADY EXISTS.'
+            --resource-group "${gAZ_RG}"; then
             log "Deleting the Container App '${APP_NAME}' ..."
             printf '\n'
             az containerapp delete \
@@ -277,17 +260,13 @@ az_aca_delete() {
                 --yes \
                 --output none
             printf ' DELETED.'
-        else
-            printf ' DOES NOT EXISTS!'
         fi
     done <<< "${CONTAINERS}"
 
     log "Checking the Container Apps Environment '${ENV_NAME}' ..."
-    if az containerapp env show \
+    if az_resource_exists az containerapp env show \
         --name "${ENV_NAME}" \
-        --resource-group "${gAZ_RG}" \
-        >/dev/null 2>&1; then
-        printf ' ALREADY EXISTS.'
+        --resource-group "${gAZ_RG}"; then
         log "Deleting the Container Apps Environment '${ENV_NAME}' ..."
         printf '\n'
         az containerapp env delete \
@@ -296,8 +275,6 @@ az_aca_delete() {
             --yes \
             --output none
         printf ' DELETED.'
-    else
-        printf ' DOES NOT EXISTS!'
     fi
     az_del_resource "aca"
 
@@ -311,11 +288,9 @@ az_aca_delete() {
         printf ' KEPT.'
     elif [[ -n "${ACR_NAME}" ]]; then
         log "Checking the Container Registry '${ACR_NAME}' ..."
-        if az acr show \
+        if az_resource_exists az acr show \
             --name "${ACR_NAME}" \
-            --resource-group "${gAZ_RG}" \
-            >/dev/null 2>&1; then
-            printf ' ALREADY EXISTS.'
+            --resource-group "${gAZ_RG}"; then
             log "Deleting the Container Registry '${ACR_NAME}' ..."
             printf '\n'
             az acr delete \
@@ -324,8 +299,6 @@ az_aca_delete() {
                 --yes \
                 --output none
             printf ' DELETED.'
-        else
-            printf ' DOES NOT EXISTS!'
         fi
     fi
     az_del_resource "acr"

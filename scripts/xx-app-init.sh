@@ -3,7 +3,7 @@
 # Prerequisites: Azure CLI (https://aka.ms/azure-cli) and `az login`.
 # Requires an authenticated Azure CLI session (az login).
 # ---------------------------------------------------------------------------
-source "$(dirname "${0}")/commons.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons.sh"
 
 #TODO: parameters from command line OR AZR-PARAMETERS.yaml
 AZR_APP_NAME="${1:?Usage: <app-name> [stage:dev|hml|prd] [region:brazilsouth] [tier:Free]}"
