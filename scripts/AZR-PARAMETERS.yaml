@@ -41,15 +41,51 @@ app:
 
   cosmosdb:
 #    name: poc-carrefour-cosmosdb-dev
-    # Serverless - por tests and pocs | Provisioned - for production.
+    # Serverless - for tests and pocs | Provisioned - for production.
     capacityMode: Serverless
+    # Default consistency level: BoundedStaleness, ConsistentPrefix, Eventual, Session, Strong.
     consistencyLevel: Session
+
+    # Parameters for `az cosmosdb create`.
+    # Add any option of `az cosmosdb create` here in camelCase, without the leading "--".
+    # Map values become JSON. Lists become space-separated values.
+    # Available options: assignIdentity, capabilities, defaultConsistencyLevel,
+    # defaultIdentity, defaultPriorityLevel, disableKeyBasedMetadataWriteAccess,
+    # disableLocalAuth, enableAnalyticalStorage, enableAutomaticFailover,
+    # enableBurstCapacity, enableFreeTier, enableMultipleWriteLocations,
+    # enablePartitionMerge, enablePbe, enablePrppAutoscale, enableVirtualNetwork,
+    # ipRangeFilter, keyUri, kind, locations, maxInterval, maxStalenessPrefix,
+    # minimalTlsVersion, networkAclBypass, networkAclBypassResourceIds,
+    # publicNetworkAccess, serverVersion, tags, virtualNetworkRules,
+    # analyticalStorageSchemaType, backupInterval, backupPolicyType,
+    # backupRedundancy, backupRetention, continuousTier, isRestoreRequest,
+    # restoreSource, restoreTimestamp, databasesToRestore,
+    # gremlinDatabasesToRestore, tablesToRestore.
+    account:
+      kind: GlobalDocumentDB
+      enableFreeTier: true
+      # locations: default is app.region with failoverPriority=0 and isZoneRedundant=false.
+      # Example to override:
+      # locations:
+      #   - regionName: brazilsouth
+      #     failoverPriority: 0
+      #     isZoneRedundant: false
+
     database:
       name: API-Lancamentos
-      # Define the maximum throughput for autoscale database (e.g., 4000 RU/s)
-      # Conta Serverless NÃO TEM ISSO!
-      #autoscaleMaxThroughput: 4000
+      # Parameters for `az cosmosdb sql database create` (Provisioned mode only).
+      # Add any option of the command here in camelCase.
+      #throughput: 400
+      #maxThroughput: 4000
 
+      # Each entry creates one container with `az cosmosdb sql container create`.
+      # The key is the container name, unless the entry has a name property.
+      # Add any option of the command here in camelCase:
+      # partitionKeyPath, ttl, throughput, maxThroughput, analyticalStorageTtl,
+      # indexingMode, indexingPolicy, idx, uniqueKeyPolicy,
+      # conflictResolutionPolicy, cep, fullTextPolicy, vectorEmbeddings,
+      # partitionKeyVersion.
+      # lease creates a change feed lease container with partition key /id.
       containers:
         Lancamentos:
           partitionKeyPath: /comercianteId
@@ -60,6 +96,7 @@ app:
           partitionKeyPath: /comercianteId
           ttl: 63072000
           indexingMode: consistent
+          lease: SaldosDiarios-LEASE
 
   dev:
 #    rg:
