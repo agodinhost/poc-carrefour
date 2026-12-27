@@ -10,6 +10,8 @@ set -euo pipefail
 # resource IDs such as /subscriptions/<id>/resourceGroups/<rg>/... Pass them through verbatim.
 export MSYS_NO_PATHCONV=1
 
+# ----------------------------------------------------------------------------------------------------------------------
+
 resources_load_app() {
     gAZ_APP_NAME="$(get_resource_required '.app.name')"
     gAZ_LOCATION="$(get_resource_required '.app.region')"
@@ -71,6 +73,43 @@ az_preconditions_func() {
     fi
     printf ' YES.'
     log "Azure Functions Core Tools: $("${FUNC}" --version | tail -1)"
+}
+
+# ----------------------------------------------------------------------------------------------------------------------
+
+# Reads a YAML property using the current stage context.
+az_get_resource() {
+    local path="${1:?Property path is required}"
+    get_resource ".app.${gAZ_STAGE}.${path#.}"
+}
+
+# Reads a required YAML property using the current stage context.
+az_get_resource_required() {
+    local path="${1:?Property path is required}"
+    get_resource_required ".app.${gAZ_STAGE}.${path#.}"
+}
+
+# Creates or updates a YAML string property.
+# Uses the current stage as path context.
+az_set_resource() {
+    local path="${1:?Property path is required}"
+    local value="${2?Property value is required}"
+    set_resource ".app.${gAZ_STAGE}.${path#.}" "${value}"
+}
+
+# Sets a YAML property only when it has no existing value.
+# Uses the current stage as path context.
+az_set_resource_once() {
+    local path="${1:?Property path is required}"
+    local value="${2?Property value is required}"
+    set_resource_once ".app.${gAZ_STAGE}.${path#.}" "${value}"
+}
+
+# Deletes a YAML property.
+# Uses the current stage as path context.
+az_del_resource() {
+    local path="${1:?Property path is required}"
+    del_resource ".app.${gAZ_STAGE}.${path#.}"
 }
 
 # ---------------------------------------------------------------------------

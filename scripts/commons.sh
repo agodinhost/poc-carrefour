@@ -17,11 +17,15 @@ if command -v cygpath >/dev/null 2>&1; then
     gRESOURCES_FILE="$(cygpath -w "${gRESOURCES_FILE}")"
 fi
 
+# ----------------------------------------------------------------------------------------------------------------------
+
 error() { printf '\n### ERROR - %s!' "${*}" >&2; exit 1; }
 
 warn() { printf '\n==> WARNING - %s' "${*}" >&2; }
 
 log() { printf '\n--> %s' "${*}"; }
+
+# ----------------------------------------------------------------------------------------------------------------------
 
 ## Creates the resource file if it does not exist.
 #init_resources() {
@@ -33,13 +37,13 @@ log() { printf '\n--> %s' "${*}"; }
 
 # Reads a YAML property.
 get_resource() {
-    local path="${1}"
+    local path="${1:?Property path is required}"
     yq -r "${path} // \"\"" "${gRESOURCES_FILE}"
 }
 
-# Ensures a required property is available.
+# Reads a required YAML property.
 get_resource_required() {
-    local path="${1}"
+    local path="${1:?Property path is required}"
     local value
     value="$(get_resource "${path}")"
     if [[ -z "${value}" ]]; then
@@ -49,9 +53,10 @@ get_resource_required() {
 }
 
 # Creates or updates a YAML string property.
+# root path, does not uses the stage context.
 set_resource() {
-    local path="${1}"
-    local value="${2}"
+    local path="${1:?Property path is required}"
+    local value="${2:?Property value is required}"
 
     VALUE="${value}" yq -i \
         "${path} = strenv(VALUE)" \
@@ -59,10 +64,10 @@ set_resource() {
 }
 
 # Sets a YAML property only when it has no existing value.
-# Returns 0 when the property already exists.
+# root path, does not uses the stage context.
 set_resource_once() {
-    local path="${1}"
-    local value="${2}"
+    local path="${1:?Property path is required}"
+    local value="${2:?Property value is required}"
     local current
     current="$(get_resource "${path}")"
     if [[ -n "${current}" ]]; then
@@ -71,10 +76,14 @@ set_resource_once() {
     set_resource "${path}" "${value}"
 }
 
+# Deletes a YAML property.
+# root path, does not uses the stage context.
 del_resource() {
-    local path="${1}"
+    local path="${1:?Property path is required}"
     yq -i "del(${path})" "${gRESOURCES_FILE}"
 }
+
+# ----------------------------------------------------------------------------------------------------------------------
 
 # Reads a YAML property.
 get_parameter() {
@@ -152,6 +161,8 @@ foreach_parameter() {
 
     done <<< "${entries}"
 }
+
+# ----------------------------------------------------------------------------------------------------------------------
 
 # Creates or updates a property in an .env file.
 #
