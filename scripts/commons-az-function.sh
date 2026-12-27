@@ -121,11 +121,10 @@ az_function_delete() {
             --resource-group "${gAZ_RG}" \
             --output none
         printf " DELETED."
-
-        az_del_resource "function"
     else
         printf " DOES NOT EXISTS!"
     fi
+    az_del_resource "function"
 }
 
 # EOF

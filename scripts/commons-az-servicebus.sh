@@ -6,6 +6,7 @@ az_servicebus_set_connection() {
     local SBUS_NAME="${1}"
 
     log "Reading the Service Bus CONNECTION string of '${SBUS_NAME}' ..."
+    local SBUS_CONNECTION
     SBUS_CONNECTION="$(az servicebus namespace authorization-rule keys list \
         --namespace-name "${SBUS_NAME}" \
         --resource-group "${gAZ_RG}" \
@@ -109,11 +110,10 @@ az_servicebus_delete() {
             --resource-group "${gAZ_RG}" \
             --output none
         printf " DELETED."
-
-        az_del_resource "servicebus"
     else
         printf " DOES NOT EXISTS!"
     fi
+    az_del_resource "servicebus"
 }
 
 # EOF

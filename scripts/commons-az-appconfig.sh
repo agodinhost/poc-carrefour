@@ -83,7 +83,7 @@ az_appconfig_purge_and_create() {
     log "Checking the App Configuration STORE: '${APPCONFIG_NAME}' ..."
     if az appconfig show --name "${APPCONFIG_NAME}" --resource-group "${gAZ_RG}" >/dev/null 2>&1; then
         printf " ALREADY EXISTS."
-        exit 0
+        return 0
     else
         printf " DOES NOT EXISTS!"
         az_resource_provider_register "Microsoft.AppConfiguration"
@@ -124,11 +124,10 @@ az_appconfig_delete() {
         if az_appconfig_purge "${APPCONFIG_NAME}"; then
             echo "Waiting for STORE to become available ..."
         fi
-
-        az_del_resource "appconfig"
     else
         printf " DOES NOT EXISTS!"
     fi
+    az_del_resource "appconfig"
 }
 
 # EOF

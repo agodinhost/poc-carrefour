@@ -261,6 +261,13 @@ az_cosmosdb_create() {
         az_cosmosdb_account_create "${COSMOSDB_NAME}"
     fi
 
+    # Record the ENDPOINT and the KEY when they are missing, for example when the
+    # account was created outside these scripts.
+    if [[ -z "$(az_get_resource "cosmosdb.endpoint")" ]] ||
+        [[ -z "$(az_get_resource "cosmosdb.key")" ]]; then
+        az_cosmosdb_set_endpoint "${COSMOSDB_NAME}"
+    fi
+
     az_cosmosdb_database_ensure "${COSMOSDB_NAME}"
     az_cosmosdb_containers_ensure "${COSMOSDB_NAME}"
 }
@@ -281,11 +288,10 @@ az_cosmosdb_delete() {
             --resource-group "${gAZ_RG}" \
             --output none
         printf " DELETED."
-
-        az_del_resource "cosmosdb"
     else
         printf " DOES NOT EXISTS!"
     fi
+    az_del_resource "cosmosdb"
 }
 
 # EOF

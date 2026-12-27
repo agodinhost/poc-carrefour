@@ -5,6 +5,6 @@
 # Every script in this folder is Bash.
 shell=bash
 
-# Follow 'source' calls, including "$(dirname "$0")/azure-commons.sh".
+# Follow 'source' calls in this folder, such as commons.sh and commons-az.sh.
 external-sources=true
 source-path=SCRIPTDIR

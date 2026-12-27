@@ -301,9 +301,15 @@ az_aca_delete() {
     fi
     az_del_resource "aca"
 
-    local ACR_NAME
+    # Delete the Container Registry only when these scripts created it with the
+    # default name. A name from the parameters can be shared with other apps.
+    local ACR_NAME ACR_DEFAULT_NAME
     ACR_NAME="$(az_get_resource "acr.name")"
-    if [[ -n "${ACR_NAME}" ]]; then
+    ACR_DEFAULT_NAME="$(az_aca_registry_default_name)"
+    if [[ -n "${ACR_NAME}" && "${ACR_NAME}" != "${ACR_DEFAULT_NAME}" ]]; then
+        log "Container Registry '${ACR_NAME}' is not the default name '${ACR_DEFAULT_NAME}'. It is kept."
+        printf ' KEPT.'
+    elif [[ -n "${ACR_NAME}" ]]; then
         log "Checking the Container Registry '${ACR_NAME}' ..."
         if az acr show \
             --name "${ACR_NAME}" \

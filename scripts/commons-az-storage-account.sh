@@ -88,8 +88,13 @@ az_storageaccount_create() {
             --access-tier "Hot" \
             -o none
         printf ' CREATED.'
+    fi
 
-        az_set_resource_once "sa.name" "${SA_NAME}"
+    # Record the name and the connection string also when the account already exists.
+    if [[ -z "$(az_get_resource "sa.name")" ]]; then
+        az_set_resource "sa.name" "${SA_NAME}"
+    fi
+    if [[ -z "$(az_get_resource "sa.connection")" ]]; then
         az_storageaccount_set_endpoint "${SA_NAME}"
     fi
 }
@@ -111,11 +116,10 @@ az_storageaccount_delete() {
             --output none \
             --yes
         printf " DELETED."
-
-        az_del_resource "sa"
     else
         printf " DOES NOT EXISTS!"
     fi
+    az_del_resource "sa"
 }
 
 # EOF

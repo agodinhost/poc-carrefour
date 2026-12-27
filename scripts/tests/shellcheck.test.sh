@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# Runs ShellCheck on commons.sh, commons-az.sh and every create/delete action.
+# Runs ShellCheck on every commons, xx, create and delete script.
 # Run from any folder: bash scripts/tests/shellcheck.test.sh
 # Needs the shellcheck command in PATH.
 # ---------------------------------------------------------------------------
@@ -22,6 +22,7 @@ gFILES=(
 )
 
 shopt -s nullglob
+gFILES+=(xx-*.sh)
 gFILES+=(create-*.sh)
 gFILES+=(zz-delete-*.sh)
 shopt -u nullglob

@@ -66,11 +66,10 @@ az_vnet_delete() {
             --name "${VNET_NAME}" \
             --output none
         printf " DELETED."
-
-        az_del_resource "vnet"
     else
         printf " DOES NOT EXISTS!"
     fi
+    az_del_resource "vnet"
 }
 
 # EOF

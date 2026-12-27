@@ -51,11 +51,10 @@ az_keyvault_delete() {
             --location "${gAZ_LOCATION}" \
             --output none
         printf " PURGED."
-
-        az_del_resource "keyvault"
     else
         printf " DOES NOT EXISTS!"
     fi
+    az_del_resource "keyvault"
 }
 
 # EOF

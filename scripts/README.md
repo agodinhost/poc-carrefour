@@ -32,7 +32,7 @@ The CI job uses the command line version, so it checks all files together.
 
 ShellCheck reads the file `scripts/.shellcheckrc`.
 That file tells ShellCheck that these scripts are Bash and how to follow
-`source "$(dirname "$0")/azure-commons.sh"`.
+`source "$(dirname "${0}")/commons-az.sh"`.
 
 ## Run the checks on your machine (optional)
 
@@ -52,18 +52,31 @@ bash scripts/tests/shellcheck.test.sh
 
 The test needs ShellCheck and does not touch Azure.
 
+## Script names
+
+- `xx-*.sh`: prepare the files the other scripts read. Example: set the app name and the stage.
+- `create-*.sh`: create one resource group or one resource.
+- `zz-delete-*.sh`: delete one resource group or one resource.
+- `commons.sh`, `commons-az.sh`, `commons-az-*.sh`: shared functions only. They are never run alone.
+
 ## Add a new script
 
-1. Create the file in this folder with the name `NN-name.sh` and a `#!/bin/bash` line.
-2. Copy `commons-az.sh` (or the specific `commons-az-<resource>.sh`) at the start when the script uses Azure, and call
-   `az_preconditions` and `rg_create`.
-3. Quote every variable: write `"${VAR}"`, not `${VAR}`.
-4. Use `"${1:-${AZURE_ENVIRONMENT:-dev}}"` for the environment argument.
-5. Check the file in the CI job (or at <https://www.shellcheck.net>) before you open a pull request.
+1. Create the file in this folder. Use the name `create-<resource>.sh` or `zz-delete-<resource>.sh`.
+   Start the file with `#!/usr/bin/env bash`.
+2. Source `commons-az-<resource>.sh` when it exists. Else source `commons-az.sh`.
+   These files already source `commons.sh`.
+3. Call `az_preconditions` and then `resources_load_rg` (or `resources_load_app`).
+4. Read and write the resource registry with the stage variants: `az_get_resource`,
+   `az_get_resource_required`, `az_set_resource`, `az_set_resource_once` and `az_del_resource`.
+   Write the short path only. Example: `az_get_resource "vnet.name"`.
+   The function adds the `.app.<stage>` part.
+5. Quote every variable: write `"${VAR}"`, not `${VAR}`.
+6. Check the file in the CI job (or at <https://www.shellcheck.net>) before you open a pull request.
 
 ## Good practices for these scripts
 
-- Start with `set -euo pipefail` (fail on error, unset variable and pipeline failure).
+- `commons.sh` sets `set -euo pipefail` (fail on error, unset variable and pipeline failure).
+  Do not set it again in the other files.
 - Use `local` for function variables.
 - Quote all variables. Use `"${VAR}"` when the value can have spaces or special characters.
 - Use `if ! command; then` to check a failure. Do not check `$?` after the command.
@@ -71,13 +84,20 @@ The test needs ShellCheck and does not touch Azure.
 - Keep comments short and in simple language.
 - Do not put secrets in the scripts. Read them from environment variables or Azure Key Vault.
 - Use LF line endings. CRLF makes the script fail on Linux and in GitHub Actions.
-- Keep helper functions in `commons-az.sh`. The tests cover this file.
+- A function in a `commons` file must not call `exit`. Return a status and let the script decide.
 
 ## Files
 
-- `*.sh`: provisioning scripts. The number is the run order.
-- `commons-az.sh`: shared Azure functions (`az_preconditions`, `resources_load_rg`, ...). It sources `commons.sh`.
-- `commons-az-*.sh`: Azure functions per resource. Each one sources `commons-az.sh` and is sourced by its action script.
+- `*.sh`: provisioning scripts. See **Script names** above.
+- `commons.sh`: shared functions without Azure calls (`error`, `log`, `validate_stage`,
+  `get_resource`, `set_resource`, `get_parameter_opt`, `foreach_parameter`, ...).
+- `commons-az.sh`: shared Azure functions (`az_preconditions`, `resources_load_rg`,
+  the `az_*_resource*` stage variants, `az_json_to_args`, `az_resource_provider_register`, ...).
+  It sources `commons.sh`.
+- `commons-az-<resource>.sh`: Azure functions for one resource. Each one sources `commons-az.sh`
+  and is sourced by its action script.
+- `AZR-PARAMETERS.yaml`: manual parameters. The scripts only read it.
+- `AZR-RESOURCES.yaml`: resource registry. The scripts read and write it.
 - `.shellcheckrc`: ShellCheck configuration for this folder.
-- `tests/shellcheck.test.sh`: ShellCheck test for `commons.sh`, `commons-az.sh`, and all create and delete scripts.
-- `*.TODO` and `*.out`: notes and sample output. They are not scripts.
+- `tests/shellcheck.test.sh`: ShellCheck test for the commons, `xx`, create and delete scripts.
+- `scraps/`: old files that no script uses. Do not add new files here.

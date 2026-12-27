@@ -197,11 +197,10 @@ az_otel_delete() {
             --yes \
             --output none
         printf " DELETED."
-
-        az_del_resource "otel"
     else
         printf " DOES NOT EXISTS!"
     fi
+    az_del_resource "otel"
 }
 
 # EOF

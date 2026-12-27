@@ -37,11 +37,10 @@ az_resourcegroup_delete() {
             --yes
             #--no-wait
         printf " DELETED."
-
-        az_del_resource "rg"
     else
         printf " DOES NOT EXISTS!"
     fi
+    az_del_resource "rg"
 }
 
 # EOF
