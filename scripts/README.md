@@ -15,7 +15,7 @@ It does three checks:
 
 1. **Lint:** runs ShellCheck on every `*.sh` file.
 2. **Syntax:** runs `bash -n` on every `*.sh` file.
-3. **Tests:** runs `scripts/tests/azure-commons.test.sh`.
+3. **Tests:** runs `scripts/tests/shellcheck.test.sh`.
 
 You do not install anything on your machine. GitHub runs the checks.
 
@@ -47,10 +47,10 @@ shellcheck *.sh tests/*.sh
 for f in scripts/*.sh; do bash -n "$f"; done
 
 # Tests (only Bash, no Azure account needed)
-bash scripts/tests/azure-commons.test.sh
+bash scripts/tests/shellcheck.test.sh
 ```
 
-The tests use a fake `az` command, so they do not touch Azure.
+The test needs ShellCheck and does not touch Azure.
 
 ## Add a new script
 
@@ -79,5 +79,5 @@ The tests use a fake `az` command, so they do not touch Azure.
 - `commons-az.sh`: shared Azure functions (`az_preconditions`, `resources_load_rg`, ...). It sources `commons.sh`.
 - `commons-az-*.sh`: Azure functions per resource. Each one sources `commons-az.sh` and is sourced by its action script.
 - `.shellcheckrc`: ShellCheck configuration for this folder.
-- `tests/azure-commons.test.sh`: plain Bash tests for `commons-az.sh`.
+- `tests/shellcheck.test.sh`: ShellCheck test for `commons.sh`, `commons-az.sh`, and all create and delete scripts.
 - `*.TODO` and `*.out`: notes and sample output. They are not scripts.

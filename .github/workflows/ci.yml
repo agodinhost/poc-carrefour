@@ -61,4 +61,4 @@ jobs:
         run: for f in scripts/*.sh; do bash -n "$f"; done
 
       - name: Run shell script tests
-        run: bash scripts/tests/azure-commons.test.sh
+        run: bash scripts/tests/shellcheck.test.sh
