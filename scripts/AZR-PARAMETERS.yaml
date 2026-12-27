@@ -98,6 +98,14 @@ app:
           indexingMode: consistent
           lease: SaldosDiarios-LEASE
 
+  function:
+    # Parameters for `az functionapp create`.
+    # Defaults: java / 21 / 4 / Linux.
+    #runtime: java
+    #runtimeVersion: "21"
+    #functionsVersion: "4"
+    #osType: Linux
+
   otel:
     # Log Analytics workspace retention in days.
     # Default per stage: dev=30, hml=30, prd=90.
