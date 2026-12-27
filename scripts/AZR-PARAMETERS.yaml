@@ -106,6 +106,37 @@ app:
     #functionsVersion: "4"
     #osType: Linux
 
+  aca:
+    # Container Registry name. Default: <app name, letters and numbers only>acr<stage>.
+    #registryName: poccarrefouracrdev
+
+    # Parameters for `az containerapp env create`.
+    # Add any option of the command here in camelCase, without the leading "--".
+    # Logs workspace is read from `otel.workspace.name` in AZR-RESOURCES.yaml.
+    #environment:
+    #  zoneRedundant: true
+
+    # Each entry creates one Container App with `az containerapp create`.
+    # The app name is <app name>-<key>-<stage> unless the entry has a name property.
+    # Add any option of the command here in camelCase, without the leading "--".
+    # Default image: mcr.microsoft.com/k8se/quickstart:latest.
+    containers:
+      api:
+        image: mcr.microsoft.com/k8se/quickstart:latest
+        targetPort: 8080
+        ingress: external
+        minReplicas: 1
+        maxReplicas: 10
+        cpu: 0.5
+        memory: 1.0Gi
+      worker:
+        image: mcr.microsoft.com/k8se/quickstart:latest
+        ingress: disabled
+        minReplicas: 0
+        maxReplicas: 10
+        cpu: 0.5
+        memory: 1.0Gi
+
   otel:
     # Log Analytics workspace retention in days.
     # Default per stage: dev=30, hml=30, prd=90.
