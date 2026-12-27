@@ -1,18 +1,5 @@
-#--- #!/usr/bin/env bash
 # Azure Cosmos DB functions.
 source "$(dirname "${0}")/commons-az.sh"
-# ---------------------------------------------------------------------------
-
-# Resolves a parameter path. A stage value overrides the app default.
-az_cosmosdb_param_path() {
-    local SHORT_PATH="${1}"
-    local STAGE_PATH=".app.${gAZ_STAGE}.${SHORT_PATH}"
-    if yq -e "${STAGE_PATH}" "${gPARAMETERS_FILE}" >/dev/null 2>&1; then
-        printf '%s\n' "${STAGE_PATH}"
-        return 0
-    fi
-    printf '.app.%s\n' "${SHORT_PATH}"
-}
 
 az_cosmosdb_set_endpoint() {
     local COSMOSDB_NAME="${1}"
@@ -51,7 +38,7 @@ az_cosmosdb_account_create() {
     CONSISTENCY_LEVEL="$(get_parameter_opt "cosmosdb.consistencyLevel" "Session")"
 
     local ACCOUNT_PATH ACCOUNT_JSON
-    ACCOUNT_PATH="$(az_cosmosdb_param_path "cosmosdb.account")"
+    ACCOUNT_PATH="$(az_parameter_path "cosmosdb.account")"
     ACCOUNT_JSON="$(yq -o=json -I=0 "${ACCOUNT_PATH} // {}" "${gPARAMETERS_FILE}")"
 
     local args=()
@@ -103,7 +90,7 @@ az_cosmosdb_database_ensure() {
     printf ' DOES NOT EXISTS!'
 
     local DB_PATH DB_JSON
-    DB_PATH="$(az_cosmosdb_param_path "cosmosdb.database")"
+    DB_PATH="$(az_parameter_path "cosmosdb.database")"
     DB_JSON="$(yq -o=json -I=0 "${DB_PATH} // {}" "${gPARAMETERS_FILE}")"
 
     local SKIP_KEYS="name,containers"
@@ -248,7 +235,7 @@ az_cosmosdb_containers_ensure() {
 
     local COSMOSDB_DATABASE CONTAINERS_PATH
     COSMOSDB_DATABASE="$(get_parameter_opt "cosmosdb.database.name")"
-    CONTAINERS_PATH="$(az_cosmosdb_param_path "cosmosdb.database.containers")"
+    CONTAINERS_PATH="$(az_parameter_path "cosmosdb.database.containers")"
 
     foreach_parameter \
         "${CONTAINERS_PATH}" \

@@ -1,4 +1,3 @@
-#--- #!/usr/bin/env bash
 # Azure Resource Group functions.
 source "$(dirname "${0}")/commons-az.sh"
 # ---------------------------------------------------------------------------

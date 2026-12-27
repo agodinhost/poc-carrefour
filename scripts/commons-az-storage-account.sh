@@ -1,4 +1,3 @@
-#--- #!/usr/bin/env bash
 # Azure Storage Account functions.
 source "$(dirname "${0}")/commons-az.sh"
 # ---------------------------------------------------------------------------

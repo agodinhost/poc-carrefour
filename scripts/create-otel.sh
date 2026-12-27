@@ -8,10 +8,7 @@ source "$(dirname "${0}")/commons-az-otel.sh"
 az_preconditions
 resources_load_rg
 
-AZR_WORKSPACE="$(az_get_resource "otel.workspace.name")"
-if [[ -n "${AZR_WORKSPACE}" ]]; then
-    error "Log Analytics workspace '${AZR_WORKSPACE}' ALREADY CREATED"
-fi
+az_resource_not_created "otel.workspace.name" "Log Analytics workspace"
 
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZR_WORKSPACE="${gAZ_APP_NAME}-log-${gAZ_STAGE}"

@@ -1,4 +1,3 @@
-#--- #!/usr/bin/env bash
 source "$(dirname "${0}")/commons.sh"
 
 # Shared Azure functions. Per-resource files import this file.
@@ -53,28 +52,6 @@ az_preconditions() {
     printf ' YES.'
 }
 
-az_preconditions_func() {
-    log 'Azure Functions Core Tools installed?'
-    # The Core Tools installer does not always add 'func' to the PATH.
-    FUNC="${FUNC:-func}"
-    if ! command -v "${FUNC}" >/dev/null 2>&1; then
-        for candidate in \
-        "/c/Program Files/Microsoft/Azure Functions Core Tools/func.exe" \
-        "/c/Program Files (x86)/Microsoft/Azure Functions Core Tools/func.exe"; do
-            if [ -x "${candidate}" ]; then
-                FUNC="${candidate}"
-                break
-            fi
-        done
-    fi
-    if ! command -v "${FUNC}" >/dev/null 2>&1; then
-        printf ' NOPE!'
-        error "The Azure Functions Core Tools is not installed"
-    fi
-    printf ' YES.'
-    log "Azure Functions Core Tools: $("${FUNC}" --version | tail -1)"
-}
-
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Reads a YAML property using the current stage context.
@@ -110,6 +87,29 @@ az_set_resource_once() {
 az_del_resource() {
     local path="${1:?Property path is required}"
     del_resource ".app.${gAZ_STAGE}.${path#.}"
+}
+
+# Stops when the resource is already recorded for the current stage.
+az_resource_not_created() {
+    local path="${1:?Property path is required}"
+    local label="${2:?Resource label is required}"
+    local name
+
+    name="$(az_get_resource "${path}")"
+    if [[ -n "${name}" ]]; then
+        error "${label} '${name}' ALREADY CREATED"
+    fi
+}
+
+# Resolves a parameter path. A stage value overrides the app default.
+az_parameter_path() {
+    local SHORT_PATH="${1}"
+    local STAGE_PATH=".app.${gAZ_STAGE}.${SHORT_PATH}"
+    if yq -e "${STAGE_PATH}" "${gPARAMETERS_FILE}" >/dev/null 2>&1; then
+        printf '%s\n' "${STAGE_PATH}"
+        return 0
+    fi
+    printf '.app.%s\n' "${SHORT_PATH}"
 }
 
 # ---------------------------------------------------------------------------

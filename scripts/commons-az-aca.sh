@@ -1,18 +1,5 @@
-#--- #!/usr/bin/env bash
 # Azure Container Apps functions.
 source "$(dirname "${0}")/commons-az.sh"
-# ---------------------------------------------------------------------------
-
-# Resolves a parameter path. A stage value overrides the app default.
-az_aca_param_path() {
-    local SHORT_PATH="${1}"
-    local STAGE_PATH=".app.${gAZ_STAGE}.${SHORT_PATH}"
-    if yq -e "${STAGE_PATH}" "${gPARAMETERS_FILE}" >/dev/null 2>&1; then
-        printf '%s\n' "${STAGE_PATH}"
-        return 0
-    fi
-    printf '.app.%s\n' "${SHORT_PATH}"
-}
 
 # Installs the containerapp CLI extension if it is not present.
 az_aca_extension_ensure() {
@@ -112,7 +99,7 @@ az_aca_environment_ensure() {
         printf ' OK.'
 
         local ENV_PATH ENV_JSON
-        ENV_PATH="$(az_aca_param_path "aca.environment")"
+        ENV_PATH="$(az_parameter_path "aca.environment")"
         ENV_JSON="$(yq -o=json -I=0 "${ENV_PATH} // {}" "${gPARAMETERS_FILE}")"
 
         local args=()
@@ -228,7 +215,7 @@ az_aca_containers_ensure() {
     local ACR_LOGIN_SERVER="${2}"
 
     local CONTAINERS_PATH
-    CONTAINERS_PATH="$(az_aca_param_path "aca.containers")"
+    CONTAINERS_PATH="$(az_parameter_path "aca.containers")"
 
     foreach_parameter \
         "${CONTAINERS_PATH}" \

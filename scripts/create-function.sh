@@ -8,10 +8,7 @@ source "$(dirname "${0}")/commons-az-function.sh"
 az_preconditions
 resources_load_rg
 
-AZR_FUNCTION="$(az_get_resource "function.name")"
-if [[ -n "${AZR_FUNCTION}" ]]; then
-    error "Function App '${AZR_FUNCTION}' ALREADY CREATED"
-fi
+az_resource_not_created "function.name" "Function App"
 
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZR_FUNCTION="${gAZ_APP_NAME}-function-${gAZ_STAGE}"

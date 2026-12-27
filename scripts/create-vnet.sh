@@ -8,10 +8,7 @@ source "$(dirname "${0}")/commons-az-vnet.sh"
 az_preconditions
 resources_load_rg
 
-AZR_VNET="$(az_get_resource "vnet.name")"
-if [[ -n "${AZR_VNET}" ]]; then
-    error "Virtual Network '${AZR_VNET}' ALREADY CREATED"
-fi
+az_resource_not_created "vnet.name" "Virtual Network"
 
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZR_VNET="${gAZ_APP_NAME}-vnet-${gAZ_STAGE}"

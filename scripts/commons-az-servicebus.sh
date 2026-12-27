@@ -1,4 +1,3 @@
-#--- #!/usr/bin/env bash
 # Azure Service Bus functions.
 source "$(dirname "${0}")/commons-az.sh"
 # ---------------------------------------------------------------------------

@@ -1,5 +1,3 @@
-#--- #!/usr/bin/env bash
-
 # Fail fast on errors, unset variables, and pipeline failures.
 set -euo pipefail
 
@@ -24,6 +22,19 @@ error() { printf '\n### ERROR - %s!' "${*}" >&2; exit 1; }
 warn() { printf '\n==> WARNING - %s' "${*}" >&2; }
 
 log() { printf '\n--> %s' "${*}"; }
+
+# Stops when the stage is not one of the supported values.
+validate_stage() {
+    local stage="${1:?Stage is required}"
+
+    case "${stage}" in
+        dev|hml|prd)
+            ;;
+        *)
+            error "Invalid Stage: '${stage}'"
+            ;;
+    esac
+}
 
 # ----------------------------------------------------------------------------------------------------------------------
 
@@ -193,28 +204,6 @@ update_env() {
             if (!found) print key "=" value
         }
     ' "${file}" > "${tmp}" && mv "${tmp}" "${file}"
-}
-
-# Creates or updates a YAML property using yq.
-#
-# > yq '. | keys | .[]' AZR-RESOURCES.yaml
-# > yq '.stages[]' AZR-RESOURCES.yaml
-# > yq '.config | keys | .[]' AZR-RESOURCES.yaml
-# > yq '.config.cosmosdb | keys | .[]' AZR-RESOURCES.yaml
-# > yq '.config.cosmosdb.database' AZR-RESOURCES.yaml
-#
-# > update_yaml \
-# >   "./AZR-RESOURCES.yaml" \
-# >   ".config.cosmosdb.database" \
-# >   "${COSMOSDB_DATABASE}"
-update_yaml() {
-    local file="${1}"
-    local path="${2}"
-    local value="${3}"
-
-    VALUE="${value}" yq -i \
-        "${path} = strenv(VALUE)" \
-        "${file}"
 }
 
 # Creates or updates a JSON property.

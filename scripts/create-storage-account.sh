@@ -8,10 +8,7 @@ source "$(dirname "${0}")/commons-az-storage-account.sh"
 az_preconditions
 resources_load_rg
 
-AZR_SA="$(az_get_resource "sa.name")"
-if [[ -n "${AZR_SA}" ]]; then
-    error "Storage Account '${AZR_SA}' ALREADY CREATED"
-fi
+az_resource_not_created "sa.name" "Storage Account"
 
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZR_TMP="${gAZ_APP_NAME}-${gAZ_STAGE}"

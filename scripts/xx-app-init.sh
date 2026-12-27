@@ -12,13 +12,7 @@ AZR_REGION="${3:-${AZR_REGION:-brazilsouth}}"
 AZR_TIER="${4:-${AZR_TIER:-Free}}"
 
 [[ -z "${AZR_STAGE}" ]] && AZR_STAGE=dev
-case "${AZR_STAGE}" in
-    dev|hml|prd)
-        ;;
-    *)
-        error "Invalid Stage: '${AZR_STAGE}'!"
-        ;;
-esac
+validate_stage "${AZR_STAGE}"
 
 set_resource_once '.app.name' "${AZR_APP_NAME}"
 set_resource_once '.app.region' "${AZR_REGION}"

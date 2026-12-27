@@ -1,4 +1,3 @@
-#--- #!/usr/bin/env bash
 # Azure Monitor (Log Analytics + Application Insights) functions.
 source "$(dirname "${0}")/commons-az.sh"
 # ---------------------------------------------------------------------------

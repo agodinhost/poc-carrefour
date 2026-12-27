@@ -1,4 +1,3 @@
-#--- #!/usr/bin/env bash
 # Azure Key Vault functions.
 source "$(dirname "${0}")/commons-az.sh"
 # ---------------------------------------------------------------------------

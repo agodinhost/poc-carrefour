@@ -1,8 +1,30 @@
-#--- #!/usr/bin/env bash
 # Azure Function App functions.
 source "$(dirname "${0}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 #TODO: today we are creating ONE function - but the configuration should support more than one function.
+
+az_preconditions_func() {
+    log 'Azure Functions Core Tools installed?'
+    # The Core Tools installer does not always add 'func' to the PATH.
+    FUNC="${FUNC:-func}"
+    if ! command -v "${FUNC}" >/dev/null 2>&1; then
+        for candidate in \
+        "/c/Program Files/Microsoft/Azure Functions Core Tools/func.exe" \
+        "/c/Program Files (x86)/Microsoft/Azure Functions Core Tools/func.exe"; do
+            if [ -x "${candidate}" ]; then
+                FUNC="${candidate}"
+                break
+            fi
+        done
+    fi
+    if ! command -v "${FUNC}" >/dev/null 2>&1; then
+        printf ' NOPE!'
+        error "The Azure Functions Core Tools is not installed"
+    fi
+    printf ' YES.'
+    log "Azure Functions Core Tools: $("${FUNC}" --version | tail -1)"
+}
+
 
 #TODO: the parameters below should be loaded according to a configuration inside the AZR-PARAMETERS.yaml
 az_function_parameters_create() {

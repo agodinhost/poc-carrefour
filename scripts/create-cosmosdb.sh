@@ -8,10 +8,7 @@ source "$(dirname "${0}")/commons-az-cosmosdb.sh"
 az_preconditions
 resources_load_rg
 
-AZR_COSMOSDB="$(az_get_resource "cosmosdb.name")"
-if [[ -n "${AZR_COSMOSDB}" ]]; then
-    error "CosmosDB '${AZR_COSMOSDB}' ALREADY CREATED"
-fi
+az_resource_not_created "cosmosdb.name" "CosmosDB"
 
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZR_COSMOSDB="${gAZ_APP_NAME}-cosmosdb-${gAZ_STAGE}"
