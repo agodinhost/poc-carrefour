@@ -8,7 +8,6 @@ az_storageaccount_name_validate() {
     local SA_NAME="${1}"
     if [[ ! "${SA_NAME}" =~ ^[a-z0-9]{3,24}$ ]]; then
         error "Invalid Storage Account name: ${SA_NAME} - Use 3-24 lowercase letters or numbers only"
-        return 1
     fi
 }
 
