@@ -98,6 +98,15 @@ app:
           indexingMode: consistent
           lease: SaldosDiarios-LEASE
 
+  otel:
+    # Log Analytics workspace retention in days.
+    # Default per stage: dev=30, hml=30, prd=90.
+    # Override per stage under app.<stage>.otel.
+    #workspaceRetention: 30
+    # Application Insights App* tables retention in days.
+    # Default per stage: dev=7, hml=30, prd=90.
+    #tableRetention: 7
+
   dev:
 #    rg:
 #      name: poc-carrefour-rg-dev
