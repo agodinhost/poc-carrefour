@@ -53,7 +53,7 @@ az_keyvault_delete() {
             --output none
         printf " PURGED."
 
-        del_resource ".app.${gAZ_STAGE}.keyvault"
+        az_del_resource "keyvault"
     else
         printf " DOES NOT EXISTS!"
     fi

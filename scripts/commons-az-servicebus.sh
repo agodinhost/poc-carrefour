@@ -17,7 +17,7 @@ az_servicebus_set_connection() {
         error "Could not read the Service Bus CONNECTION string of '${SBUS_NAME}'."
     fi
     printf ' OK.'
-    set_resource ".app.${gAZ_STAGE}.servicebus.connection" "${SBUS_CONNECTION}"
+    az_set_resource "servicebus.connection" "${SBUS_CONNECTION}"
 }
 
 az_servicebus_create() {
@@ -41,7 +41,7 @@ az_servicebus_create() {
           --output none
         printf ' CREATED.'
     fi
-    set_resource ".app.${gAZ_STAGE}.servicebus.name" "${SBUS_NAME}"
+    az_set_resource "servicebus.name" "${SBUS_NAME}"
     az_servicebus_set_connection "${SBUS_NAME}"
 
     local SBUS_TOPIC_DEF SBUS_TOPIC
@@ -65,7 +65,7 @@ az_servicebus_create() {
           --output none
         printf ' CREATED.'
     fi
-    set_resource ".app.${gAZ_STAGE}.servicebus.topic" "${SBUS_TOPIC}"
+    az_set_resource "servicebus.topic" "${SBUS_TOPIC}"
 
     local SBUS_SUBSCRIPTION_DEF SBUS_SUBSCRIPTION
     SBUS_SUBSCRIPTION_DEF="${SBUS_NAME}-subscription"
@@ -91,7 +91,7 @@ az_servicebus_create() {
           --output none
         printf ' CREATED.'
     fi
-    set_resource ".app.${gAZ_STAGE}.servicebus.subscription" "${SBUS_SUBSCRIPTION}"
+    az_set_resource "servicebus.subscription" "${SBUS_SUBSCRIPTION}"
 }
 
 az_servicebus_delete() {
@@ -111,7 +111,7 @@ az_servicebus_delete() {
             --output none
         printf " DELETED."
 
-        del_resource ".app.${gAZ_STAGE}.servicebus"
+        az_del_resource "servicebus"
     else
         printf " DOES NOT EXISTS!"
     fi

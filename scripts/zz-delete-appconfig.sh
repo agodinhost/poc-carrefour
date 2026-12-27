@@ -8,7 +8,7 @@ source "$(dirname "${0}")/commons-az-appconfig.sh"
 az_preconditions
 resources_load_rg
 
-AZR_APPCONFIG="$(get_resource_required ".app.${gAZ_STAGE}.appconfig.name")"
+AZR_APPCONFIG="$(az_get_resource_required "appconfig.name")"
 az_appconfig_delete "${AZR_APPCONFIG}"
 
 log "DONE."

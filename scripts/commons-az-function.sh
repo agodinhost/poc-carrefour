@@ -9,17 +9,17 @@ az_function_parameters_create() {
     local FUNCTION_NAME="${1}"
 
     local SBUS_TOPIC SBUS_SUBSCRIPTION SBUS_CONNECTION
-    #SBUS_NAME="$(get_resource_required ".app.${gAZ_STAGE}.servicebus.name")"
-    SBUS_TOPIC="$(get_resource_required ".app.${gAZ_STAGE}.servicebus.topic")"
-    SBUS_SUBSCRIPTION="$(get_resource_required ".app.${gAZ_STAGE}.servicebus.subscription")"
-    SBUS_CONNECTION="$(get_resource_required ".app.${gAZ_STAGE}.servicebus.connection")"
+    #SBUS_NAME="$(az_get_resource_required "servicebus.name")"
+    SBUS_TOPIC="$(az_get_resource_required "servicebus.topic")"
+    SBUS_SUBSCRIPTION="$(az_get_resource_required "servicebus.subscription")"
+    SBUS_CONNECTION="$(az_get_resource_required "servicebus.connection")"
 
     local COSMOSDB_ENDPOINT COSMOSDB_KEY COSMOSDB_DATABASE COSMOSDB_CONTAINER
-    #COSMOSDB_NAME="$(get_resource_required ".app.${gAZ_STAGE}.cosmosdb.name")"
-    COSMOSDB_ENDPOINT="$(get_resource_required ".app.${gAZ_STAGE}.cosmosdb.endpoint")"
-    COSMOSDB_KEY="$(get_resource_required ".app.${gAZ_STAGE}.cosmosdb.key")"
-    COSMOSDB_DATABASE="$(get_resource_required ".app.${gAZ_STAGE}.cosmosdb.database.name")"
-    COSMOSDB_CONTAINER="$(get_resource_required ".app.${gAZ_STAGE}.cosmosdb.database.containers.SaldosDiarios")"
+    #COSMOSDB_NAME="$(az_get_resource_required "cosmosdb.name")"
+    COSMOSDB_ENDPOINT="$(az_get_resource_required "cosmosdb.endpoint")"
+    COSMOSDB_KEY="$(az_get_resource_required "cosmosdb.key")"
+    COSMOSDB_DATABASE="$(az_get_resource_required "cosmosdb.database.name")"
+    COSMOSDB_CONTAINER="$(az_get_resource_required "cosmosdb.database.containers.SaldosDiarios")"
 
     log "Setting the Function App application settings ..."
     if ! az functionapp config appsettings set \
@@ -49,7 +49,7 @@ az_function_create() {
     OS_TYPE="$(get_parameter_opt "function.osType" "Linux")"
 
     local STORAGE_NAME
-    STORAGE_NAME="$(get_resource_required ".app.${gAZ_STAGE}.sa.name")"
+    STORAGE_NAME="$(az_get_resource_required "sa.name")"
 
     log "Checking the Function App '${FUNCTION_NAME}' ..."
     if az functionapp show \
@@ -79,7 +79,7 @@ az_function_create() {
 
         az_function_parameters_create "${FUNCTION_NAME}"
     fi
-    set_resource ".app.${gAZ_STAGE}.function.name" "${FUNCTION_NAME}"
+    az_set_resource "function.name" "${FUNCTION_NAME}"
 }
 
 az_function_delete() {
@@ -100,7 +100,7 @@ az_function_delete() {
             --output none
         printf " DELETED."
 
-        del_resource ".app.${gAZ_STAGE}.function"
+        az_del_resource "function"
     else
         printf " DOES NOT EXISTS!"
     fi

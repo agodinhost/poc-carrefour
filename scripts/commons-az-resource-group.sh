@@ -39,7 +39,7 @@ az_resourcegroup_delete() {
             #--no-wait
         printf " DELETED."
 
-        del_resource ".app.${gAZ_STAGE}.rg"
+        az_del_resource "rg"
     else
         printf " DOES NOT EXISTS!"
     fi

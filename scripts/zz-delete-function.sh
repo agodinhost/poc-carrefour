@@ -8,7 +8,7 @@ source "$(dirname "${0}")/commons-az-function.sh"
 az_preconditions
 resources_load_rg
 
-AZR_FUNCTION="$(get_resource_required ".app.${gAZ_STAGE}.function.name")"
+AZR_FUNCTION="$(az_get_resource_required "function.name")"
 az_function_delete "${AZR_FUNCTION}"
 
 log "DONE."

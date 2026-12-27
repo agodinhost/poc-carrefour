@@ -91,7 +91,7 @@ az_storageaccount_delete() {
             --yes
         printf " DELETED."
 
-        del_resource ".app.${gAZ_STAGE}.sa"
+        az_del_resource "sa"
     else
         printf " DOES NOT EXISTS!"
     fi

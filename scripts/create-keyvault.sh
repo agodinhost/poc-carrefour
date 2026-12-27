@@ -14,7 +14,7 @@ resources_load_rg
 #        ;;
 #esac
 
-AZR_KV="$(get_resource ".app.${gAZ_STAGE}.keyvault.name")"
+AZR_KV="$(az_get_resource "keyvault.name")"
 if [[ -n "${AZR_KV}" ]]; then
     error "Key Vault '${AZR_KV}' ALREADY CREATED"
 fi
@@ -23,6 +23,6 @@ fi
 AZR_KV="${gAZ_APP_NAME}-keyvault-${gAZ_STAGE}"
 log "Key Vault: ${AZR_KV}"
 az_keyvault_create "${AZR_KV}"
-set_resource_once ".app.${gAZ_STAGE}.keyvault.name" "${AZR_KV}"
+az_set_resource_once "keyvault.name" "${AZR_KV}"
 
 log "DONE."

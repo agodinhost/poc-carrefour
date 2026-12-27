@@ -47,7 +47,7 @@ az_vnet_create() {
             --output none
         printf ' CREATED.'
 
-        set_resource ".app.${gAZ_STAGE}.vnet.name" "${VNET_NAME}"
+        az_set_resource "vnet.name" "${VNET_NAME}"
     fi
 }
 
@@ -68,7 +68,7 @@ az_vnet_delete() {
             --output none
         printf " DELETED."
 
-        del_resource ".app.${gAZ_STAGE}.vnet"
+        az_del_resource "vnet"
     else
         printf " DOES NOT EXISTS!"
     fi

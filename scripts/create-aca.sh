@@ -9,7 +9,7 @@ source "$(dirname "${0}")/commons-az-aca.sh"
 az_preconditions
 resources_load_rg
 
-AZR_ACA="$(get_resource ".app.${gAZ_STAGE}.aca.environment.name")"
+AZR_ACA="$(az_get_resource "aca.environment.name")"
 if [[ -n "${AZR_ACA}" ]]; then
     error "Container Apps Environment '${AZR_ACA}' ALREADY CREATED"
 fi

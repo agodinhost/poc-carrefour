@@ -8,7 +8,7 @@ source "$(dirname "${0}")/commons-az-resource-group.sh"
 az_preconditions
 resources_load_app
 
-AZR_RG="$(get_resource ".app.${gAZ_STAGE}.rg.name")"
+AZR_RG="$(az_get_resource "rg.name")"
 if [[ -n "${AZR_RG}" ]]; then
     error "Resource Group '${AZR_RG}' ALREADY CREATED"
 fi
@@ -17,6 +17,6 @@ fi
 AZR_RG="${gAZ_APP_NAME}-rg-${gAZ_STAGE}"
 log "Resource Group: ${AZR_RG}"
 az_resourcegroup_create "${AZR_RG}"
-set_resource_once ".app.${gAZ_STAGE}.rg.name" "${AZR_RG}"
+az_set_resource_once "rg.name" "${AZR_RG}"
 
 log "DONE."

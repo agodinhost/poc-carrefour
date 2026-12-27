@@ -87,7 +87,7 @@ az_otel_create() {
         fi
         printf ' UPDATED.'
 
-        set_resource ".app.${gAZ_STAGE}.otel.workspace.name" "${WORKSPACE_NAME}"
+        az_set_resource "otel.workspace.name" "${WORKSPACE_NAME}"
 
         WORKSPACE_ID="$(az monitor log-analytics workspace show \
             --resource-group "${gAZ_RG}" \
@@ -121,7 +121,7 @@ az_otel_create() {
         fi
         printf ' CREATED.'
 
-        set_resource ".app.${gAZ_STAGE}.otel.appInsights.name" "${APP_INSIGHTS_NAME}"
+        az_set_resource "otel.appInsights.name" "${APP_INSIGHTS_NAME}"
 
         # The App* tables created by Application Insights keep data for 90 days by default and do NOT
         # follow the workspace default, so lower them explicitly. The tables only exist after the first
@@ -199,7 +199,7 @@ az_otel_delete() {
             --output none
         printf " DELETED."
 
-        del_resource ".app.${gAZ_STAGE}.otel"
+        az_del_resource "otel"
     else
         printf " DOES NOT EXISTS!"
     fi

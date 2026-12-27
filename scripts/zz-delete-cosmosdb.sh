@@ -8,7 +8,7 @@ source "$(dirname "${0}")/commons-az-cosmosdb.sh"
 az_preconditions
 resources_load_rg
 
-AZR_COSMOSDB="$(get_resource_required ".app.${gAZ_STAGE}.cosmosdb.name")"
+AZR_COSMOSDB="$(az_get_resource_required "cosmosdb.name")"
 az_cosmosdb_delete "${AZR_COSMOSDB}"
 
 log "DONE."

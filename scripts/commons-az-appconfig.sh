@@ -100,7 +100,7 @@ az_appconfig_purge_and_create() {
             --resource-group "${gAZ_RG}" \
             --query endpoint -o tsv)
         log "App Configuration ENDPOINT: '${APPCONFIG_ENDPOINT}'."
-        set_resource ".app.${gAZ_STAGE}.appconfig.endpoint" "${APPCONFIG_ENDPOINT}"
+        az_set_resource "appconfig.endpoint" "${APPCONFIG_ENDPOINT}"
     fi
 }
 
@@ -126,7 +126,7 @@ az_appconfig_delete() {
             echo "Waiting for STORE to become available ..."
         fi
 
-        del_resource ".app.${gAZ_STAGE}.appconfig"
+        az_del_resource "appconfig"
     else
         printf " DOES NOT EXISTS!"
     fi

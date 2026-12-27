@@ -8,7 +8,7 @@ source "$(dirname "${0}")/commons-az-servicebus.sh"
 az_preconditions
 resources_load_rg
 
-AZR_SBUS="$(get_resource ".app.${gAZ_STAGE}.servicebus.name")"
+AZR_SBUS="$(az_get_resource "servicebus.name")"
 if [[ -n "${AZR_SBUS}" ]]; then
     error "Service Bus '${AZR_VNET}' ALREADY CREATED"
 fi

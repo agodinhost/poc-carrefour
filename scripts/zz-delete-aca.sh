@@ -8,7 +8,7 @@ source "$(dirname "${0}")/commons-az-aca.sh"
 az_preconditions
 resources_load_rg
 
-AZR_ACA="$(get_resource_required ".app.${gAZ_STAGE}.aca.environment.name")"
+AZR_ACA="$(az_get_resource_required "aca.environment.name")"
 az_aca_delete "${AZR_ACA}"
 
 log "DONE."

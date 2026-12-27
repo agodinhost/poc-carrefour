@@ -73,7 +73,7 @@ az_cosmosdb_set_endpoint() {
         error "Could not read the Cosmos DB ENDPOINT of '${COSMOSDB_NAME}'."
     fi
     printf ' OK.'
-    set_resource ".app.${gAZ_STAGE}.cosmosdb.endpoint" "${COSMOSDB_ENDPOINT}"
+    az_set_resource "cosmosdb.endpoint" "${COSMOSDB_ENDPOINT}"
 
     log "Reading the Cosmos DB KEY of '${COSMOSDB_NAME}' ..."
     COSMOSDB_KEY="$(az cosmosdb keys list \
@@ -85,7 +85,7 @@ az_cosmosdb_set_endpoint() {
         error "Could not read the Cosmos DB KEY of '${COSMOSDB_NAME}'."
     fi
     printf ' OK.'
-    set_resource ".app.${gAZ_STAGE}.cosmosdb.key" "${COSMOSDB_KEY}"
+    az_set_resource "cosmosdb.key" "${COSMOSDB_KEY}"
 }
 
 az_cosmosdb_account_create() {
@@ -125,7 +125,7 @@ az_cosmosdb_account_create() {
         "${args[@]}" \
         --output none
     printf ' CREATED.'
-    set_resource ".app.${gAZ_STAGE}.cosmosdb.name" "${COSMOSDB_NAME}"
+    az_set_resource "cosmosdb.name" "${COSMOSDB_NAME}"
     az_cosmosdb_set_endpoint "${COSMOSDB_NAME}"
 }
 
@@ -171,7 +171,7 @@ az_cosmosdb_database_ensure() {
         "${args[@]}" \
         --output none
     printf ' CREATED.'
-    set_resource ".app.${gAZ_STAGE}.cosmosdb.database.name" "${COSMOSDB_DATABASE}"
+    az_set_resource "cosmosdb.database.name" "${COSMOSDB_DATABASE}"
 }
 
 # Creates one container when it does not exist.
@@ -239,7 +239,7 @@ az_cosmosdb_container_ensure() {
         "${args[@]}" \
         --output none
     printf ' CREATED.'
-    set_resource "${STATE_PATH}" "${COSMOSDB_CONTAINER}"
+    az_set_resource "${STATE_PATH}" "${COSMOSDB_CONTAINER}"
 }
 
 az_cosmosdb_container_create() {
@@ -256,7 +256,7 @@ az_cosmosdb_container_create() {
     fi
 
     az_cosmosdb_container_ensure \
-        ".app.${gAZ_STAGE}.cosmosdb.database.containers.${key}" \
+        "cosmosdb.database.containers.${key}" \
         "${json}" \
         "${COSMOSDB_CONTAINER}" \
         "${COSMOSDB_NAME}" \
@@ -280,7 +280,7 @@ az_cosmosdb_container_create() {
     fi
 
     az_cosmosdb_container_ensure \
-        ".app.${gAZ_STAGE}.cosmosdb.database.leases.${key}" \
+        "cosmosdb.database.leases.${key}" \
         "${LEASE_JSON}" \
         "${LEASE_NAME}" \
         "${COSMOSDB_NAME}" \
@@ -340,7 +340,7 @@ az_cosmosdb_delete() {
             --output none
         printf " DELETED."
 
-        del_resource ".app.${gAZ_STAGE}.cosmosdb"
+        az_del_resource "cosmosdb"
     else
         printf " DOES NOT EXISTS!"
     fi

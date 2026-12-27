@@ -8,7 +8,7 @@ source "$(dirname "${0}")/commons-az-keyvault.sh"
 az_preconditions
 resources_load_rg
 
-AZR_KEYVAULT="$(get_resource_required ".app.${gAZ_STAGE}.keyvault.name")"
+AZR_KEYVAULT="$(az_get_resource_required "keyvault.name")"
 az_keyvault_delete "${AZR_KEYVAULT}"
 
 log "DONE."

@@ -22,7 +22,7 @@ resources_load_app() {
 
 resources_load_rg() {
     resources_load_app
-    gAZ_RG="$(get_resource_required ".app.${gAZ_STAGE}.rg.name")"
+    gAZ_RG="$(az_get_resource_required '.rg.name')"
     log "Resource Group: '${gAZ_RG}'."
 }
 

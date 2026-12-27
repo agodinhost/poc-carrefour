@@ -8,7 +8,7 @@ source "$(dirname "${0}")/commons-az-vnet.sh"
 az_preconditions
 resources_load_rg
 
-AZR_VNET="$(get_resource_required ".app.${gAZ_STAGE}.vnet.name")"
+AZR_VNET="$(az_get_resource_required "vnet.name")"
 az_vnet_delete "${AZR_VNET}"
 
 log "DONE."

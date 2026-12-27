@@ -8,7 +8,7 @@ source "$(dirname "${0}")/commons-az-servicebus.sh"
 az_preconditions
 resources_load_rg
 
-AZR_SBUS="$(get_resource_required ".app.${gAZ_STAGE}.servicebus.name")"
+AZR_SBUS="$(az_get_resource_required "servicebus.name")"
 az_servicebus_delete "${AZR_SBUS}"
 
 log "DONE."

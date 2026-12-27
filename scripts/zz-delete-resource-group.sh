@@ -8,7 +8,7 @@ source "$(dirname "${0}")/commons-az-resource-group.sh"
 az_preconditions
 resources_load_app
 
-AZR_RG="$(get_resource_required ".app.${gAZ_STAGE}.rg.name")"
+AZR_RG="$(az_get_resource_required "rg.name")"
 az_resourcegroup_delete "${AZR_RG}"
 
 log "DONE."

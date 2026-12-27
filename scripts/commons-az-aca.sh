@@ -111,14 +111,14 @@ az_aca_registry_ensure() {
         fi
         printf ' CREATED.'
     fi
-    set_resource ".app.${gAZ_STAGE}.acr.name" "${ACR_NAME}"
+    az_set_resource "acr.name" "${ACR_NAME}"
 }
 
 az_aca_environment_ensure() {
     local ENV_NAME="${1}"
 
     local WORKSPACE_NAME
-    WORKSPACE_NAME="$(get_resource ".app.${gAZ_STAGE}.otel.workspace.name")"
+    WORKSPACE_NAME="$(az_get_resource "otel.workspace.name")"
     if [[ -z "${WORKSPACE_NAME}" ]]; then
         error "Log Analytics workspace is missing in AZR-RESOURCES.yaml. Run create-otel.sh first."
     fi
@@ -180,7 +180,7 @@ az_aca_environment_ensure() {
         fi
         printf ' CREATED.'
     fi
-    set_resource ".app.${gAZ_STAGE}.aca.environment.name" "${ENV_NAME}"
+    az_set_resource "aca.environment.name" "${ENV_NAME}"
 }
 
 # Creates one Container App when it does not exist.
@@ -265,7 +265,7 @@ az_aca_container_ensure() {
         warn "Could not set the Container Registry access for '${APP_NAME}'. Set it manually if needed."
     fi
 
-    set_resource ".app.${gAZ_STAGE}.aca.containers.${key}" "${APP_NAME}"
+    az_set_resource "aca.containers.${key}" "${APP_NAME}"
 }
 
 az_aca_containers_ensure() {
@@ -288,7 +288,7 @@ az_aca_create() {
     az_aca_extension_ensure
 
     local ACR_NAME
-    ACR_NAME="$(get_resource ".app.${gAZ_STAGE}.acr.name")"
+    ACR_NAME="$(az_get_resource "acr.name")"
     if [[ -z "${ACR_NAME}" ]]; then
         ACR_NAME="$(get_parameter_opt "aca.registryName" "$(az_aca_registry_default_name)")"
     fi
@@ -318,7 +318,7 @@ az_aca_delete() {
     CONTAINERS="$(yq -r ".app.${gAZ_STAGE}.aca.containers // {} | keys | .[]" "${gRESOURCES_FILE}")"
     while IFS= read -r KEY; do
         [[ -z "${KEY}" ]] && continue
-        APP_NAME="$(get_resource ".app.${gAZ_STAGE}.aca.containers.${KEY}")"
+        APP_NAME="$(az_get_resource "aca.containers.${KEY}")"
         [[ -z "${APP_NAME}" ]] && continue
 
         log "Checking the Container App '${APP_NAME}' ..."
@@ -357,10 +357,10 @@ az_aca_delete() {
     else
         printf ' DOES NOT EXISTS!'
     fi
-    del_resource ".app.${gAZ_STAGE}.aca"
+    az_del_resource "aca"
 
     local ACR_NAME
-    ACR_NAME="$(get_resource ".app.${gAZ_STAGE}.acr.name")"
+    ACR_NAME="$(az_get_resource "acr.name")"
     if [[ -n "${ACR_NAME}" ]]; then
         log "Checking the Container Registry '${ACR_NAME}' ..."
         if az acr show \
@@ -380,7 +380,7 @@ az_aca_delete() {
             printf ' DOES NOT EXISTS!'
         fi
     fi
-    del_resource ".app.${gAZ_STAGE}.acr"
+    az_del_resource "acr"
 }
 
 # EOF
