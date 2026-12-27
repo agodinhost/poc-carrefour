@@ -14,51 +14,6 @@ az_aca_param_path() {
     printf '.app.%s\n' "${SHORT_PATH}"
 }
 
-# Converts a JSON object into az CLI arguments.
-# Each key becomes --kebab-case with its value.
-# A list of objects becomes repeated --flag key=value groups.
-# Another object becomes a JSON string. "tags" becomes key=value pairs.
-# KEYS_TO_SKIP is a comma-separated list of keys to ignore.
-az_aca_json_to_args() {
-    local JSON="${1}"
-    local KEYS_TO_SKIP="${2:-}"
-
-    jq -r --arg skipKeys "${KEYS_TO_SKIP}" '
-        def kebab:
-            gsub("(?<a>[a-z0-9])(?<b>[A-Z])"; "\(.a)-\(.b)") | ascii_downcase;
-
-        def make_args($key; $value):
-            ("--" + ($key | kebab)) as $flag
-            | ($value | type) as $type
-            | if $type == "boolean" or $type == "number" or $type == "string" then
-                  [$flag, ($value | tostring)]
-              elif $type == "array" then
-                  if ($value | length) == 0 then []
-                  elif ($value[0] | type) == "object" then
-                      $value
-                      | map([$flag] + [to_entries[] | "\(.key)=\(.value)"])
-                      | add
-                  else
-                      [$flag] + ($value | map(tostring))
-                  end
-              elif $type == "object" then
-                  if $key == "tags" then
-                      [$flag] + ($value | to_entries | map("\(.key)=\(.value)"))
-                  else
-                      [$flag, ($value | tojson)]
-                  end
-              else [] end;
-
-        ($skipKeys | split(",") | map(select(length > 0))) as $skip
-        | to_entries
-        | map(select(.key as $key | ($skip | index($key)) == null))
-        | map(select(.value != null and .value != ""))
-        | map(make_args(.key; .value))
-        | add // []
-        | .[]
-    ' <<< "${JSON}" | tr -d '\r'
-}
-
 # Installs the containerapp CLI extension if it is not present.
 az_aca_extension_ensure() {
     log "Checking the 'containerapp' CLI extension ..."
@@ -164,7 +119,7 @@ az_aca_environment_ensure() {
         local arg
         while IFS= read -r arg; do
             args+=("${arg}")
-        done < <(az_aca_json_to_args "${ENV_JSON}" "name")
+        done < <(az_json_to_args "${ENV_JSON}" "name")
 
         log "Creating the Container Apps Environment '${ENV_NAME}' in '${gAZ_LOCATION}' ..."
         printf '\n'
@@ -207,7 +162,7 @@ az_aca_container_ensure() {
     local arg
     while IFS= read -r arg; do
         args+=("${arg}")
-    done < <(az_aca_json_to_args "${json}" "name,image")
+    done < <(az_json_to_args "${json}" "name,image")
 
     log "Checking the Container App '${APP_NAME}' ..."
     if az containerapp show \

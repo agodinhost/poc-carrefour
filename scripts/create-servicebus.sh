@@ -10,7 +10,7 @@ resources_load_rg
 
 AZR_SBUS="$(az_get_resource "servicebus.name")"
 if [[ -n "${AZR_SBUS}" ]]; then
-    error "Service Bus '${AZR_VNET}' ALREADY CREATED"
+    error "Service Bus '${AZR_SBUS}' ALREADY CREATED"
 fi
 
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE

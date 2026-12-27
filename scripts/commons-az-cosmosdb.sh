@@ -14,51 +14,6 @@ az_cosmosdb_param_path() {
     printf '.app.%s\n' "${SHORT_PATH}"
 }
 
-# Converts a JSON object into az CLI arguments.
-# Each key becomes --kebab-case with its value.
-# A list of objects becomes repeated --flag key=value groups.
-# Another object becomes a JSON string. "tags" becomes key=value pairs.
-# KEYS_TO_SKIP is a comma-separated list of keys to ignore.
-az_cosmosdb_json_to_args() {
-    local JSON="${1}"
-    local KEYS_TO_SKIP="${2:-}"
-
-    jq -r --arg skipKeys "${KEYS_TO_SKIP}" '
-        def kebab:
-            gsub("(?<a>[a-z0-9])(?<b>[A-Z])"; "\(.a)-\(.b)") | ascii_downcase;
-
-        def make_args($key; $value):
-            ("--" + ($key | kebab)) as $flag
-            | ($value | type) as $type
-            | if $type == "boolean" or $type == "number" or $type == "string" then
-                  [$flag, ($value | tostring)]
-              elif $type == "array" then
-                  if ($value | length) == 0 then []
-                  elif ($value[0] | type) == "object" then
-                      $value
-                      | map([$flag] + [to_entries[] | "\(.key)=\(.value)"])
-                      | add
-                  else
-                      [$flag] + ($value | map(tostring))
-                  end
-              elif $type == "object" then
-                  if $key == "tags" then
-                      [$flag] + ($value | to_entries | map("\(.key)=\(.value)"))
-                  else
-                      [$flag, ($value | tojson)]
-                  end
-              else [] end;
-
-        ($skipKeys | split(",") | map(select(length > 0))) as $skip
-        | to_entries
-        | map(select(.key as $key | ($skip | index($key)) == null))
-        | map(select(.value != null and .value != ""))
-        | map(make_args(.key; .value))
-        | add // []
-        | .[]
-    ' <<< "${JSON}" | tr -d '\r'
-}
-
 az_cosmosdb_set_endpoint() {
     local COSMOSDB_NAME="${1}"
 
@@ -103,7 +58,7 @@ az_cosmosdb_account_create() {
     local arg
     while IFS= read -r arg; do
         args+=("${arg}")
-    done < <(az_cosmosdb_json_to_args "${ACCOUNT_JSON}")
+    done < <(az_json_to_args "${ACCOUNT_JSON}")
 
     if ! jq -e 'has("defaultConsistencyLevel")' <<< "${ACCOUNT_JSON}" >/dev/null; then
         args+=(--default-consistency-level "${CONSISTENCY_LEVEL}")
@@ -160,7 +115,7 @@ az_cosmosdb_database_ensure() {
     local arg
     while IFS= read -r arg; do
         args+=("${arg}")
-    done < <(az_cosmosdb_json_to_args "${DB_JSON}" "${SKIP_KEYS}")
+    done < <(az_json_to_args "${DB_JSON}" "${SKIP_KEYS}")
 
     log "Creating the Cosmos DB Database '${COSMOSDB_DATABASE}' ..."
     printf '\n'
@@ -208,7 +163,7 @@ az_cosmosdb_container_ensure() {
     local arg
     while IFS= read -r arg; do
         args+=("${arg}")
-    done < <(az_cosmosdb_json_to_args "${CONTAINER_JSON}" "${SKIP_KEYS}")
+    done < <(az_json_to_args "${CONTAINER_JSON}" "${SKIP_KEYS}")
 
     # Use indexingPolicy when present. Else build the policy from indexingMode.
     local INDEXING_TYPE INDEXING_POLICY INDEXING_MODE
