@@ -43,8 +43,7 @@ get_resource_required() {
     local value
     value="$(get_resource "${path}")"
     if [[ -z "${value}" ]]; then
-        error "Required resource property is missing: '${path}'"
-        return 1
+        error "REQUIRED RESOURCE property is missing: '${path}'"
     fi
     printf '%s\n' "${value}"
 }
@@ -67,8 +66,7 @@ set_resource_once() {
     local current
     current="$(get_resource "${path}")"
     if [[ -n "${current}" ]]; then
-        error "Resource property already set: '${path}=${current}'"
-        return 0
+        error "RESOURCE property already set: '${path}=${current}'"
     fi
     set_resource "${path}" "${value}"
 }
