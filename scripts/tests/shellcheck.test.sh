@@ -18,8 +18,7 @@ cd "${gSCRIPTS_DIR}" || exit 1
 
 # ShellCheck reads .shellcheckrc in the current folder.
 gFILES=(
-    commons.sh
-    commons-az.sh
+    commons*.sh
 )
 
 shopt -s nullglob

@@ -8,14 +8,14 @@ source "$(dirname "${0}")/commons-az.sh"
 az_function_parameters_create() {
     local FUNCTION_NAME="${1}"
 
-    local SBUS_NAME SBUS_TOPIC SBUS_SUBSCRIPTION SBUS_CONNECTION
-    SBUS_NAME="$(get_resource_required ".app.${gAZ_STAGE}.servicebus.name")"
+    local SBUS_TOPIC SBUS_SUBSCRIPTION SBUS_CONNECTION
+    #SBUS_NAME="$(get_resource_required ".app.${gAZ_STAGE}.servicebus.name")"
     SBUS_TOPIC="$(get_resource_required ".app.${gAZ_STAGE}.servicebus.topic")"
     SBUS_SUBSCRIPTION="$(get_resource_required ".app.${gAZ_STAGE}.servicebus.subscription")"
     SBUS_CONNECTION="$(get_resource_required ".app.${gAZ_STAGE}.servicebus.connection")"
 
-    local COSMOSDB_NAME COSMOSDB_ENDPOINT COSMOSDB_KEY COSMOSDB_DATABASE COSMOSDB_CONTAINER
-    COSMOSDB_NAME="$(get_resource_required ".app.${gAZ_STAGE}.cosmosdb.name")"
+    local COSMOSDB_ENDPOINT COSMOSDB_KEY COSMOSDB_DATABASE COSMOSDB_CONTAINER
+    #COSMOSDB_NAME="$(get_resource_required ".app.${gAZ_STAGE}.cosmosdb.name")"
     COSMOSDB_ENDPOINT="$(get_resource_required ".app.${gAZ_STAGE}.cosmosdb.endpoint")"
     COSMOSDB_KEY="$(get_resource_required ".app.${gAZ_STAGE}.cosmosdb.key")"
     COSMOSDB_DATABASE="$(get_resource_required ".app.${gAZ_STAGE}.cosmosdb.database.name")"
