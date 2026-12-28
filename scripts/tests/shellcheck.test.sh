@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# Runs ShellCheck on the dispatcher, the commons, the xx scripts and every action.
+# Runs ShellCheck on the dispatcher, the shared lib, and every vendor file.
 # Run from any folder: bash scripts/tests/shellcheck.test.sh
 # Needs the shellcheck command in PATH.
 # ---------------------------------------------------------------------------
@@ -18,13 +18,14 @@ cd "${gSCRIPTS_DIR}" || exit 1
 
 # ShellCheck reads .shellcheckrc in the current folder.
 gFILES=(
-    commons*.sh
-    azr.sh
+    CloudBP.sh
 )
 
 shopt -s nullglob
-gFILES+=(xx-*.sh)
-gFILES+=(actions/*.sh)
+gFILES+=(lib/*.sh)
+gFILES+=(azr/*.sh)
+gFILES+=(azr/commons/*.sh)
+gFILES+=(azr/xx/*.sh)
 shopt -u nullglob
 
 gFAILED=0

@@ -55,10 +55,10 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y shellcheck
 
       - name: Lint shell scripts
-        run: cd scripts && shellcheck *.sh actions/*.sh tests/*.sh
+        run: cd scripts && shellcheck CloudBP.sh lib/*.sh azr/*.sh azr/commons/*.sh azr/xx/*.sh tests/*.sh
 
       - name: Check shell script syntax
-        run: for f in scripts/*.sh scripts/actions/*.sh; do bash -n "$f"; done
+        run: for f in scripts/CloudBP.sh scripts/lib/*.sh scripts/azr/*.sh scripts/azr/commons/*.sh scripts/azr/xx/*.sh; do bash -n "$f"; done
 
       - name: Run shell script tests
         run: bash scripts/tests/shellcheck.test.sh

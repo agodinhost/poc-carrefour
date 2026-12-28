@@ -90,11 +90,11 @@ Proposed CLI usage:
 
 ```bash
 cloudbp init --provider azure --blueprint event-worker
-cloudbp azure rg create
-cloudbp azure cosmosdb create
-cloudbp azure servicebus create
-cloudbp azure aca create
-cloudbp azure cosmosdb delete
+cloudbp azure create rg
+cloudbp azure create cosmosdb 
+cloudbp azure create servicebus
+cloudbp azure create aca
+cloudbp azure delete cosmosdb
 ```
 
 These commands illustrate the intended interface; they are not a claim that every command is already implemented.
