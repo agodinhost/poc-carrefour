@@ -24,8 +24,6 @@ azr:
     sa: {}
     appconfig:
       endpoint: https://poc-carrefour-appconfig-dev.azconfig.io
-    keyvault:
-      name: poc-carrefour-kv-dev
     servicebus:
       topic: topic-api-lancamentos
       subscription: subscription-worker-api-lancamentos
