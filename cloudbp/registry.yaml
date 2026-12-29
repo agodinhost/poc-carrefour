@@ -1,19 +1,28 @@
+cloudBP:
+  schema: registry
+  version: 1.0.0
+
 # ----------------------------------------------------------------------------------------------------------------------
 # Azure Resource Registry
 #
 # Managed by provisioning scripts. Stores the actual resource names and
 # configuration values required to link Azure resources and configure applications.
 # ----------------------------------------------------------------------------------------------------------------------
+
 app:
   # The UNIQUE app name. We use the same name in all stages.
   name: poc-carrefour
+
+azr:
   # The UNIQUE current stage. All provisioning scripts will the current stage to work.
   stage: dev
-  # The global location. Optionally we can have different locations on each stage.
-  region: brazilsouth
-  # The price tier. Optionally we can have different price tiers on each stage.
-  tier: Free
+
   dev:
+    # The global location. Optionally we can have different locations on each stage.
+    region: brazilsouth
+    # The price tier. Optionally we can have different price tiers on each stage.
+    tier: Free
+
     rg:
       name: poc-carrefour-rg-dev
     sa: {}
@@ -24,3 +33,5 @@ app:
     servicebus:
       topic: topic-api-lancamentos
       subscription: subscription-worker-api-lancamentos
+    vnet:
+      name: poc-carrefour-vnet-dev

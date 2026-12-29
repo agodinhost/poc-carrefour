@@ -1,0 +1,25 @@
+# ----------------------------------------------------------------------------------------------------------------------
+# CloudBP, Key Vault Values.
+# ----------------------------------------------------------------------------------------------------------------------
+cloudBP:
+  schema: vault
+  version: 1.0.0
+
+# ----------------------------------------------------------------------------------------------------------------------
+azr:
+  vault:
+    cosmosdb_database:
+      description: cosmosdb database name.
+      dev:
+      hml:
+      prd:
+    cosmosdb_container_1:
+      description: cosmosdb database container_1 name.
+      dev:
+      hml:
+      prd:
+    cosmosdb_container_2:
+      description: cosmosdb database container_2 name.
+      dev:
+      hml:
+      prd:

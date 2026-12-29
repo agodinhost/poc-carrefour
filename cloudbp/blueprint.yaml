@@ -3,7 +3,7 @@
 #
 # Manually maintained configuration defining resource defaults, naming conventions,
 # stage-specific overrides, and application settings.
-# Read-only for provisioning scripts. Actual provisioned values are tracked in CloudBP-Resources.yaml.
+# Read-only for provisioning scripts. Actual provisioned values are tracked in registry.yaml.
 # ----------------------------------------------------------------------------------------------------------------------
 # Provisioning Conventions:
 #
@@ -17,10 +17,10 @@
 # 08. Provisioning prioritizes the lowest-cost SKUs, using Free tiers whenever available.
 # 09. Settings can be defined globally under app or overridden within a specific stage.
 # 10. Stage-specific settings take precedence over global defaults.
-# 11. Values under "resources" can reference CloudBP-Resources.yaml using the "@" prefix.
+# 11. Values under "resources" can reference registry.yaml using the "@" prefix.
 #
 #     Example:
-#       app:
+#       azr:
 #         function:
 #           worker:
 #             resources:
@@ -35,20 +35,48 @@
 #
 # Resource-specific Azure naming restrictions take precedence over this convention.
 # ----------------------------------------------------------------------------------------------------------------------
+cloudBP:
+  schema: blueprint
+  version: 1.0.0
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Application.
 # ----------------------------------------------------------------------------------------------------------------------
 app:
   name: poc-carrefour
-  region: brazilsouth
-  tier: Free
 
   # Supported stages (as labels on app config).
   stages:
     - dev
     - hml
     - prd
+
+azr:
+  region: brazilsouth
+  tier: Free
+
+  dev:
+  #    rg:
+  #      name: poc-carrefour-rg-dev
+  #    sa:
+  #      name: poccarrefoursade7f3a
+  #    appconfig:
+  #      name: poc-carrefour-appconfig-dev
+  #    keyvault:
+  #      name: poc-carrefour-kv-dev
+  #    vnet:
+  #      name: poc-carrefour-vnet-dev
+
+  appconfig: {}
+
+  otel:
+  # Log Analytics workspace retention in days.
+  # Default per stage: dev=30, hml=30, prd=90.
+  # Override per stage under app.<stage>.otel.
+  #workspaceRetention: 30
+  # Application Insights App* tables retention in days.
+  # Default per stage: dev=7, hml=30, prd=90.
+  #tableRetention: 7
 
   vnet:
 #    name: poc-carrefour-vnet-dev
@@ -122,6 +150,11 @@ app:
           indexingMode: consistent
           lease: SaldosDiarios-LEASE
 
+  servicebus:
+    #      name: poc-carrefour-servicebus-dev
+    topic: topic-api-lancamentos
+    subscription: subscription-worker-api-lancamentos
+
   function:
     # Parameters for `az functionapp create`.
     # Defaults: java / 21 / 4 / Linux.
@@ -136,7 +169,7 @@ app:
 
     # Parameters for `az containerapp env create`.
     # Add any option of the command here in camelCase, without the leading "--".
-    # Logs workspace is read from `otel.workspace.name` in CloudBP-Resources.yaml.
+    # Logs workspace is read from `otel.workspace.name` in registry.yaml.
     #environment:
     #  zoneRedundant: true
 
@@ -160,133 +193,5 @@ app:
         maxReplicas: 10
         cpu: 0.5
         memory: 1.0Gi
-
-  otel:
-    # Log Analytics workspace retention in days.
-    # Default per stage: dev=30, hml=30, prd=90.
-    # Override per stage under app.<stage>.otel.
-    #workspaceRetention: 30
-    # Application Insights App* tables retention in days.
-    # Default per stage: dev=7, hml=30, prd=90.
-    #tableRetention: 7
-
-  dev:
-#    rg:
-#      name: poc-carrefour-rg-dev
-#    sa:
-#      name: poccarrefoursade7f3a
-#    appconfig:
-#      name: poc-carrefour-appconfig-dev
-#    keyvault:
-#      name: poc-carrefour-kv-dev
-#    vnet:
-#      name: poc-carrefour-vnet-dev
-
-    servicebus:
-#      name: poc-carrefour-servicebus-dev
-      topic: topic-api-lancamentos
-      subscription: subscription-worker-api-lancamentos
-
-# ----------------------------------------------------------------------------------------------------------------------
-# Azure App Configuration Values.
-# ----------------------------------------------------------------------------------------------------------------------
-appConfig:
-  storageAccount:
-    description: storage account para o projeto e a azure function.
-    dev:
-    hml:
-    prd:
-
-  cosmosdb:
-    connection:
-      description: cosmosdb connection string.
-      dev:
-      hml:
-      prd:
-    endpoint:
-      description: cosmosdb endpoint.
-      dev:
-      hml:
-      prd:
-    key:
-      description: cosmosdb endpoint key.
-      dev:
-      hml:
-      prd:
-    autoscaleMaxThroughput:
-      description: cosmosdb auto scale max throughput (RUs).
-      dev: 4000
-      hml: 4000
-      prd: 4000
-    database:
-      description: cosmosdb database name.
-      dev: "API-Lancamentos"
-      hml:
-      prd:
-    containers:
-      # dev/hml/prd.
-      description: cosmosdb app containers.
-      lancamentos:
-        container: "Lancamentos"
-        partition: "/comercianteId"
-        ttl: 31536000
-        leases: "Lancamentos-leases"
-      saldosDiarios:
-        container: "SaldosDiarios"
-        partition: "/comercianteId"
-        ttl: 63072000
-        leases: "SaldosDiarios-leases"
-
-    servicebus:
-      connection:
-        description: service bus connection string.
-        dev:
-        hml:
-        prd:
-      endpoint:
-        description: service bus endpoint.
-        dev:
-        hml:
-        prd:
-      key:
-        description: service bus endpoint key.
-        dev:
-        hml:
-        prd:
-      topic:
-        dev:
-        hml:
-        prd:
-      subscription:
-        dev:
-        hml:
-        prd:
-
-    postgres:
-      connection:
-        description: postgres connection string.
-        dev:
-        hml:
-        prd:
-      endpoint:
-        description: postgres endpoint.
-        dev:
-        hml:
-        prd:
-      key:
-        description: postgres endpoint key.
-        dev:
-        hml:
-        prd:
-
-# ----------------------------------------------------------------------------------------------------------------------
-# Azure App Configuration Feature Flags Values.
-# ----------------------------------------------------------------------------------------------------------------------
-featureFlags:
-  bff_cache_enabled:
-    description: bff cache enabled?
-    dev:
-    hml:
-    prd:
 
 # EOF
