@@ -11,7 +11,7 @@ app:
   # UNIQUE, the app name. We use the same name in all stages.
   name: poc-carrefour
   # UNIQUE, the current vendor. All provisioning scripts will the current vendor to work.
-  vendor: azr
+  vendor: azure
   # UNIQUE, the current stage. All provisioning scripts will the current stage to work.
   stage: dev
 
