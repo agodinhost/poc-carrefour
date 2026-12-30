@@ -8,11 +8,17 @@ cloudBP:
 azr:
   # ----------------------------------------------------------------------------------------------------------------------
   config:
+    api_user:
+      description: api user credentials.
+      dev: "devUser#123"
+      qa: "qaUser#123"
+      prd: "prdUser#123"
+
     storageAccount:
       description: storage account para o projeto e a azure function.
       value: "@resources:sa.name"
 #      dev:
-#      hml:
+#      qa:
 #      prd:
 
     cosmosdb:
@@ -20,34 +26,34 @@ azr:
         description: cosmosdb connection string.
         value: "@resources:cosmosdb.connection"
 #        dev:
-#        hml:
+#        qa:
 #        prd:
       endpoint:
         description: cosmosdb endpoint.
         value: "@resources:cosmosdb.endpoint"
 #        dev:
-#        hml:
+#        qa:
 #        prd:
       key:
         description: cosmosdb endpoint key.
         value: "@resources:cosmosdb.key"
 #        dev:
-#        hml:
+#        qa:
 #        prd:
       autoscaleMaxThroughput:
         description: cosmosdb auto scale max throughput (RUs).
         value: "@resources:cosmosdb.autoscaleMaxThroughput"
 #        dev: 4001
-#        hml: 4002
+#        qa: 4002
 #        prd: 4003
       database:
         description: cosmosdb database name.
         value: "@resources:cosmosdb.database.name"
 #        dev:
-#        hml:
+#        qa:
 #        prd:
       containers:
-        # dev/hml/prd.
+        # dev/qa/prd.
         description: cosmosdb app containers.
         lancamentos:
           container: "Lancamentos"
@@ -79,17 +85,17 @@ azr:
       connection:
         description: postgres connection string.
         dev:
-        hml:
+        qa:
         prd:
       endpoint:
         description: postgres endpoint.
         dev:
-        hml:
+        qa:
         prd:
       key:
         description: postgres endpoint key.
         dev:
-        hml:
+        qa:
         prd:
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -98,5 +104,5 @@ azr:
       description: bff cache enabled?
       value: false
 #      dev:
-#      hml:
+#      qa:
 #      prd:

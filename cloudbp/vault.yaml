@@ -8,18 +8,17 @@ cloudBP:
 # ----------------------------------------------------------------------------------------------------------------------
 azr:
   vault:
-    cosmosdb_database:
-      description: cosmosdb database name.
-      dev:
-      hml:
-      prd:
-    cosmosdb_container_1:
-      description: cosmosdb database container_1 name.
-      dev:
-      hml:
-      prd:
-    cosmosdb_container_2:
-      description: cosmosdb database container_2 name.
-      dev:
-      hml:
-      prd:
+    api_admin:
+      description: api admin secret.
+      dev: "devAdmin#123"
+      qa: "qaAdmin#123"
+      prd: "prdAdmin#123"
+    cosmosdb_connection:
+      description: cosmosdb connection string.
+      value: "@resource:cosmosdb.connection"
+    cosmosdb_endpoint:
+      description: cosmosdb endpoint.
+      value: "@resource:cosmosdb.endpoint"
+    cosmosdb_key:
+      description: cosmosdb key.
+      value: "@resource:cosmosdb.key"

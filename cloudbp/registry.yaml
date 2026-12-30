@@ -22,8 +22,6 @@ azr:
     rg:
       name: poc-carrefour-rg-dev
     sa: {}
-    appconfig:
-      endpoint: https://poc-carrefour-appconfig-dev.azconfig.io
     servicebus:
       topic: topic-api-lancamentos
       subscription: subscription-worker-api-lancamentos

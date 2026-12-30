@@ -48,28 +48,22 @@ app:
   # Supported stages (as labels on app config).
   stages:
     - dev
-    - hml
+    - qa
     - prd
 
 azr:
   region: brazilsouth
   tier: Free
 
-  dev:
-  #    rg:
-  #      name: poc-carrefour-rg-dev
-  #    sa:
-  #      name: poccarrefoursade7f3a
-  #    appconfig:
-  #      name: poc-carrefour-appconfig-dev
-  #    keyvault:
-  #      name: poc-carrefour-kv-dev
-  #    vnet:
-  #      name: poc-carrefour-vnet-dev
+  rg: {}
+  sa: {}
 
-  appconfig: {}
+  prd:
+    keyVault {}
 
-  otel:
+  appConfig: {}
+
+  otel: {}
   # Log Analytics workspace retention in days.
   # Default per stage: dev=30, hml=30, prd=90.
   # Override per stage under app.<stage>.otel.
@@ -148,7 +142,6 @@ azr:
           partitionKeyPath: /comercianteId
           ttl: 63072000
           indexingMode: consistent
-          lease: SaldosDiarios-LEASE
 
   servicebus:
     #      name: poc-carrefour-servicebus-dev
