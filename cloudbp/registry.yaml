@@ -1,5 +1,5 @@
 cloudBP:
-  schema: registry
+  schema: registry-1.0.0
   version: 1.0.0
 # ----------------------------------------------------------------------------------------------------------------------
 # Azure Resource Registry
@@ -8,20 +8,25 @@ cloudBP:
 # configuration values required to link Azure resources and configure applications.
 # ----------------------------------------------------------------------------------------------------------------------
 app:
-  # The UNIQUE app name. We use the same name in all stages.
+  # UNIQUE, the app name. We use the same name in all stages.
   name: poc-carrefour
+  # UNIQUE, the current vendor. All provisioning scripts will the current vendor to work.
   vendor: azr
-azr:
-  # The UNIQUE current stage. All provisioning scripts will the current stage to work.
+  # UNIQUE, the current stage. All provisioning scripts will the current stage to work.
   stage: dev
+
+azure:
   dev:
-    # The global location. Optionally we can have different locations on each stage.
+    # The vendor location.
     region: brazilsouth
-    # The price tier. Optionally we can have different price tiers on each stage.
+    # The vendor price tier.
     tier: Free
+
     rg:
       name: poc-carrefour-rg-dev
+
     sa: {}
+
     servicebus:
       topic: topic-api-lancamentos
       subscription: subscription-worker-api-lancamentos

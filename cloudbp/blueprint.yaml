@@ -36,7 +36,7 @@
 # Resource-specific Azure naming restrictions take precedence over this convention.
 # ----------------------------------------------------------------------------------------------------------------------
 cloudBP:
-  schema: blueprint
+  schema: blueprint-1.0.0
   version: 1.0.0
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -51,12 +51,15 @@ app:
     - qa
     - prd
 
-azr:
+  # default naming pattern.
+  # namingPattern: "${app.name}-${shortName}-${stage}"
+
+azure:
   region: brazilsouth
   tier: Free
 
-  rg: {}
-  sa: {}
+  resourceGroup: {}
+  storageAccount: {}
 
   prd:
     keyVault {}
