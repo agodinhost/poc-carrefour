@@ -55,18 +55,18 @@ azure:
       containers:
         # dev/qa/prd.
         description: cosmosdb app containers.
-        lancamentos:
-          container: "Lancamentos"
-          partition: "/comercianteId"
-          ttl: 31536000
-          leases: "Lancamentos-leases"
-        saldosDiarios:
-          container: "SaldosDiarios"
-          partition: "/comercianteId"
-          ttl: 63072000
-          leases: "SaldosDiarios-leases"
+        Lancamentos:
+#          container: "@resources:cosmosdb.database.containers.Lancamentos"
+          partition: "@resources:cosmosdb.database.containers.Lancamentos.partition"
+          ttl: "@resources:cosmosdb.database.containers.Lancamentos.ttl"
+          leases: "@resources:cosmosdb.database.containers.Lancamentos.leases"
+        SaldosDiarios:
+          $SaldosDiarios: "@resources:cosmosdb.database.containers.SaldosDiarios"
+#          container: "#SaldosDiariosRef"
+          partition: "$SaldosDiarios:partition"
+          ttl: "$SaldosDiarios:ttl"
 
-    servicebus:
+    serviceBus:
       connection:
         description: service bus connection string.
         value: "@resources:servicebus.connection"
@@ -76,6 +76,7 @@ azure:
       key:
         description: service bus endpoint key.
         value: "@resources:servicebus.key"
+      #TODO: topic AND subscription should be a list - we can have more than one of each.
       topic:
         value: "@resources:servicebus.topic"
       subscription:

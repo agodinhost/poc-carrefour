@@ -59,6 +59,7 @@ azure:
   tier: Free
 
   resourceGroup: {}
+
   storageAccount: {}
 
   prd:
@@ -66,7 +67,7 @@ azure:
 
   appConfig: {}
 
-  otel: {}
+  openTelemetry: {}
   # Log Analytics workspace retention in days.
   # Default per stage: dev=30, hml=30, prd=90.
   # Override per stage under app.<stage>.otel.
@@ -141,25 +142,20 @@ azure:
           ttl: 31536000
           indexingMode: none
           lease: Lancamentos-LEASE
+        LancamentosLeases2:
+          partitionKeyPath: /comercianteId
+          indexingMode: consistent
         SaldosDiarios:
           partitionKeyPath: /comercianteId
           ttl: 63072000
           indexingMode: consistent
 
-  servicebus:
+  serviceBus:
     #      name: poc-carrefour-servicebus-dev
     topic: topic-api-lancamentos
     subscription: subscription-worker-api-lancamentos
 
-  function:
-    # Parameters for `az functionapp create`.
-    # Defaults: java / 21 / 4 / Linux.
-    #runtime: java
-    #runtimeVersion: "21"
-    #functionsVersion: "4"
-    #osType: Linux
-
-  aca:
+  containerApps:
     # Container Registry name. Default: <app name, letters and numbers only>acr<stage>.
     #registryName: poccarrefouracrdev
 
@@ -189,5 +185,13 @@ azure:
         maxReplicas: 10
         cpu: 0.5
         memory: 1.0Gi
+
+  functionApps:
+  # Parameters for `az functionapp create`.
+  # Defaults: java / 21 / 4 / Linux.
+  #runtime: java
+  #runtimeVersion: "21"
+  #functionsVersion: "4"
+  #osType: Linux
 
 # EOF

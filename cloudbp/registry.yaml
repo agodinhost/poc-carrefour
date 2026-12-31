@@ -14,19 +14,16 @@ app:
   vendor: azure
   # UNIQUE, the current stage. All provisioning scripts will the current stage to work.
   stage: dev
-
 azure:
   dev:
     # The vendor location.
     region: brazilsouth
     # The vendor price tier.
     tier: Free
-
-    rg:
-      name: poc-carrefour-rg-dev
-
-    sa: {}
-
-    servicebus:
-      topic: topic-api-lancamentos
-      subscription: subscription-worker-api-lancamentos
+#    storageAccount:
+#      name: poc-carrefour-sa-dev
+#
+#    serviceBus:
+#      name: poc-carrefour-servicebus-dev
+#      topic: topic-api-lancamentos
+#      subscription: subscription-worker-api-lancamentos
