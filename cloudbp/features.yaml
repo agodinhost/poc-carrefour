@@ -1,0 +1,17 @@
+# ----------------------------------------------------------------------------------------------------------------------
+# CloudBP, App Configuration and Feature Flags values.
+# ----------------------------------------------------------------------------------------------------------------------
+cloudBP:
+  version: 1.0.0
+  schemas: [features-1.0.0]
+
+azure:
+  features:
+
+    "[bff_cache_enabled]":
+      description: bff cache enabled?
+      value: false
+      stages:
+        dev: false
+        qa: false
+        prd: true

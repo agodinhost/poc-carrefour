@@ -36,8 +36,8 @@
 # Resource-specific Azure naming restrictions take precedence over this convention.
 # ----------------------------------------------------------------------------------------------------------------------
 cloudBP:
-  schema: blueprint-1.0.0
   version: 1.0.0
+  schemas: [blueprint-1.0.0]
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Application.
@@ -46,17 +46,15 @@ app:
   name: poc-carrefour
 
   # Supported stages (as labels on app config).
-  stages:
-    - dev
-    - qa
-    - prd
+  stages: [dev, qa, prd]
 
   # default naming pattern.
-  # namingPattern: "${app.name}-${shortName}-${stage}"
+  namingPattern: "${app.name}-${shortName}-${stage}"
 
 azure:
   region: brazilsouth
   tier: Free
+  cli: v2.94.1
 
   resourceGroup: {}
 
@@ -137,15 +135,15 @@ azure:
       # partitionKeyVersion.
       # lease creates a change feed lease container with partition key /id.
       containers:
-        Lancamentos:
+        "[Lancamentos]":
           partitionKeyPath: /comercianteId
           ttl: 31536000
           indexingMode: none
           lease: Lancamentos-LEASE
-        LancamentosLeases2:
-          partitionKeyPath: /comercianteId
-          indexingMode: consistent
-        SaldosDiarios:
+
+        "[Lancamentos-leases]": {}
+
+        "[SaldosDiarios]":
           partitionKeyPath: /comercianteId
           ttl: 63072000
           indexingMode: consistent

@@ -1,0 +1,136 @@
+# ----------------------------------------------------------------------------------------------------------------------
+# CloudBP, App Configuration and Feature Flags values.
+# ----------------------------------------------------------------------------------------------------------------------
+cloudBP:
+  version: 1.0.0
+  schemas: [properties-1.0.0]
+
+azure:
+  properties:
+
+    "[app.timeout]":
+      description: app timeout, in seconds.
+      value: 30
+      stages:
+        prd: 60
+
+    "[app.log-level]":
+      description: app log level.
+      value: INFO
+      stages:
+        dev: DEBUG
+        qa: DEBUG
+
+    "[app.user]":
+      description: soft key for app use.
+      value: "123"
+      stages:
+        dev: "devUser#123"
+        qa: "qaUser#123"
+        prd: "prdUser#123"
+
+    storageAccount:
+      description: storage account para da azure function.
+      stages:
+        dev: "@resources:storageAccount.name"
+        qa: "@resources:storageAccount.name"
+        prd: "@resources:storageAccount.name"
+
+# ----------------------------------------------------------------------------------------------------------------------
+    cosmosdb:
+      connection:
+        description: cosmosdb connection string.
+        stages:
+          dev: "@resources:cosmosdb.connection"
+          qa: "@resources:cosmosdb.connection"
+          prd: "@resources:cosmosdb.connection"
+      endpoint:
+        description: cosmosdb endpoint.
+        stages:
+          dev: "@resources:cosmosdb.endpoint"
+          qa: "@resources:cosmosdb.endpoint"
+          prd: "@resources:cosmosdb.endpoint"
+      key:
+        description: cosmosdb endpoint key.
+        stages:
+          dev: "@resources:cosmosdb.key"
+          qa: "@resources:cosmosdb.key"
+          prd: "@resources:cosmosdb.key"
+      autoscaleMaxThroughput:
+        description: cosmosdb auto scale max throughput (RUs).
+        value: "@resources:cosmosdb.autoscaleMaxThroughput"
+        stages:
+          dev: "@resources:cosmosdb.autoscaleMaxThroughput"
+          qa: "@resources:cosmosdb.autoscaleMaxThroughput"
+          prd: "@resources:cosmosdb.autoscaleMaxThroughput"
+      database:
+        description: cosmosdb database name.
+        value: "@resources:cosmosdb.database.name"
+        stages:
+          dev: "@resources:cosmosdb.database.name"
+          qa: "@resources:cosmosdb.database.name"
+          prd: "@resources:cosmosdb.database.name"
+
+      containers:
+
+        "[Lancamentos]":
+          partition:
+            description: cosmosdb container Lancamentos Partition.
+            value: "@resources:cosmosdb.database.containers.Lancamentos.partition"
+          ttl:
+            description: cosmosdb container Lancamentos TTL.
+            value: "@resources:cosmosdb.database.containers.Lancamentos.ttl"
+
+        "[Lancamentos-leases]": {}
+
+        "[SaldosDiarios]":
+          partition:
+            description: cosmosdb container SaldosDiarios Partition.
+            value: "@resources:cosmosdb.database.containers.SaldosDiarios.partition"
+          ttl:
+            description: cosmosdb container SaldosDiarios TTL.
+            value: "@resources:cosmosdb.database.containers.SaldosDiarios.ttl"
+
+ # ----------------------------------------------------------------------------------------------------------------------
+    serviceBus:
+      connection:
+        description: service bus connection string.
+        value: "@resources:servicebus.connection"
+      endpoint:
+        description: service bus endpoint.
+        value: "@resources:servicebus.endpoint"
+      key:
+        description: service bus endpoint key.
+        value: "@resources:servicebus.key"
+      #TODO: topic AND subscription should be a list - we can have more than one of each.
+      topic:
+        value: "@resources:servicebus.topic"
+      subscription:
+        value: "@resources:servicebus.subscription"
+
+# ----------------------------------------------------------------------------------------------------------------------
+    postgres:
+      connection:
+        description: postgres connection string.
+        dev:
+        qa:
+        prd:
+      endpoint:
+        description: postgres endpoint.
+        dev:
+        qa:
+        prd:
+      key:
+        description: postgres endpoint key.
+        dev:
+        qa:
+        prd:
+
+# ----------------------------------------------------------------------------------------------------------------------
+  features:
+    bff_cache_enabled:
+      description: bff cache enabled?
+      value: false
+#      dev:
+#      qa:
+#      prd:
