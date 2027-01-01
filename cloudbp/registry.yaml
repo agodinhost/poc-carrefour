@@ -7,7 +7,6 @@
 cloudBP:
   version: 1.0.0
   schemas: [registry-1.0.0]
-
 app:
   # UNIQUE, the app name. We use the same name in all stages.
   name: poc-carrefour
@@ -15,17 +14,9 @@ app:
   vendor: azure
   # UNIQUE, the current stage. All provisioning scripts will the current stage to work.
   stage: dev
-
 azure:
   dev:
     # The vendor location.
     region: brazilsouth
     # The vendor price tier.
     tier: Free
-#    storageAccount:
-#      name: poc-carrefour-sa-dev
-#
-#    serviceBus:
-#      name: poc-carrefour-servicebus-dev
-#      topic: topic-api-lancamentos
-#      subscription: subscription-worker-api-lancamentos

@@ -49,7 +49,7 @@ app:
   stages: [dev, qa, prd]
 
   # default naming pattern.
-  namingPattern: "${app.name}-${resourceShortName}-${stage}"
+  namingPattern: "${gAPP_NAME}-${short}-${gCUR_STAGE}"
 
 azure:
   region: brazilsouth
@@ -57,13 +57,11 @@ azure:
   cli: v2.94.1
 
   resourceGroup: {}
-
   storageAccount: {}
 
+  appConfig: {}
   prd:
     keyVault {}
-
-  appConfig: {}
 
   openTelemetry: {}
   # Log Analytics workspace retention in days.
