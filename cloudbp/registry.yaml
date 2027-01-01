@@ -20,3 +20,11 @@ azure:
     region: brazilsouth
     # The vendor price tier.
     tier: Free
+    resourceGroup:
+      name: poc-carrefour-rg-dev
+    storageAccount:
+      name: poccarrefoursadev4386
+      connection: DefaultEndpointsProtocol=https;EndpointSuffix=core.windows.net;AccountName=poccarrefoursadev4386;AccountKey=Fs77W95aqXQTy+ES8vDQJ2MQ5j4K7oLSfsVn2h7/yRQ51G6TpnRX7oKquB9juns7Q0KeSWR7xMZO+AStU6hTPw==;BlobEndpoint=https://poccarrefoursadev4386.blob.core.windows.net/;FileEndpoint=https://poccarrefoursadev4386.file.core.windows.net/;QueueEndpoint=https://poccarrefoursadev4386.queue.core.windows.net/;TableEndpoint=https://poccarrefoursadev4386.table.core.windows.net/
+    appConfig:
+      name: poc-carrefour-appconfig-dev
+      endpoint: https://poc-carrefour-appconfig-dev.azconfig.io

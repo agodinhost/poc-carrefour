@@ -82,6 +82,7 @@ azure:
             value: "@resource:cosmosdb.database.containers.Lancamentos.ttl"
 
         "[Lancamentos-leases]": {}
+        #TODO: ver como o appConfig e o spring boot tratam objetos vazios.
 
         "[SaldosDiarios]":
           partition:
@@ -103,10 +104,8 @@ azure:
         description: service bus endpoint key.
         value: "@resource:serviceBus.key"
 
-      #TODO: topic AND subscription should be a list - we can have more than one of each.
-      #TODO: como copiar a estrutura dinâmica do blueprint?
-      #repetí-la aqui não é saudável.
+      #TODO: how to represent the serviceBus topic and subscriptions here?
       topics:
-        - "[topic-lancamentos]":
+        "[topic-lancamentos]":
           subscriptions:
-            "[subscriptions-lancamentos-worker]"
+            "[subscriptions-lancamentos-worker]": {}

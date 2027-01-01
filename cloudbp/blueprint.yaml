@@ -7,7 +7,7 @@
 # ----------------------------------------------------------------------------------------------------------------------
 # Provisioning Conventions:
 #
-# 01. Every resource must have a globally unique name when required by Azure.
+# 01. Every resource must have a globally unique name.
 # 02. Resources without an explicit name are assigned a default name automatically.
 # 03. Explicit resource names are supported but discouraged.
 # 04. Resource names must include the application name (app.name).
@@ -58,11 +58,7 @@ azure:
 
   resourceGroup: {}
   storageAccount: {}
-
   appConfig: {}
-  prd:
-    keyVault {}
-
   openTelemetry: {}
   # Log Analytics workspace retention in days.
   # Default per stage: dev=30, hml=30, prd=90.
@@ -71,6 +67,9 @@ azure:
   # Application Insights App* tables retention in days.
   # Default per stage: dev=7, hml=30, prd=90.
   #tableRetention: 7
+
+  prd:
+    keyVault {}
 
   vnet:
 #    name: poc-carrefour-vnet-dev
