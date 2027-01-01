@@ -16,4 +16,4 @@ worker/local.settings.json
 
 *.log
 
-registry.yaml
+cloudbp/registry.yaml
