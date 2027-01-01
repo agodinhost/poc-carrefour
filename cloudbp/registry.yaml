@@ -1,12 +1,13 @@
-cloudBP:
-  version: 1.0.0
-  schemas: [registry-1.0.0]
 # ----------------------------------------------------------------------------------------------------------------------
 # Azure Resource Registry
 #
 # Managed by provisioning scripts. Stores the actual resource names and
 # configuration values required to link Azure resources and configure applications.
 # ----------------------------------------------------------------------------------------------------------------------
+cloudBP:
+  version: 1.0.0
+  schemas: [registry-1.0.0]
+
 app:
   # UNIQUE, the app name. We use the same name in all stages.
   name: poc-carrefour
@@ -14,6 +15,7 @@ app:
   vendor: azure
   # UNIQUE, the current stage. All provisioning scripts will the current stage to work.
   stage: dev
+
 azure:
   dev:
     # The vendor location.

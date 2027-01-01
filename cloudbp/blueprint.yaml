@@ -49,7 +49,7 @@ app:
   stages: [dev, qa, prd]
 
   # default naming pattern.
-  namingPattern: "${app.name}-${shortName}-${stage}"
+  namingPattern: "${app.name}-${resourceShortName}-${stage}"
 
 azure:
   region: brazilsouth
@@ -149,9 +149,14 @@ azure:
           indexingMode: consistent
 
   serviceBus:
-    #      name: poc-carrefour-servicebus-dev
-    topic: topic-api-lancamentos
-    subscription: subscription-worker-api-lancamentos
+#    name: poc-carrefour-servicebus-dev
+    topics:
+      "[topic-lancamentos]":
+        maxSizeInMegabytes: 1024
+
+        subscriptions:
+          "[subscription-lancamentos-worker]":
+            maxDeliveryCount: 10
 
   containerApps:
     # Container Registry name. Default: <app name, letters and numbers only>acr<stage>.
@@ -168,7 +173,7 @@ azure:
     # Add any option of the command here in camelCase, without the leading "--".
     # Default image: mcr.microsoft.com/k8se/quickstart:latest.
     containers:
-      api:
+      "[api]":
         image: mcr.microsoft.com/k8se/quickstart:latest
         targetPort: 8080
         ingress: external
@@ -176,7 +181,7 @@ azure:
         maxReplicas: 10
         cpu: 0.5
         memory: 1.0Gi
-      worker:
+      "[worker]":
         image: mcr.microsoft.com/k8se/quickstart:latest
         ingress: disabled
         minReplicas: 0

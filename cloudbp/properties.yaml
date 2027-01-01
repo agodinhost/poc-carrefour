@@ -32,105 +32,81 @@ azure:
     storageAccount:
       description: storage account para da azure function.
       stages:
-        dev: "@resources:storageAccount.name"
-        qa: "@resources:storageAccount.name"
-        prd: "@resources:storageAccount.name"
+        dev: "@resource:storageAccount.name"
+        qa: "@resource:storageAccount.name"
+        prd: "@resource:storageAccount.name"
 
 # ----------------------------------------------------------------------------------------------------------------------
     cosmosdb:
       connection:
         description: cosmosdb connection string.
         stages:
-          dev: "@resources:cosmosdb.connection"
-          qa: "@resources:cosmosdb.connection"
-          prd: "@resources:cosmosdb.connection"
+          dev: "@resource:cosmosdb.connection"
+          qa: "@resource:cosmosdb.connection"
+          prd: "@resource:cosmosdb.connection"
       endpoint:
         description: cosmosdb endpoint.
         stages:
-          dev: "@resources:cosmosdb.endpoint"
-          qa: "@resources:cosmosdb.endpoint"
-          prd: "@resources:cosmosdb.endpoint"
+          dev: "@resource:cosmosdb.endpoint"
+          qa: "@resource:cosmosdb.endpoint"
+          prd: "@resource:cosmosdb.endpoint"
       key:
         description: cosmosdb endpoint key.
         stages:
-          dev: "@resources:cosmosdb.key"
-          qa: "@resources:cosmosdb.key"
-          prd: "@resources:cosmosdb.key"
+          dev: "@resource:cosmosdb.key"
+          qa: "@resource:cosmosdb.key"
+          prd: "@resource:cosmosdb.key"
       autoscaleMaxThroughput:
         description: cosmosdb auto scale max throughput (RUs).
-        value: "@resources:cosmosdb.autoscaleMaxThroughput"
+        value: "@resource:cosmosdb.autoscaleMaxThroughput"
         stages:
-          dev: "@resources:cosmosdb.autoscaleMaxThroughput"
-          qa: "@resources:cosmosdb.autoscaleMaxThroughput"
-          prd: "@resources:cosmosdb.autoscaleMaxThroughput"
+          dev: "@resource:cosmosdb.autoscaleMaxThroughput"
+          qa: "@resource:cosmosdb.autoscaleMaxThroughput"
+          prd: "@resource:cosmosdb.autoscaleMaxThroughput"
       database:
         description: cosmosdb database name.
-        value: "@resources:cosmosdb.database.name"
+        value: "@resource:cosmosdb.database.name"
         stages:
-          dev: "@resources:cosmosdb.database.name"
-          qa: "@resources:cosmosdb.database.name"
-          prd: "@resources:cosmosdb.database.name"
+          dev: "@resource:cosmosdb.database.name"
+          qa: "@resource:cosmosdb.database.name"
+          prd: "@resource:cosmosdb.database.name"
 
       containers:
 
         "[Lancamentos]":
           partition:
             description: cosmosdb container Lancamentos Partition.
-            value: "@resources:cosmosdb.database.containers.Lancamentos.partition"
+            value: "@resource:cosmosdb.database.containers.Lancamentos.partition"
           ttl:
             description: cosmosdb container Lancamentos TTL.
-            value: "@resources:cosmosdb.database.containers.Lancamentos.ttl"
+            value: "@resource:cosmosdb.database.containers.Lancamentos.ttl"
 
         "[Lancamentos-leases]": {}
 
         "[SaldosDiarios]":
           partition:
             description: cosmosdb container SaldosDiarios Partition.
-            value: "@resources:cosmosdb.database.containers.SaldosDiarios.partition"
+            value: "@resource:cosmosdb.database.containers.SaldosDiarios.partition"
           ttl:
             description: cosmosdb container SaldosDiarios TTL.
-            value: "@resources:cosmosdb.database.containers.SaldosDiarios.ttl"
+            value: "@resource:cosmosdb.database.containers.SaldosDiarios.ttl"
 
  # ----------------------------------------------------------------------------------------------------------------------
     serviceBus:
       connection:
         description: service bus connection string.
-        value: "@resources:servicebus.connection"
+        value: "@resource:serviceBus.connection"
       endpoint:
         description: service bus endpoint.
-        value: "@resources:servicebus.endpoint"
+        value: "@resource:serviceBus.endpoint"
       key:
         description: service bus endpoint key.
-        value: "@resources:servicebus.key"
+        value: "@resource:serviceBus.key"
+
       #TODO: topic AND subscription should be a list - we can have more than one of each.
-      topic:
-        value: "@resources:servicebus.topic"
-      subscription:
-        value: "@resources:servicebus.subscription"
-
-# ----------------------------------------------------------------------------------------------------------------------
-    postgres:
-      connection:
-        description: postgres connection string.
-        dev:
-        qa:
-        prd:
-      endpoint:
-        description: postgres endpoint.
-        dev:
-        qa:
-        prd:
-      key:
-        description: postgres endpoint key.
-        dev:
-        qa:
-        prd:
-
-# ----------------------------------------------------------------------------------------------------------------------
-  features:
-    bff_cache_enabled:
-      description: bff cache enabled?
-      value: false
-#      dev:
-#      qa:
-#      prd:
+      #TODO: como copiar a estrutura dinâmica do blueprint?
+      #repetí-la aqui não é saudável.
+      topics:
+        - "[topic-lancamentos]":
+          subscriptions:
+            "[subscriptions-lancamentos-worker]"
