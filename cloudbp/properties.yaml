@@ -80,6 +80,9 @@ azure:
           ttl:
             description: cosmosdb container Lancamentos TTL.
             value: "@resource:cosmosdb.database.containers.Lancamentos.ttl"
+          leases:
+            description: cosmosdb container Lancamentos leases.
+            value: "@resource:cosmosdb.database.containers.Lancamentos.leases"
 
         "[Lancamentos-leases]": {}
         #TODO: ver como o appConfig e o spring boot tratam objetos vazios.

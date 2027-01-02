@@ -86,9 +86,10 @@ azure:
 
   cosmosdb:
 #    name: poc-carrefour-cosmosdb-dev
-    # Serverless - for tests and pocs | Provisioned - for production.
+    # capacity mode: Serverless, Provisioned.
+    # use Serverless for tests and POCs, Provisioned for PRODUCTION.
     capacityMode: Serverless
-    # Default consistency level: BoundedStaleness, ConsistentPrefix, Eventual, Session, Strong.
+    # consistency level: BoundedStaleness, ConsistentPrefix, Eventual, Session, Strong.
     consistencyLevel: Session
 
     # Parameters for `az cosmosdb create`.
@@ -117,12 +118,13 @@ azure:
       #     isZoneRedundant: false
 
     database:
+    # Parameters for `az cosmosdb sql database create` (Provisioned mode only).
+    # Add any option of the command here in camelCase.
+    #throughput: 400
+    #maxThroughput: 4000
       name: API-Lancamentos
-      # Parameters for `az cosmosdb sql database create` (Provisioned mode only).
-      # Add any option of the command here in camelCase.
-      #throughput: 400
-      #maxThroughput: 4000
 
+      containers:
       # Each entry creates one container with `az cosmosdb sql container create`.
       # The key is the container name, unless the entry has a name property.
       # Add any option of the command here in camelCase:
@@ -131,12 +133,13 @@ azure:
       # conflictResolutionPolicy, cep, fullTextPolicy, vectorEmbeddings,
       # partitionKeyVersion.
       # lease creates a change feed lease container with partition key /id.
-      containers:
+
         "[Lancamentos]":
+          #name: Lancamentos
           partitionKeyPath: /comercianteId
           ttl: 31536000
           indexingMode: none
-          lease: Lancamentos-LEASE
+          leases: Lancamentos-leases
 
         "[Lancamentos-leases]": {}
 
@@ -175,23 +178,23 @@ azure:
         targetPort: 8080
         ingress: external
         minReplicas: 1
-        maxReplicas: 10
+        maxReplicas: 2
         cpu: 0.5
         memory: 1.0Gi
-      "[worker]":
+      "[change-feed]":
         image: mcr.microsoft.com/k8se/quickstart:latest
         ingress: disabled
         minReplicas: 0
-        maxReplicas: 10
+        maxReplicas: 2
         cpu: 0.5
         memory: 1.0Gi
 
   functionApps:
-  # Parameters for `az functionapp create`.
-  # Defaults: java / 21 / 4 / Linux.
-  #runtime: java
-  #runtimeVersion: "21"
-  #functionsVersion: "4"
-  #osType: Linux
+    runtime: java
+    runtimeVersion: "21"
+    functionsVersion: "4"
+    osType: Linux
+
+    "[worker]": {}
 
 # EOF
